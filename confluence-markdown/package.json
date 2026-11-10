@@ -1,0 +1,12 @@
+{
+  "name": "confluence-markdown",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "npm --prefix static/app run build",
+    "test": "npm --prefix static/app test",
+    "dev": "npm --prefix static/app run dev",
+    "deploy": "npm run build && forge deploy"
+  }
+}

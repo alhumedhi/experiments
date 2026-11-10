@@ -1,0 +1,36 @@
+# Markdown import & export for Confluence — Forge app.
+# Everything runs in the browser through @forge/bridge (as the current user):
+# no backend functions, no external network access, no data leaves Atlassian.
+modules:
+  confluence:spacePage:
+    - key: markdown-space-page
+      resource: main
+      title: Markdown import & export
+      route: markdown
+  confluence:contentAction:
+    - key: markdown-export-action
+      resource: main
+      title: Export to Markdown
+      viewportSize: large
+resources:
+  - key: main
+    path: static/app/dist
+permissions:
+  scopes:
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:attachment:confluence
+    - write:attachment:confluence
+    - read:content-details:confluence
+    - read:confluence-content.summary
+    - write:confluence-file
+    - readonly:content.attachment:confluence
+    - search:confluence
+  content:
+    styles:
+      - unsafe-inline
+app:
+  # Replaced by `forge register` with your own app id.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
