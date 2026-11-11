@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Click Wheel Tribute</title>
+<style>
+  :root { --body:#f4f4f5; --body-dark:#d9d9dd; --wheel:#e4e4e8; --label:#a9a9b0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; overflow:hidden; background:#111; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  #panels { position:fixed; inset:0; display:flex; }
+  #panels div { flex:1; transition:filter .12s; }
+  #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #fx.front { z-index:5; }
+
+  #ipod { position:fixed; left:0; top:0; width:260px; height:430px; margin:-215px 0 0 -130px; z-index:3;
+    border-radius:28px; background:linear-gradient(105deg,var(--body) 0%,var(--body) 55%,var(--body-dark) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -10px 24px rgba(0,0,0,.12), 0 30px 60px rgba(0,0,0,.35);
+    touch-action:none; user-select:none; -webkit-user-select:none; }
+  #ipod::after { content:""; position:absolute; inset:0; border-radius:28px; pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 32%); }
+  #bezel { position:absolute; left:20px; top:22px; width:220px; height:166px; border-radius:8px; background:#161616;
+    padding:4px; box-shadow:inset 0 1px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.5); }
+  #screen { position:relative; width:212px; height:158px; border-radius:4px; overflow:hidden; background:#fff; color:#111; font-size:12px; }
+  #screen::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(125deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%); }
+  #bar { height:19px; display:flex; align-items:center; justify-content:space-between; padding:0 6px; font-weight:700; font-size:11.5px;
+    background:linear-gradient(#f7f7f7,#c9cdd3); border-bottom:1px solid #8d939c; }
+  #bar .mid { position:absolute; left:0; right:0; text-align:center; pointer-events:none; }
+  #batt { width:20px; height:9px; border:1px solid #444; border-radius:2px; position:relative; background:linear-gradient(90deg,#5fce3a 78%,transparent 78%); }
+  #batt::after { content:""; position:absolute; right:-3px; top:2px; width:2px; height:3px; background:#444; }
+  #state { font-size:9px; color:#2a6fd6; width:20px; }
+  #view { position:absolute; top:19px; left:0; right:0; bottom:0; }
+  .row { height:23px; display:flex; align-items:center; justify-content:space-between; padding:0 8px; font-weight:700; font-size:12.5px; white-space:nowrap; }
+  .row.sel { color:#fff; background:linear-gradient(#5aa9f5,#1c66d8); }
+  .row .chev { font-size:10px; opacity:.8; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+  #np { display:none; padding:8px 8px 0; }
+  #np .top { display:flex; gap:8px; }
+  #art { width:84px; height:84px; box-shadow:0 2px 5px rgba(0,0,0,.45); flex:none; }
+  #np .meta { font-size:11px; line-height:1.35; overflow:hidden; padding-top:6px; }
+  #np .meta b { display:block; font-size:12.5px; }
+  #np .meta span { display:block; color:#555; white-space:nowrap; }
+  #np .count { font-size:9.5px; color:#666; margin-top:6px; }
+  #prog { margin-top:10px; height:9px; border:1px solid #8d939c; border-radius:5px; background:linear-gradient(#d5d8dd,#f4f4f4); overflow:hidden; }
+  #prog i { display:block; height:100%; width:0; background:linear-gradient(#7fc0ff,#1c66d8); }
+  #np .times { display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; margin-top:2px; }
+  #about { display:none; padding:12px; font-size:11.5px; line-height:1.45; }
+
+  #wheel { position:absolute; left:45px; top:222px; width:170px; height:170px; border-radius:50%; background:var(--wheel);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.18), inset 0 -1px 1px rgba(255,255,255,.7); cursor:grab; }
+  #wheel span { position:absolute; color:var(--label); font-weight:700; font-size:11px; letter-spacing:.5px; pointer-events:none; }
+  #wheel .m { top:13px; left:0; right:0; text-align:center; }
+  #wheel .p { bottom:12px; left:0; right:0; text-align:center; font-size:9px; letter-spacing:1px; }
+  #wheel .l { left:13px; top:78px; font-size:9px; letter-spacing:-1px; }
+  #wheel .r { right:13px; top:78px; font-size:9px; letter-spacing:-1px; }
+  #center { position:absolute; left:54px; top:54px; width:62px; height:62px; border-radius:50%; cursor:pointer;
+    background:linear-gradient(105deg,var(--body),var(--body-dark)); box-shadow:0 0 0 1px rgba(0,0,0,.12), inset 0 1px 1px rgba(255,255,255,.7); }
+  #center:active { filter:brightness(.92); }
+
+  #tag { position:fixed; left:0; right:0; bottom:5vh; text-align:center; color:#fff; z-index:6; pointer-events:none;
+    font-weight:700; font-size:clamp(20px,3.4vw,44px); letter-spacing:-.02em; text-shadow:0 2px 14px rgba(0,0,0,.25); }
+  #tag small { display:block; font-size:clamp(11px,1.1vw,14px); font-weight:500; letter-spacing:0; opacity:.9; margin-top:6px; }
+  #note { position:fixed; left:14px; top:12px; z-index:6; color:rgba(255,255,255,.85); font-size:11px; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="panels"><div style="background:#8ddb3b"></div><div style="background:#35a8e8"></div><div style="background:#f9ba14"></div><div style="background:#f55cc1"></div></div>
+<canvas id="fx"></canvas>
+<div id="ipod">
+  <div id="bezel"><div id="screen">
+    <div id="bar"><span id="state">▶</span><span class="mid" id="title">iPod</span><span></span><span id="batt"></span></div>
+    <div id="view">
+      <div id="list"></div>
+      <div id="np">
+        <div class="top"><canvas id="art" width="168" height="168"></canvas>
+          <div class="meta"><b id="npT"></b><span id="npA"></span><span id="npL"></span><div class="count" id="npC"></div></div></div>
+        <div id="prog"><i></i></div>
+        <div class="times"><span id="t0">0:00</span><span id="t1">-0:00</span></div>
+      </div>
+      <div id="about">Every pixel here is drawn in code: the body, the screen, the album art, the paint, the cord and the music.<br><br>No images. No audio files.</div>
+    </div>
+  </div></div>
+  <div id="wheel"><span class="m">MENU</span><span class="l">◀◀</span><span class="r">▶▶</span><span class="p">▶❚❚</span><div id="center"></div></div>
+</div>
+<canvas id="fx2" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
+<div id="note">Fan tribute, drawn entirely in code. Not affiliated with Apple. Drag the wheel, press the buttons.</div>
+<div id="tag">Nothing here is a picture.<small>Body, screen, paint, cord and music: all generated live.</small></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = [
+  ['White','#f4f4f5','#d9d9dd','#e4e4e8','#a9a9b0'], ['Silver','#c9ccd2','#a4a8b0','#ffffff','#b0b3ba'],
+  ['Black','#3b3b3e','#1e1e20','#222224','#8a8a90'], ['Purple','#8b50d2','#6a35ab','#ffffff','#b9b9c0'],
+  ['Blue','#2b9be2','#1b78b8','#ffffff','#b9b9c0'], ['Green','#7bc522','#5c9c12','#ffffff','#b9b9c0'],
+  ['Yellow','#f6c700','#d1a400','#ffffff','#b9b9c0'], ['Orange','#f68b1e','#cf6b08','#ffffff','#b9b9c0'],
+  ['Red','#e1332c','#b51d18','#ffffff','#b9b9c0'], ['Pink','#ef4f9f','#c92f7c','#ffffff','#b9b9c0']];
+const SONGS = [
+  {t:'Neon Nights', a:'The Silhouettes', l:'Four Panels', bpm:124, seed:3},
+  {t:'Paint Drip', a:'Chromatic', l:'Nine Colours', bpm:98, seed:11},
+  {t:'Click Wheel', a:'Thumb & The Circles', l:'Scroll', bpm:138, seed:23},
+  {t:'White Cord', a:'Earbud Theory', l:'Tangled', bpm:110, seed:42},
+  {t:'Pocket Full of Songs', a:'One Thousand', l:'2001', bpm:128, seed:77}];
+const BARS = 24;
+
+/* ---------- state ---------- */
+let colorIdx = 4, song = 0, playing = true, songStart = performance.now(), colorAt = performance.now();
+let lastTouch = -1e9, attractAt = performance.now();
+const stack = [];
+
+function setColor(i){ colorIdx = (i+COLORS.length)%COLORS.length; const c = COLORS[colorIdx], r = document.documentElement.style;
+  r.setProperty('--body',c[1]); r.setProperty('--body-dark',c[2]); r.setProperty('--wheel',c[3]); r.setProperty('--label',c[4]); colorAt = performance.now(); }
+function setSong(i){ song = (i+SONGS.length)%SONGS.length; songStart = performance.now(); playing = true; step = 0; nextT = 0; drawArt(); fillNP(); }
+
+/* ---------- screen UI ---------- */
+const mainMenu = () => ({title:'iPod', items:[
+  {label:'Music', chev:1, go:()=>push(musicMenu())}, {label:'Colours', chev:1, go:()=>push(colorMenu())},
+  {label:'Shuffle Songs', go:()=>{ setSong(Math.floor(Math.random()*SONGS.length)); push({np:1,title:'Now Playing'}); }},
+  {label:'About', chev:1, go:()=>push({about:1,title:'About'})}, {label:'Now Playing', chev:1, go:()=>push({np:1,title:'Now Playing'})}], sel:0});
+const musicMenu = () => ({title:'Songs', sel:song, items:SONGS.map((s,i)=>({label:s.t, go:()=>{ setSong(i); push({np:1,title:'Now Playing'}); }}))});
+const colorMenu = () => ({title:'Colours', sel:colorIdx, live:1, items:COLORS.map((c,i)=>({label:c[0], sw:c[1], go:()=>setColor(i)}))});
+function push(s){ stack.push(s); render(); }
+function render(){
+  const s = stack[stack.length-1];
+  $('#title').textContent = s.title; $('#state').textContent = playing ? '▶' : '❚❚';
+  $('#list').style.display = s.items ? 'block':'none'; $('#np').style.display = s.np ? 'block':'none'; $('#about').style.display = s.about ? 'block':'none';
+  if (s.items){ const off = Math.max(0, Math.min(s.sel-2, s.items.length-6));
+    $('#list').innerHTML = s.items.slice(off, off+6).map((it,i)=>`<div class="row${i+off===s.sel?' sel':''}"><span>${it.sw?`<i class="sw" style="background:${it.sw}"></i>`:''}${it.label}</span>${it.chev?'<span class="chev">▶</span>':''}</div>`).join(''); }
+}
+function fillNP(){ const s = SONGS[song]; $('#npT').textContent = s.t; $('#npA').textContent = s.a; $('#npL').textContent = s.l; $('#npC').textContent = `${song+1} of ${SONGS.length}`; }
+function scroll(d){ const s = stack[stack.length-1]; click();
+  if (s.items){ s.sel = Math.max(0, Math.min(s.items.length-1, s.sel+d)); if (s.live) s.items[s.sel].go(); render(); }
+  else if (s.np){ setColor(colorIdx+d); } }
+const act = { select(){ const s = stack[stack.length-1]; click(1); if (s.items) s.items[s.sel].go(); render(); },
+  menu(){ click(1); if (stack.length>1) stack.pop(); render(); },
+  play(){ click(1); playing = !playing; if (playing) songStart = performance.now() - pausedAt; else pausedAt = performance.now()-songStart; render(); },
+  next(){ click(1); setSong(song+1); render(); }, prev(){ click(1); setSong(song-1); render(); } };
+let pausedAt = 0;
+
+/* ---------- generative album art ---------- */
+function rng(seed){ let a = seed*2654435761>>>0; return ()=>{ a = (a+0x6D2B79F5)|0; let t = Math.imul(a^a>>>15,1|a); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function drawArt(){ const c = $('#art'), g = c.getContext('2d'), r = rng(SONGS[song].seed), N = ['#8ddb3b','#35a8e8','#f9ba14','#f55cc1','#e1332c','#8b50d2','#111','#fff'];
+  const pick = ()=>N[Math.floor(r()*N.length)]; g.fillStyle = pick(); g.fillRect(0,0,168,168);
+  const mode = Math.floor(r()*3);
+  for (let i=0;i<9;i++){ g.fillStyle = pick(); g.beginPath();
+    if (mode===0) g.arc(r()*168, r()*168, 10+r()*60, 0, 7);
+    else if (mode===1){ g.save(); g.translate(84,84); g.rotate(r()*3); g.rect(-140, -90+i*20, 280, 6+r()*14); g.restore(); }
+    else { const x = r()*168, y = r()*168; g.moveTo(x,y); g.lineTo(x+r()*120-60,y+r()*120); g.lineTo(x-r()*120,y+r()*90); }
+    g.fill(); }
+  g.fillStyle = '#000'; g.beginPath(); g.arc(84,104,30,Math.PI,0); g.rect(54,104,60,64); g.fill(); g.beginPath(); g.arc(84,66,20,0,7); g.fill();
+}
+
+/* ---------- synthesised music ---------- */
+let ac = null, noise = null, step = 0, nextT = 0;
+function audio(){ if (ac) return; try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
+  const b = ac.createBuffer(1, ac.sampleRate*.2, ac.sampleRate), d = b.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; noise = b; }
+function tone(f,t,dur,type,vol,f2){ const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+.02); }
+function hat(t){ const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = 7000;
+  g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.05); s.connect(f).connect(g).connect(ac.destination); s.start(t); s.stop(t+.06); }
+function click(big){ if (!ac) return; tone(big?1400:2200, ac.currentTime, .025, 'square', .05); }
+const SCALE = [0,3,5,7,10,12,15,17];
+function schedule(){ if (!ac || !playing) return; const s = SONGS[song], sd = 60/s.bpm/4; if (nextT < ac.currentTime) nextT = ac.currentTime+.03;
+  while (nextT < ac.currentTime+.12){ const r = rng(s.seed*97 + step%32), t = nextT, root = 55*Math.pow(2,(s.seed%5)/12);
+    if (step%4===0) tone(150,t,.16,'sine',.5,40);
+    if (step%4===2) hat(t);
+    if (step%8===4) { hat(t); tone(190,t,.09,'triangle',.15,90); }
+    if (r()<.55) tone(root*Math.pow(2,SCALE[Math.floor(r()*3)]/12), t, sd*1.6, 'sawtooth', .09);
+    if (r()<.5) tone(root*4*Math.pow(2,SCALE[Math.floor(r()*SCALE.length)]/12), t, sd*1.2, 'square', .035);
+    step++; nextT += sd; } }
+setInterval(schedule, 25);
+
+/* ---------- input ---------- */
+function touched(){ lastTouch = performance.now(); audio(); if (ac && ac.state==='suspended') ac.resume(); }
+const wheel = $('#wheel'); let drag = null;
+const ang = e => { const b = wheel.getBoundingClientRect(); return Math.atan2(e.clientY-(b.top+b.height/2), e.clientX-(b.left+b.width/2)); };
+wheel.addEventListener('pointerdown', e => { touched(); if (e.target.id==='center') return; wheel.setPointerCapture(e.pointerId); drag = {a:ang(e), acc:0, moved:0}; });
+wheel.addEventListener('pointermove', e => { if (!drag) return; const a = ang(e); let d = a-drag.a; if (d>Math.PI) d -= 2*Math.PI; if (d<-Math.PI) d += 2*Math.PI;
+  drag.a = a; drag.acc += d; drag.moved += Math.abs(d); while (Math.abs(drag.acc) > .42){ const s = Math.sign(drag.acc); scroll(s); drag.acc -= s*.42; } });
+wheel.addEventListener('pointerup', e => { if (!drag) return; if (drag.moved < .15){ const a = drag.a*180/Math.PI;
+    if (a>-135 && a<-45) act.menu(); else if (a>=-45 && a<=45) act.next(); else if (a>45 && a<135) act.play(); else act.prev(); } drag = null; });
+$('#center').addEventListener('click', () => { touched(); act.select(); });
+addEventListener('keydown', e => { const k = {ArrowDown:()=>scroll(1), ArrowUp:()=>scroll(-1), Enter:act.select, Escape:act.menu, Backspace:act.menu, ' ':act.play, ArrowRight:act.next, ArrowLeft:act.prev}[e.key];
+  if (k){ touched(); k(); e.preventDefault(); } });
+const mouse = {x:0, y:0, at:-1e9};
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now(); });
+
+/* ---------- canvas: paint drips (behind) and cord (in front) ---------- */
+const back = $('#fx'), front = $('#fx2'), gb = back.getContext('2d'), gf = front.getContext('2d');
+let W, H, S, DPR;
+function resize(){ DPR = Math.min(2, devicePixelRatio||1); W = innerWidth; H = innerHeight; S = Math.min(1, H/740, W/420);
+  for (const c of [back,front]){ c.width = W*DPR; c.height = H*DPR; } }
+addEventListener('resize', resize); resize();
+
+const drips = []; { const r = rng(5); let x = -130; while (x < 130){ const w = Math.min(130-x, 22+r()*20); drips.push({x, w, max:50+r()*250, ph:r()*6, sp:.25+r()*.4}); x += w; } }
+
+function makeRope(n, seg){ return {seg, p:Array.from({length:n}, ()=>({x:W/2, y:H/2, px:W/2, py:H/2}))}; }
+const cord = makeRope(34, 11), budL = makeRope(11, 9), budR = makeRope(13, 9);
+function simRope(r, ax, ay, bx, by){ const p = r.p;
+  for (const q of p){ const vx = (q.x-q.px)*.985, vy = (q.y-q.py)*.985; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy+.55; }
+  for (let k=0;k<14;k++){ p[0].x = ax; p[0].y = ay; if (bx!==undefined){ p[p.length-1].x = bx; p[p.length-1].y = by; }
+    for (let i=0;i<p.length-1;i++){ const a = p[i], b = p[i+1], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||1, f = (d-r.seg)/d*.5;
+      a.x += dx*f; a.y += dy*f; b.x -= dx*f; b.y -= dy*f; } }
+  p[0].x = ax; p[0].y = ay; }
+function drawRope(g, r, w){ const p = r.p; g.beginPath(); g.moveTo(p[0].x, p[0].y);
+  for (let i=1;i<p.length-1;i++) g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x+p[i+1].x)/2, (p[i].y+p[i+1].y)/2);
+  g.lineTo(p[p.length-1].x, p[p.length-1].y); g.lineWidth = w; g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.save(); g.translate(2,3); g.stroke(); g.restore(); g.strokeStyle = '#fff'; g.stroke(); }
+function drawBud(g, r){ const p = r.p, e = p[p.length-1], q = p[p.length-3], a = Math.atan2(e.y-q.y, e.x-q.x);
+  g.save(); g.translate(e.x, e.y); g.rotate(a); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-14,-3,16,6,3); g.fill();
+  g.beginPath(); g.arc(6,0,9,0,7); g.fill(); g.fillStyle = '#c9c9ce'; g.beginPath(); g.arc(8,0,5,0,7); g.fill(); g.restore(); }
+
+const ipod = $('#ipod'), panels = [...$('#panels').children];
+function frame(now){
+  const s = SONGS[song], el = playing ? now-songStart : pausedAt, beat = el/60000*s.bpm, ph = beat%1, total = BARS*4/s.bpm*60;
+  const pulse = playing ? Math.exp(-ph*5) : 0;
+  // attract mode: cycle colour and song when nobody is touching
+  if (now-lastTouch > 7000 && now-attractAt > 3800){ attractAt = now; setColor(colorIdx+1); if (!stack[stack.length-1].np){ stack.length = 1; push({np:1,title:'Now Playing'}); } }
+  if (playing && el/1000 > total){ setSong(song+1); render(); }
+  // now playing progress
+  const sec = Math.min(total, el/1000), fmt = v => Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+  $('#prog i').style.width = (sec/total*100)+'%'; $('#t0').textContent = fmt(sec); $('#t1').textContent = '-'+fmt(total-sec);
+  // dancing body
+  const a = playing ? Math.sin(beat*Math.PI)*.07 : 0, cx = W/2 + (playing?Math.sin(beat*Math.PI/2)*18*S:0), cy = H*.45 - pulse*14*S;
+  ipod.style.transform = `translate(${cx}px,${cy}px) rotate(${a}rad) scale(${S*(1+pulse*.025)})`;
+  panels.forEach((p,i) => p.style.filter = `brightness(${1 + (Math.floor(beat)%4===i ? pulse*.22 : 0)})`);
+
+  // paint
+  gb.setTransform(DPR,0,0,DPR,0,0); gb.clearRect(0,0,W,H); gb.save(); gb.translate(cx,cy); gb.rotate(a); gb.scale(S,S);
+  const grow = Math.min(1,(now-colorAt)/2600), ease = 1-Math.pow(1-grow,3), c = COLORS[colorIdx];
+  gb.fillStyle = c[1]; gb.fillRect(-130,170,260,48);
+  for (const d of drips){ const len = 8 + d.max*ease*(.6+.4*Math.sin(now/1000*d.sp+d.ph)), r = d.w/2;
+    gb.fillStyle = c[1]; gb.beginPath(); gb.roundRect(d.x, 205, d.w, len+10, [0,0,r,r]); gb.fill();
+    gb.fillStyle = 'rgba(255,255,255,.28)'; gb.beginPath(); gb.roundRect(d.x+d.w*.22, 212, d.w*.14, Math.max(0,len-r), d.w*.07); gb.fill();
+    gb.fillStyle = 'rgba(0,0,0,.10)'; gb.beginPath(); gb.roundRect(d.x+d.w*.78, 205, d.w*.22, len+10-r*.4, [0,0,r*.6,0]); gb.fill(); }
+  gb.restore();
+
+  // cord: jack on top edge -> hand (pointer, or a looping path) -> two earbuds
+  const jx = 72*S, jy = -214*S, ax = cx + jx*Math.cos(a) - jy*Math.sin(a), ay = cy + jx*Math.sin(a) + jy*Math.cos(a);
+  const live = now-mouse.at < 2500, hx = live ? mouse.x : W/2 + Math.cos(now/1400)*W*.26, hy = live ? mouse.y : H*.2 + Math.sin(now/900)*H*.09;
+  simRope(cord, ax, ay, hx, hy); const e = cord.p[cord.p.length-1]; simRope(budL, e.x, e.y); simRope(budR, e.x, e.y);
+  gf.setTransform(DPR,0,0,DPR,0,0); gf.clearRect(0,0,W,H);
+  drawRope(gf, cord, 3.2); drawRope(gf, budL, 2.4); drawRope(gf, budR, 2.4); drawBud(gf, budL); drawBud(gf, budR);
+  gf.fillStyle = '#fff'; gf.beginPath(); gf.arc(e.x, e.y, 4.5, 0, 7); gf.fill();
+  gf.save(); gf.translate(ax,ay); gf.rotate(a); gf.fillStyle = '#e9e9ec'; gf.beginPath(); gf.roundRect(-4,-12,8,14,2); gf.fill(); gf.restore();
+  requestAnimationFrame(frame);
+}
+
+setColor(4); drawArt(); fillNP(); stack.push(mainMenu()); push({np:1,title:'Now Playing'});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
