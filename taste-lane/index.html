@@ -1,0 +1,487 @@
+<title>Taste Lane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
+<style>
+/* Projection loop: one fixed 1920x1080 stage, letterboxed. Palette taken from the event poster. */
+:root {
+  --bg: #2a201b;
+  --ink: #efe5d6;
+  --green: #3cc06c;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-label: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; background: var(--bg); overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; }
+#hint {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  font: 500 12px var(--font-label);
+  letter-spacing: .08em;
+  color: var(--ink);
+  opacity: .55;
+  transition: opacity .6s;
+  pointer-events: none;
+}
+#hint.off { opacity: 0; }
+body.idle { cursor: none; }
+</style>
+<canvas id="c" aria-label="Looping animation: distinct buildings flatten into an algorithmic street grid, then a green Taste Lane carries guests' taste references and questions back through it."></canvas>
+<div id="hint">F fullscreen · Space pause · ← → scrub · N show names</div>
+<script>
+/* ================= CONTENT (edit here) ================= */
+// "Whose taste inspires you?" answers from the guest list.
+const REFS = [
+  { label: "WONG KAR WAI",    line: "Wong Kar Wai",               why: "Taste is POV. Confirming POV requires confidence.", who: "Daniel" },
+  { label: "ROBERT EVANS",    line: "Robert Evans",               why: "Oversaw arguably the greatest era of Paramount Pictures.", who: "Adam" },
+  { label: "MARGARET HOWELL", line: "Margaret Howell",            why: "", who: "Trudy" },
+  { label: "KEN LIU",         line: "Ken Liu",                    why: "Sculpting ideas around fidelity and interpretation of an original.", who: "Yondon" },
+  { label: "ZOHRAN",          line: "Zohran",                     why: "The Carhartt snow coat vs. the Palantir chore coat.", who: "Andrew" },
+  { label: "LINDSAY PEOPLES", line: "Lindsay Peoples",            why: "A brilliant ability to storytell (and always look chic).", who: "Shaina" },
+  { label: "NICOLA LAMB",     line: "Nicola Lamb",                why: "Scientific and aesthetic food knowledge, both.", who: "Teresa" },
+  { label: "MY OWN",          line: "My own.",                    why: "You create your own reality.", who: "Conway" },
+  { label: "EMIL KOWALSKI",   line: "Emil Kowalski",              why: "Scaling taste: encoding repeatable principles.", who: "Lucas" },
+  { label: "CIERRA O’DAY", line: "Cierra O’Day",        why: "Vintage designer, worn like a character.", who: "Chloe" },
+  { label: "RICK OWENS",      line: "Rick Owens",                 why: "Delivered with confidence and sass.", who: "Daniel" },
+  { label: "PARUL SEHGAL",    line: "Parul Sehgal & James Wood",  why: "Generous and incisive.", who: "Teresa" },
+  { label: "THE GATHERERS",   line: "Curators and gatherers",     why: "People who see throughlines among disciplines.", who: "Abena" },
+  { label: "RACHEL TASHJIAN", line: "Rachel Tashjian",            why: "Taste without reason is not taste.", who: "Daniel" },
+  { label: "MINE",            line: "Mine.",                      why: "Because it’s unique to me!", who: "Aishwarya" },
+];
+// "What's a question you want to explore with this group?"
+const QS = [
+  { q: "Is all desire a desire for being?", who: "Teresa" },
+  { q: "Can taste be both unique and inclusive? Does that require moving it offline?", who: "Andrew" },
+  { q: "How do we pick the optimization functions for suggestion algorithms?", who: "Trudy" },
+  { q: "The meaning crisis is actually a personal taste crisis.", who: "Aishwarya" },
+  { q: "What is the relationship between taste and capital?", who: "Lyndsey" },
+  { q: "Does a model have “taste” in video games? Does it even make sense to say so?", who: "Yondon" },
+  { q: "Is culture what breaks into the mainstream?", who: "Shaina" },
+  { q: "What does algorithmic media look like two years from now? Four?", who: "Adam" },
+  { q: "How does it differ to consume to produce, versus just to consume?", who: "Lucas" },
+  { q: "Why should taste be democratized?", who: "Conway" },
+  { q: "How do you build foundational taste, and the instincts to hone quality?", who: "Abena" },
+  { q: "What are our offline relationships with things that are hard to access?", who: "Daniel" },
+  { q: "When we meet the news through feeds, who is choosing what we see?", who: "Chloe" },
+];
+
+/* ================= STAGE ================= */
+const W = 1920, H = 1080, T = 40;
+const COL = { bg: "#2a201b", ink: "#efe5d6", green: "#3cc06c", usv: "#00a651" };
+const SERIF = '"Newsreader", "Iowan Old Style", Georgia, serif';
+const SANS = '"Archivo", "Helvetica Neue", Arial, sans-serif';
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(a, b, p, al = 1) { const A = hex2rgb(a), B = hex2rgb(b); return `rgba(${A.map((v, i) => Math.round(lerp(v, B[i], p))).join(",")},${al})`; }
+
+let showNames = false;
+try { showNames = localStorage.getItem("tl-names") === "1"; } catch (e) {}
+
+/* ---------- Buildings: elevation outlines, drawn from bottom-right round to bottom-left (y up) ---------- */
+function win(c, x0, y0, nx, ny, w, h, sx, sy) { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) c.strokeRect(x0 + i * sx, y0 + j * sy, w, h); }
+function ln(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+
+function pagodaPts() {
+  const cx = 90, R = []; let y = 0;
+  for (const [hw, th] of [[70, 70], [56, 55], [44, 50], [32, 45]]) {
+    R.push([cx + hw, y], [cx + hw, y + th - 14], [cx + hw + 20, y + th - 18], [cx + hw - 6, y + th]);
+    y += th;
+  }
+  R.push([cx + 3, y], [cx + 2, y + 40]);
+  return [...R, [cx, y + 48], ...R.slice().reverse().map(([x, yy]) => [2 * cx - x, yy])];
+}
+function domePts() {
+  const P = [[200, 0], [200, 170], [208, 170], [208, 184], [170, 184], [170, 205]];
+  for (let a = 0; a <= 80; a += 8) { const r = a * Math.PI / 180; P.push([100 + 70 * Math.cos(r), 205 + 70 * Math.sin(r)]); }
+  P.push([108, 300], [103, 300], [100, 314], [97, 300], [92, 300]);
+  for (let a = 100; a <= 180; a += 8) { const r = a * Math.PI / 180; P.push([100 + 70 * Math.cos(r), 205 + 70 * Math.sin(r)]); }
+  P.push([30, 184], [-8, 184], [-8, 170], [0, 170], [0, 0]);
+  return P;
+}
+
+const BUILDINGS = [
+  { // brownstone
+    pts: [[150, 0], [150, 240], [158, 240], [158, 262], [-8, 262], [-8, 240], [0, 240], [0, 0]],
+    det: c => { win(c, 22, 70, 3, 3, 22, 34, 42, 56); c.strokeRect(58, 0, 34, 48); ln(c, 0, 228, 150, 228); ln(c, 40, 0, 58, 20); }
+  },
+  { // art deco setback tower
+    pts: [[170, 0], [170, 300], [150, 300], [150, 390], [125, 390], [125, 450], [93, 450], [88, 520], [85, 575], [82, 520], [77, 450], [45, 450], [45, 390], [20, 390], [20, 300], [0, 300], [0, 0]],
+    det: c => { for (let x = 25; x <= 145; x += 20) ln(c, x, 44, x, 285); for (let x = 35; x <= 135; x += 20) ln(c, x, 310, x, 380); for (let x = 60; x <= 110; x += 12) ln(c, x, 400, x, 440); c.strokeRect(68, 0, 34, 36); }
+  },
+  { // gabled house
+    pts: [[140, 0], [140, 165], [150, 165], [70, 245], [-10, 165], [0, 165], [0, 0]],
+    det: c => { c.strokeRect(54, 0, 32, 58); win(c, 16, 82, 2, 1, 28, 40, 80, 0); c.beginPath(); c.arc(70, 196, 13, 0, Math.PI * 2); c.stroke(); }
+  },
+  { // domed civic building
+    pts: domePts(),
+    det: c => { for (let x = 18; x <= 182; x += 23) ln(c, x, 12, x, 162); ln(c, 0, 12, 200, 12); ln(c, 30, 196, 170, 196); c.beginPath(); c.arc(100, 205, 40, 0.2, Math.PI - 0.2); c.stroke(); }
+  },
+  { // pagoda
+    pts: pagodaPts(),
+    det: c => { c.strokeRect(76, 0, 28, 40); c.strokeRect(80, 82, 20, 26); c.strokeRect(82, 140, 16, 22); c.strokeRect(84, 190, 12, 18); }
+  },
+  { // sawtooth factory
+    pts: [[220, 0], [220, 175], [165, 130], [165, 175], [110, 130], [110, 175], [55, 130], [55, 175], [0, 130], [0, 0]],
+    det: c => { win(c, 14, 26, 6, 2, 22, 28, 34, 44); for (const x of [216, 161, 106, 51]) for (let y = 136; y < 172; y += 9) ln(c, x - 12, y, x, y); }
+  },
+  { // brutalist cantilever
+    pts: [[170, 0], [170, 150], [205, 150], [205, 290], [20, 290], [20, 250], [-15, 250], [-15, 190], [0, 190], [0, 0]],
+    det: c => { for (let y = 166; y < 280; y += 24) for (let x = 32; x < 196; x += 24) c.strokeRect(x, y, 12, 12); for (const y of [40, 80, 120]) ln(c, 0, y, 170, y); c.strokeRect(70, 0, 30, 30); }
+  },
+  { // gothic twin spires
+    pts: [[180, 0], [180, 300], [155, 410], [130, 300], [130, 200], [90, 262], [50, 200], [50, 300], [25, 410], [0, 300], [0, 0]],
+    det: c => { c.beginPath(); c.arc(90, 168, 20, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(74, 0); c.lineTo(74, 56); c.lineTo(90, 84); c.lineTo(106, 56); c.lineTo(106, 0); c.stroke(); for (const x of [20, 150]) { c.strokeRect(x, 90, 10, 50); c.strokeRect(x, 190, 10, 60); } }
+  },
+  { // walk-up with water tower
+    pts: [[160, 0], [160, 300], [128, 300], [128, 325], [132, 325], [132, 372], [105, 392], [78, 372], [78, 325], [82, 325], [82, 300], [0, 300], [0, 0]],
+    det: c => { win(c, 16, 26, 5, 7, 14, 22, 28, 38); ln(c, 78, 342, 132, 342); ln(c, 78, 358, 132, 358); ln(c, 84, 302, 126, 323); ln(c, 126, 302, 84, 323); }
+  },
+  { // triumphal arch
+    pts: [[160, 0], [160, 215], [166, 215], [166, 240], [-6, 240], [-6, 215], [0, 215], [0, 0]],
+    det: c => { c.beginPath(); c.moveTo(42, 0); c.lineTo(42, 112); c.arc(80, 112, 38, Math.PI, 0, true); c.lineTo(118, 0); c.stroke(); ln(c, 0, 186, 160, 186); c.strokeRect(10, 60, 20, 70); c.strokeRect(130, 60, 20, 70); }
+  },
+];
+const N = BUILDINGS.length;
+for (const b of BUILDINGS) {
+  const xs = b.pts.map(p => p[0]), ys = b.pts.map(p => p[1]);
+  b.minX = Math.min(...xs); b.maxX = Math.max(...xs); b.maxY = Math.max(...ys);
+  b.bw = b.maxX - b.minX;
+}
+
+/* ---------- Skyline layout ---------- */
+const BASE = 830, SKY_L = 100, SKY_R = 1820, GAP = 30;
+const sumW = BUILDINGS.reduce((s, b) => s + b.bw, 0);
+const S = (SKY_R - SKY_L - GAP * (N - 1)) / sumW;
+let cursor = SKY_L;
+for (const b of BUILDINGS) {
+  b.ox = cursor - b.minX * S;            // screen x of local x=0
+  b.cx = cursor + b.bw * S / 2;
+  b.screen = b.pts.map(([x, y]) => [b.ox + x * S, BASE - y * S]);
+  cursor += b.bw * S + GAP;
+}
+const GW = 128, GH = 210;               // the one generic box everything becomes
+
+function rectPts(x, y, w, h) { return [[x + w, y + h], [x + w, y], [x, y], [x, y + h]]; }
+function resample(P, M = 180) {
+  const L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const tot = L[L.length - 1], out = []; let j = 1;
+  for (let k = 0; k < M; k++) {
+    const d = tot * k / (M - 1);
+    while (j < P.length - 1 && L[j] < d) j++;
+    const f = (d - L[j - 1]) / ((L[j] - L[j - 1]) || 1);
+    out.push([lerp(P[j - 1][0], P[j][0], f), lerp(P[j - 1][1], P[j][1], f)]);
+  }
+  return out;
+}
+for (const b of BUILDINGS) {
+  b.rs = resample(b.screen);
+  b.gx = b.cx - GW / 2;
+  b.grs = resample(rectPts(b.gx, BASE - GH, GW, GH));
+}
+
+/* ---------- Map grid ---------- */
+const FX = 160, FY = 150, FW = 1600, FH = 750, ST = 24, COLS = 10, ROWS = 6;
+const rnd = mulberry(11);
+function spans(n, avail) { const r = Array.from({ length: n }, () => .72 + .56 * rnd()); const s = r.reduce((a, b) => a + b, 0); return r.map(v => v / s * avail); }
+const cw = spans(COLS, FW - ST * (COLS + 1)), rh = spans(ROWS, FH - ST * (ROWS + 1));
+const colX = [FX + ST]; for (let i = 0; i < COLS; i++) colX.push(colX[i] + cw[i] + ST);
+const rowY = [FY + ST]; for (let i = 0; i < ROWS; i++) rowY.push(rowY[i] + rh[i] + ST);
+const HERO_ROW = [2, 4, 1, 3, 2, 0, 3, 1, 4, 2];
+const BLOCKS = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const b = { x: colX[c], y: rowY[r], w: cw[c], h: rh[r], c, r, hero: HERO_ROW[c] === r ? c : -1 };
+  b.mx = b.x + b.w / 2; b.my = b.y + b.h / 2;
+  b.dist = Math.hypot((b.mx - (FX + FW / 2)) / FW, (b.my - (FY + FH / 2)) / FH);
+  b.glyph = b.hero >= 0 ? b.hero : (c * 3 + r * 7) % N;
+  BLOCKS.push(b);
+}
+for (const b of BUILDINGS) b.block = null;
+BLOCKS.forEach(bl => { if (bl.hero >= 0) BUILDINGS[bl.hero].block = bl; });
+
+/* ---------- Taste Lane ---------- */
+const laneY = x => { const u = (x - FX) / FW; return FY + FH * (0.62 - 0.30 * u) + 62 * Math.sin(u * Math.PI * 2 * 1.25 + 0.3); };
+const LANE = []; { let len = 0, px = FX - 40, py = laneY(px); for (let x = FX - 40; x <= FX + FW + 40; x += 4) { const y = laneY(x); len += Math.hypot(x - px, y - py); LANE.push([x, y, len]); px = x; py = y; } }
+function laneAt(s) { let i = LANE.findIndex(p => p[2] >= s); if (i < 1) i = 1; const a = LANE[i - 1], b = LANE[i]; const f = (s - a[2]) / ((b[2] - a[2]) || 1); return { x: lerp(a[0], b[0], f), y: lerp(a[1], b[1], f), ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+
+/* ---------- Per-loop content rotation ---------- */
+const captionsFor = k => Array.from({ length: N }, (_, i) => REFS[(i + 5 * k) % REFS.length]);
+const highlightFor = (k, j) => (j * 3 + k * 7) % N;
+const SUFFIX = ["ST", "AVE", "PL", "LN", "WAY"];
+const streetName = (label, i) => label + " " + SUFFIX[(label.length + i) % SUFFIX.length];
+
+function bandItems(k) {
+  const items = [{ a: -0.6, b: 0.8, main: "Whose taste inspires you?" }];
+  const caps = captionsFor(k);
+  for (let j = 0; j < 4; j++) {
+    const r = caps[highlightFor(k, j)], a = 0.8 + j * 1.8;
+    items.push({ a, b: a + 1.8, main: r.line, sub: r.why, who: r.who, hl: highlightFor(k, j) });
+  }
+  items.push(
+    { a: 8.2, b: 10.8, main: "Edison bulbs. Reclaimed wood. White subway tile.", sub: "The same coffee shop, in every city." },
+    { a: 10.8, b: 13.2, main: "Every place starts to look like every other place." },
+    { a: 13.2, b: 16.4, main: "Flattened into a grid the algorithm can read." },
+    { a: 16.4, b: 19.4, main: "Algorithm Blvd. Filter St. Techbro Alley." },
+    { a: 19.4, b: 21.8, main: "And one road nobody optimized." },
+  );
+  for (let j = 0; j < 3; j++) {
+    const q = QS[(3 * k + j) % QS.length], a = 21.8 + j * 3.7;
+    items.push({ a, b: a + 3.7, eyebrow: "A QUESTION FROM THE ROOM", main: q.q, who: q.who, q: true });
+  }
+  items.push(
+    { a: 33, b: 36.6, main: "Can taste stay meaningful in a world of measurement, speed and sameness?" },
+    { a: 36.6, b: 40.6, main: "Whose taste inspires you?" },
+  );
+  return items;
+}
+const itemAlpha = (it, t) => Math.min(seg(t, it.a, it.a + .5), 1 - seg(t, it.b - .5, it.b));
+
+/* ================= RENDER ================= */
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const s = Math.min(w / W, h / H);
+  view = { s, ox: (w - W * s) / 2, oy: (h - H * s) / 2, dpr };
+}
+addEventListener("resize", resize); resize();
+
+function setSpacing(px) { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
+function poly(P, stroke, lw = 2.5) {
+  ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
+  for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]);
+  ctx.closePath(); ctx.fillStyle = COL.bg; ctx.fill();
+  ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.lineJoin = "miter"; ctx.stroke();
+}
+function rectShape(x, y, w, h, stroke, lw = 2.5) { ctx.fillStyle = COL.bg; ctx.fillRect(x, y, w, h); ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeRect(x, y, w, h); }
+
+function drawGlyph(bi, bl, alpha) {
+  const b = BUILDINGS[bi];
+  const sc = Math.min((bl.w - 26) / b.bw, (bl.h - 20) / b.maxY);
+  ctx.save();
+  ctx.translate(bl.mx - (b.minX + b.bw / 2) * sc, bl.y + bl.h - 8);
+  ctx.scale(sc, -sc);
+  ctx.beginPath(); ctx.moveTo(b.pts[0][0], b.pts[0][1]);
+  for (const p of b.pts) ctx.lineTo(p[0], p[1]);
+  ctx.closePath();
+  ctx.lineWidth = 1.7 / sc; ctx.strokeStyle = mix(COL.green, COL.green, 0, alpha); ctx.stroke();
+  ctx.restore();
+}
+
+function fitFont(text, weight, style, maxSize, minSize, maxW, family) {
+  let s = maxSize;
+  for (; s > minSize; s -= 2) { ctx.font = `${style} ${weight} ${s}px ${family}`; if (ctx.measureText(text).width <= maxW) return [s, [text]]; }
+  ctx.font = `${style} ${weight} ${minSize}px ${family}`;
+  const words = text.split(" "), lines = [""];
+  for (const w of words) { const tryL = (lines[lines.length - 1] + " " + w).trim(); if (ctx.measureText(tryL).width > maxW && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = tryL; }
+  return [minSize, lines];
+}
+
+function render(tAbs) {
+  const k = Math.floor(tAbs / T), t = tAbs - k * T;
+  const { s, ox, oy, dpr } = view;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
+  ctx.textBaseline = "alphabetic";
+
+  const caps = t < 33 ? captionsFor(k) : captionsFor(k + 1);
+  const items = bandItems(k);
+  const mapCaps = captionsFor(k);
+
+  /* header */
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = COL.usv; ctx.fillRect(160, 44, 46, 46);
+  ctx.fillStyle = "#ffffff"; ctx.font = `700 17px ${SANS}`; setSpacing(0.5); ctx.textAlign = "center"; ctx.fillText("USV", 183, 74);
+  ctx.fillStyle = COL.ink; ctx.font = `300 40px ${SERIF}`; setSpacing(0); ctx.textAlign = "left"; ctx.fillText("Taste & Algorithms", 226, 80);
+  ctx.font = `600 15px ${SANS}`; setSpacing(2.2); ctx.textAlign = "right"; ctx.fillText("IN CONVERSATION WITH KYLE CHAYKA", 1760, 74);
+  ctx.globalAlpha = 1; setSpacing(0);
+
+  /* ground line */
+  const groundA = Math.max(1 - seg(t, 13, 15), seg(t, 36, 38));
+  if (groundA > 0) { ctx.globalAlpha = groundA; ctx.strokeStyle = COL.ink; ctx.lineWidth = 2.5; ln(ctx, 60, BASE, 1860, BASE); ctx.globalAlpha = 1; }
+
+  /* map frame + ordinary blocks */
+  const frameA = Math.min(seg(t, 15.4, 17.4), 1 - seg(t, 33.6, 35.6));
+  if (frameA > 0) {
+    ctx.globalAlpha = frameA; ctx.strokeStyle = COL.ink; ctx.lineWidth = 3; ctx.strokeRect(FX, FY, FW, FH); ctx.globalAlpha = 1;
+  }
+  for (const bl of BLOCKS) {
+    if (bl.hero >= 0) continue;
+    const a = Math.min(seg(t, 15.6 + bl.dist * 3, 16.3 + bl.dist * 3), 1 - seg(t, 33.2 + (1 - bl.dist) * 1.6, 33.8 + (1 - bl.dist) * 1.6));
+    if (a <= 0) continue;
+    ctx.globalAlpha = a; rectShape(bl.x, bl.y, bl.w, bl.h, COL.ink); ctx.globalAlpha = 1;
+  }
+
+  /* street labels */
+  const labA = Math.min(seg(t, 19, 20.5), 1 - seg(t, 33, 34.2));
+  if (labA > 0) {
+    ctx.globalAlpha = labA * 0.9; ctx.fillStyle = COL.ink; ctx.font = `600 13px ${SANS}`; setSpacing(2.2); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const H_ST = [[0, streetName(mapCaps[0].label, 0), 4], [1, "ALGORITHM BLVD", 5], [2, streetName(mapCaps[1].label, 1), 0], [3, streetName(mapCaps[2].label, 2), 6], [4, "TECHBRO ALLEY", 7]];
+    for (const [g, name, c] of H_ST) ctx.fillText(name, colX[c] + 10, rowY[g + 1] - ST / 2 + 1);
+    const V_ST = [[1, streetName(mapCaps[3].label, 3), 0], [4, "FILTER ST", 1], [6, streetName(mapCaps[4].label, 4), 1], [8, streetName(mapCaps[5].label, 5), 0]];
+    for (const [g, name, r] of V_ST) {
+      ctx.save(); ctx.translate(colX[g + 1] - ST / 2 + 1, rowY[r] + 10); ctx.rotate(Math.PI / 2); ctx.fillText(name, 0, 0); ctx.restore();
+    }
+    ctx.globalAlpha = 1; setSpacing(0); ctx.textBaseline = "alphabetic";
+  }
+
+  /* hero buildings: distinct -> generic -> plan -> distinct */
+  const detA = Math.max(1 - seg(t, 8, 9.4), seg(t, 37.4, 39.4));
+  const genWinA = seg(t, 10.6, 12.4) * (1 - seg(t, 13.4, 14.6));
+  const hlIdx = items.filter(it => it.hl !== undefined).map(it => [it.hl, itemAlpha(it, t)]);
+  for (let i = 0; i < N; i++) {
+    const b = BUILDINGS[i], bl = b.block;
+    let hl = 0; for (const [h, a] of hlIdx) if (h === i) hl = Math.max(hl, a);
+    const stroke = mix(COL.ink, COL.green, hl);
+    const c0 = 8 + i * .2, c1 = 11.5 + i * .2, r0 = 33.5 + i * .2, r1 = 37 + i * .2;
+    if (t < c0 || t >= r1) {
+      poly(b.screen, stroke);
+    } else if (t < c1) {
+      const p = ease(seg(t, c0, c1));
+      poly(b.rs.map((q, j) => [lerp(q[0], b.grs[j][0], p), lerp(q[1], b.grs[j][1], p)]), stroke);
+    } else if (t < r0) {
+      const p1 = ease(seg(t, 13 + i * .1, 15.5 + i * .1)), p2 = ease(seg(t, 14.5 + i * .12, 18 + i * .12));
+      const x = lerp(b.gx, bl.x, p2), w = lerp(GW, bl.w, p2), h = lerp(GH, bl.h, p1), bot = lerp(BASE, bl.y + bl.h, p2);
+      rectShape(x, bot - h, w, h, COL.ink);
+      if (genWinA > 0) { // identical windows, identical warm bulbs
+        ctx.save(); ctx.globalAlpha = genWinA;
+        for (let cI = 0; cI < 3; cI++) for (let r = 0; r < 5; r++) {
+          const wx = x + 20 + cI * 35, wy = bot - h + 24 + r * 34;
+          ctx.fillStyle = "rgba(232,190,110,0.28)"; ctx.fillRect(wx, wy, 18, 18);
+          ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.6; ctx.strokeRect(wx, wy, 18, 18);
+        }
+        ctx.restore();
+      }
+    } else {
+      const p = ease(seg(t, r0, r1));
+      if (!bl.rs) bl.rs = resample(rectPts(bl.x, bl.y, bl.w, bl.h));
+      poly(bl.rs.map((q, j) => [lerp(q[0], b.rs[j][0], p), lerp(q[1], b.rs[j][1], p)]), stroke);
+    }
+    if (detA > 0 && (t < c0 + 1.4 || t > r1 - 0.2 || t < 1)) {
+      ctx.save(); ctx.globalAlpha = detA; ctx.translate(b.ox, BASE); ctx.scale(S, -S);
+      ctx.lineWidth = 1.5 / S; ctx.strokeStyle = stroke; b.det(ctx); ctx.restore();
+    }
+  }
+
+  /* taste returning along the lane */
+  const dotP = ease(seg(t, 21.6, 32.8));
+  const total = LANE[LANE.length - 1][2];
+  const dot = laneAt(lerp(LANE[0][2] + 30, total - 30, dotP));
+  const glyphOut = 1 - seg(t, 33, 34);
+  if (t > 21 && t < 34.5) {
+    for (const bl of BLOCKS) {
+      const near = Math.abs(bl.my - laneY(bl.mx)) < bl.h * 0.5 + 120;
+      if (!near) continue;
+      const on = ease(seg(dot.x, bl.mx - 60, bl.mx + 40)) * glyphOut;
+      if (on > 0) drawGlyph(bl.glyph, bl, on * 0.95);
+      const flash = Math.max(0, 1 - Math.abs(dot.x - bl.mx) / 160) * glyphOut;
+      if (flash > 0) { ctx.strokeStyle = mix(COL.green, COL.green, 0, flash); ctx.lineWidth = 3; ctx.strokeRect(bl.x, bl.y, bl.w, bl.h); }
+    }
+  }
+
+  /* lane */
+  const laneA = 1 - seg(t, 33, 34.5);
+  if (t > 19.4 && laneA > 0) {
+    const reveal = lerp(FX - 40, FX + FW + 40, ease(seg(t, 19.6, 23.2)));
+    ctx.save(); ctx.globalAlpha = laneA;
+    ctx.beginPath(); ctx.rect(FX + 1.5, FY + 1.5, FW - 3, FH - 3); ctx.clip();
+    ctx.beginPath(); let first = true;
+    for (const [x, y] of LANE) { if (x > reveal) break; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); }
+    ctx.lineCap = "butt"; ctx.lineJoin = "round";
+    ctx.strokeStyle = COL.green; ctx.lineWidth = 38; ctx.stroke();
+    ctx.strokeStyle = COL.bg; ctx.lineWidth = 31; ctx.stroke();
+    // label along the curve
+    const labelA = seg(reveal, FX + FW * 0.42, FX + FW * 0.5);
+    if (labelA > 0) {
+      ctx.globalAlpha = laneA * labelA; ctx.fillStyle = COL.green; ctx.font = `700 15px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      let sPos = LANE.find(p => p[0] >= FX + FW * 0.6)[2];
+      for (const ch of "TASTE LANE") { const w = ctx.measureText(ch).width + 4; const p = laneAt(sPos + w / 2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang); ctx.fillText(ch, 0, 1); ctx.restore(); sPos += w; }
+      ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
+    // traveller
+    if (t > 21.6 && t < 33.6) {
+      const a = Math.min(seg(t, 21.6, 22.2), 1 - seg(t, 32.8, 33.6));
+      const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+      ctx.globalAlpha = a * (0.18 + 0.12 * pulse); ctx.fillStyle = COL.green; ctx.beginPath(); ctx.arc(dot.x, dot.y, 22 + 6 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(dot.x, dot.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.font = `700 12px ${SANS}`; setSpacing(2); ctx.textAlign = "left"; ctx.fillText("YOU ARE HERE", dot.x + 16, dot.y - 30); setSpacing(0);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* skyline captions */
+  const capA = Math.max(1 - seg(t, 8, 8.8), seg(t, 37.6, 39.2));
+  if (capA > 0) {
+    ctx.textAlign = "center";
+    for (let i = 0; i < N; i++) {
+      let hl = 0; for (const [h, a] of hlIdx) if (h === i) hl = Math.max(hl, a);
+      if (t > 33) hl = 0;
+      const label = caps[i].label;
+      ctx.font = `600 12px ${SANS}`; setSpacing(1.8);
+      if (ctx.measureText(label).width > 168) ctx.font = `600 10.5px ${SANS}`;
+      ctx.globalAlpha = capA; ctx.fillStyle = mix(COL.ink, COL.green, hl, lerp(0.75, 1, hl));
+      ctx.fillText(label, BUILDINGS[i].cx, BASE + 32);
+    }
+    setSpacing(0); ctx.globalAlpha = 1;
+  }
+
+  /* bottom band */
+  ctx.textAlign = "center";
+  for (const it of items) {
+    const a = itemAlpha(it, t); if (a <= 0) continue;
+    ctx.globalAlpha = a;
+    if (it.q) {
+      ctx.fillStyle = COL.green; ctx.font = `700 13px ${SANS}`; setSpacing(2.4);
+      ctx.fillText(it.eyebrow + (showNames ? " · " + it.who.toUpperCase() : ""), W / 2, 946); setSpacing(0);
+      const [sz, lines] = fitFont(it.main, 300, "italic", 48, 38, 1640, SERIF);
+      ctx.fillStyle = COL.ink; ctx.font = `italic 300 ${sz}px ${SERIF}`;
+      lines.forEach((l, i) => ctx.fillText(l, W / 2, 1000 + i * (sz + 6) - (lines.length - 1) * 18));
+    } else {
+      const hasSub = !!(it.sub || (showNames && it.who));
+      const [sz, lines] = fitFont(it.main, 300, "normal", 56, 40, 1640, SERIF);
+      ctx.fillStyle = COL.ink; ctx.font = `300 ${sz}px ${SERIF}`;
+      const y0 = hasSub ? 962 : 990;
+      lines.forEach((l, i) => ctx.fillText(l, W / 2, y0 + i * (sz + 4) - (lines.length - 1) * 22));
+      if (hasSub) {
+        const sub = [it.sub, showNames && it.who ? "— " + it.who : ""].filter(Boolean).join("  ");
+        ctx.fillStyle = mix(COL.ink, COL.green, it.hl !== undefined ? 1 : 0, 0.95);
+        ctx.font = `italic 300 28px ${SERIF}`; ctx.fillText(sub, W / 2, 1016);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================= PLAYBACK ================= */
+let t0 = performance.now(), paused = false, pausedAt = 0, offset = 0;
+const now = () => paused ? pausedAt : (performance.now() - t0) / 1000 + offset;
+let manual = false;
+function frame() { if (!manual) render(now()); requestAnimationFrame(frame); }
+window.__render = t => { manual = true; render(t); };
+
+addEventListener("keydown", e => {
+  if (e.key === "f" || e.key === "F") { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); }
+  else if (e.key === " ") { e.preventDefault(); if (paused) { offset = pausedAt; t0 = performance.now(); paused = false; } else { pausedAt = now(); paused = true; } }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const d = e.key === "ArrowRight" ? 2 : -2; if (paused) pausedAt = Math.max(0, pausedAt + d); else offset = Math.max(-((performance.now() - t0) / 1000), offset + d); }
+  else if (e.key === "n" || e.key === "N") { showNames = !showNames; try { localStorage.setItem("tl-names", showNames ? "1" : "0"); } catch (err) {} }
+});
+const hint = document.getElementById("hint"); let idleTimer;
+function wake() { hint.classList.remove("off"); document.body.classList.remove("idle"); clearTimeout(idleTimer); idleTimer = setTimeout(() => { hint.classList.add("off"); document.body.classList.add("idle"); }, 3500); }
+addEventListener("mousemove", wake); addEventListener("keydown", wake); wake();
+async function lock() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lock(); }); lock();
+
+Promise.race([
+  Promise.all([`300 40px ${SERIF}`, `italic 300 40px ${SERIF}`, `600 13px ${SANS}`, `700 13px ${SANS}`].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 2500)),
+]).catch(() => {}).then(() => { t0 = performance.now(); requestAnimationFrame(frame); });
+</script>
