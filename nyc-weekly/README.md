@@ -12,9 +12,10 @@ My own weekly NYC events digest, in the spirit of [Field Notes NYC](https://fiel
 1. `node scripts/fetch_pages.js sources.txt /tmp/cal` loads every calendar in headless Chromium and saves page text.
 2. `python3 scripts/week_window.py <monday> /tmp/cal/*.txt` keeps only the text around that week's dates.
 3. Web-search for one-offs the calendars miss: Partiful/Luma/Eventbrite NYC listings, Instagram-announced workshops, new small-press launches, gallery talks, film festivals, plus **at least 3 venues not yet in `sources.txt`**. Add the good ones to `sources.txt`.
-4. Pick 25–40 events per `TASTE.md`, with a ★ on new sources and a weekend shortlist at the top. Never invent details: if a time or price isn't confirmed, write "check site".
-5. Write `issues/<monday>.md`, then `python3 scripts/render_issue.py issues/<monday>.md my-week-nyc.html`.
-6. Publish that HTML to the same page every week: https://claude.ai/artifact/Tgfkzd7M5kVY5dJQomENgk
-7. Commit and push to branch `claude/keen-wozniak-vcb0i4`.
+4. Link every title to its event page: `python3 scripts/match_links.py issues/<monday>.md /tmp/cal` suggests a link per title (check any score under 0.8 by hand), written as `**[Title](url)**`.
+5. Pick 25–40 events per `TASTE.md`, with a ★ on new sources and a weekend shortlist at the top. Never invent details: if a time or price isn't confirmed, write "check site".
+6. Write `issues/<monday>.md`, then `python3 scripts/render_issue.py issues/<monday>.md my-week-nyc.html`.
+7. Publish that HTML to the same page every week: https://claude.ai/artifact/Tgfkzd7M5kVY5dJQomENgk
+8. Commit and push to branch `claude/keen-wozniak-vcb0i4`.
 
 Previous issues stay in `issues/` as the archive.

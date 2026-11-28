@@ -52,6 +52,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .meta{display:flex;flex-wrap:wrap;gap:2px 0;font:400 13px/1.5 var(--mono);color:var(--muted)}
 .meta span+span::before{content:"·";padding:0 8px}
 .note{margin:6px 0 0;max-width:65ch}
+.ev h3 a,.weekend a,.intro a{color:inherit;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+.ev h3 a:hover,.ev h3 a:focus-visible{color:var(--pink);outline:none}
+.ev h3 a::after{content:" ↗";font:500 13px var(--mono);color:var(--muted)}
 .empty{color:var(--muted);font:400 14px var(--mono);padding:10px 0}
 .srcs{margin-top:40px;padding-top:14px;border-top:2px solid var(--ink);font-size:14px;color:var(--muted)}
 .srcs h2{font:800 18px var(--display);color:var(--ink);margin:0 0 6px}
