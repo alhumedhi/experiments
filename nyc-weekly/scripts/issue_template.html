@@ -1,0 +1,102 @@
+<title>My Week NYC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a riso-printed pocket listing. Masthead, weekend card, sticky day tabs + filters, day sections as a single readable column. */
+:root{
+  --paper:#F4F5F1; --ink:#1D2433; --muted:#5B6372; --line:#D9DCD6;
+  --pink:#D6336C; --blue:#2F55C9; --card:#FFFFFF; --pinkwash:#FBE3EC;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#15181F; --ink:#E9EBEF; --muted:#A1A8B5; --line:#2C313C;
+  --pink:#FF6B9A; --blue:#7C9BFF; --card:#1C2029; --pinkwash:#3A1E2A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#15181F; --ink:#E9EBEF; --muted:#A1A8B5; --line:#2C313C;
+  --pink:#FF6B9A; --blue:#7C9BFF; --card:#1C2029; --pinkwash:#3A1E2A; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.mast{display:grid;gap:6px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font:800 clamp(34px,7vw,56px)/.95 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 .o{color:var(--pink);mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1 .o{mix-blend-mode:normal}}
+:root[data-theme="dark"] h1 .o{mix-blend-mode:normal}
+.sub{font:500 13px var(--mono);color:var(--muted)}
+.intro{max-width:65ch;color:var(--ink)}
+.intro p{margin:14px 0 0}
+.weekend{margin-top:22px;background:var(--pinkwash);border-radius:4px;padding:16px 18px}
+.weekend h2{font:800 20px var(--display);margin:0 0 6px;color:var(--pink)}
+.wk{margin:0;padding-left:18px;display:grid;gap:4px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);margin-top:22px;padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days a{font:500 13px var(--mono);color:var(--ink);text-decoration:none;padding:4px 8px;border:1px solid var(--line);border-radius:3px}
+.days a:hover,.days a:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:500 12px var(--mono);letter-spacing:.04em;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.filters button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.day{margin-top:30px;scroll-margin-top:110px}
+.day h2{font:800 26px/1.1 var(--display);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.day h2 small{font:500 12px var(--mono);color:var(--pink);text-transform:uppercase;letter-spacing:.1em}
+.evs{display:grid;gap:0}
+.ev{padding:14px 0;border-top:1px solid var(--line);min-width:0}
+.tag{display:flex;gap:8px;align-items:center;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--blue)}
+.em{font-size:15px;letter-spacing:0}
+.star{color:var(--pink)}
+.ev h3{font:600 18px/1.3 var(--body);margin:4px 0 4px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:2px 0;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.meta span+span::before{content:"·";padding:0 8px}
+.note{margin:6px 0 0;max-width:65ch}
+.empty{color:var(--muted);font:400 14px var(--mono);padding:10px 0}
+.srcs{margin-top:40px;padding-top:14px;border-top:2px solid var(--ink);font-size:14px;color:var(--muted)}
+.srcs h2{font:800 18px var(--display);color:var(--ink);margin:0 0 6px}
+.srcs p{margin:6px 0;max-width:70ch}
+</style>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">My Week NYC · talks, workshops, readings, film</div>
+    <h1>{{TITLE}}<span class="o">.</span></h1>
+    <div class="sub">{{N}} picks · {{NNEW}} from new sources (★) · Mon → Sun</div>
+  </header>
+  <div class="intro">{{INTRO}}</div>
+  <aside class="weekend"><h2>This weekend</h2>{{WEEKEND}}</aside>
+  <div class="bar">
+    <nav class="days" aria-label="Jump to day">{{NAV}}</nav>
+    <div class="filters" role="group" aria-label="Filter">
+      <button id="f-all" data-f="all" aria-pressed="true">All</button>
+      <button id="f-film" data-f="film" aria-pressed="false">Film</button>
+      <button id="f-talk" data-f="talk" aria-pressed="false">Talks</button>
+      <button id="f-reading" data-f="reading" aria-pressed="false">Readings</button>
+      <button id="f-workshop" data-f="workshop" aria-pressed="false">Workshops</button>
+      <button id="f-new" data-f="new" aria-pressed="false">★ New</button>
+    </div>
+  </div>
+  <main>{{DAYS}}</main>
+  <footer class="srcs"><h2>Sources checked</h2>{{SOURCES}}</footer>
+</div>
+<script>
+(function(){
+  var btns=document.querySelectorAll('.filters button');
+  function apply(f){
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.f===f))});
+    document.querySelectorAll('.day').forEach(function(d){
+      var shown=0;
+      d.querySelectorAll('.ev').forEach(function(e){
+        var ok=f==='all'||(f==='new'?e.dataset.new==='1':e.dataset.k===f);
+        e.hidden=!ok; if(ok)shown++;
+      });
+      var em=d.querySelector('.empty');
+      if(!shown&&!em){em=document.createElement('p');em.className='empty';em.textContent='Nothing in this filter today.';d.appendChild(em)}
+      if(em)em.hidden=!!shown;
+    });
+    try{localStorage.setItem('mwn-filter',f)}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.f)})});
+  try{var s=localStorage.getItem('mwn-filter');if(s&&document.querySelector('[data-f="'+s+'"]'))apply(s)}catch(e){}
+})();
+</script>
