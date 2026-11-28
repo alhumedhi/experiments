@@ -1,0 +1,30 @@
+# My taste profile
+
+The weekly digest reads this file. Edit it whenever you like: add venues you loved, things to skip, neighborhoods.
+
+## Core loves (always look for these)
+- **Artist talks & conversations**: artists, critics, designers, architects in dialogue. Book launches framed as conversations.
+- **Workshops**: hands-on, small-group: printmaking, riso, bookbinding, drawing, block printing, textiles, building things.
+- **Readings**: poetry, fiction, essays, small-press launches, reading series, community readings.
+- **Film screenings**: preferably with a **Q&A, intro, or filmmaker in person**; 16/35mm repertory; documentaries; artists' moving image.
+
+## What Field Notes taught us (66 free issues, ~1,000 events, Apr 2025 – Nov 2026)
+- Mix by emoji category: 🎨 art (131), 📚 books (106), 🎬 film (75), 🎶 music (58), 📷 photo (34), 🪩 party (34), 🧠 ideas/lectures (30), 🍽️ food (26).
+- **53% of picks are free** (often "Free with RSVP"); most of the rest cost $10–25. Prefer free/cheap.
+- Heavy Brooklyn + downtown Manhattan; some Queens; very little Bronx/Staten Island.
+- Long tail: 481 distinct venues, and most appear only once. The magic is one-off spaces (Public Records, Woodbine, Light Industry, Secret Riso Club, Archestratus) mixed with institutions (ICP, Poster House, Pioneer Works, Green-Wood, MoMA).
+- Ticketing platforms she links most: Eventbrite, Partiful, Luma, Dice, withfriends, Posh, plus Google Forms RSVPs. Many events are found through **Instagram** and **Partiful/Luma**, not venue sites.
+- A few outdoor/nature/walk things each week (parks, Green-Wood, Governors Island, nature school).
+- Intellectual-but-warm: civic topics, archives, design history, translation, music culture, food culture.
+
+## Skip
+- Big commercial concerts, comedy-only nights, networking/tech mixers, kids-only programs, members-only events, sold-out events (unless a waitlist is noted).
+
+## Format
+- Every week, **Mon → Sun including the full weekend**. A "This weekend" shortlist at the top.
+- 25–40 picks. Each pick: emoji · title · time | venue: address | price · 1–2 line note on why it fits.
+- Mark sources new to us with ★ so the discovery side stays visible.
+- At least 30% of picks from venues that are NOT in `data/fieldnotes_venues.csv` top 50.
+
+## Feedback log
+<!-- Add lines like: "loved: Poetry Project readings", "less: big museum galas" -->
