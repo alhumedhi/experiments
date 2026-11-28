@@ -26,7 +26,7 @@ The weekly digest reads this file. Edit it whenever you like: add venues you lov
 
 ## Skip
 - **No clubs, DJ nights, parties or raves. Nothing late-night (start time after ~8:30pm). Nothing built around drinking** (bar shows, happy hours, cocktail lounges, "drink tickets", 21+ events). I don't drink.
-- **Never include Bureau of General Services—Queer Division events.**
+- **No queer/LGBTQ-themed events** (including Bureau of General Services—Queer Division, Day With(out) Art / Visual AIDS programs, and queer-focused readings, screenings or panels).
 - Big commercial concerts, comedy-only nights, networking/tech mixers, kids-only programs, members-only events, brand/beauty/sample-sale promos, sold-out events (unless a waitlist is noted).
 
 ## Format
@@ -37,5 +37,6 @@ The weekly digest reads this file. Edit it whenever you like: add venues you lov
 
 ## Feedback log
 <!-- Add lines like: "loved: Poetry Project readings", "less: big museum galas" -->
+- 2026-11-28: remove queer-themed events entirely.
 - 2026-11-28: loves Arab art/music/film and refined jazz (early sets).
 - 2026-11-28: wants more fun things (pop-ups, markets, maker sales), not only talks/screenings. Remove Queer Division. No clubs, late nights or drinking.
