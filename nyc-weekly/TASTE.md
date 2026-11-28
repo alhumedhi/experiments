@@ -10,6 +10,9 @@ The weekly digest reads this file. Edit it whenever you like: add venues you lov
 
 - **Fun stuff (aim for 6–10 a week, especially on weekends)**: pop-up shops and markets, craft fairs, flea markets, artist/maker studio sales, food pop-ups and cookbook clubs, holiday markets, open studios, live demos (glassblowing, printing), walking groups, game/chess/mahjong meetups, playful one-offs. Daytime or early evening.
 
+## Always include
+- **e-flux** (e-flux.com/events, Screening Room at 172 Classon Ave, Brooklyn): every in-person NYC talk, screening, symposium or launch that week, unless it breaks a Skip rule.
+
 ## What Field Notes taught us (66 free issues, ~1,000 events, Apr 2025 – Nov 2026)
 - Mix by emoji category: 🎨 art (131), 📚 books (106), 🎬 film (75), 🎶 music (58), 📷 photo (34), 🪩 party (34, skip these for me), 🧠 ideas/lectures (30), 🍽️ food (26).
 - **53% of picks are free** (often "Free with RSVP"); most of the rest cost $10–25. Prefer free/cheap.
