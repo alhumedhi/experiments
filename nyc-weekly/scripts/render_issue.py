@@ -20,6 +20,7 @@ def inline(s):
 
 def kind(emoji, title, note):
     t = (title + ' ' + note).lower()
+    if emoji in ('🎷', '🎺', '🎶', '🪕', '🎵', '🎹') or re.search(r'jazz|concert|chorus|quartet|orchestra|big band|octet', t): return 'music'
     if emoji in ('🛍️', '🎄', '🧺', '🏺', '🔥', '🍽️') or re.search(r'market|pop-up|popup|flea|bazaar|craft fair|studio sale', t): return 'fun'
     if re.search(r'workshop|printing|build the chair|drawing|writing club|collage', t): return 'workshop'
     if emoji in ('🎬', '🎞️', '📺') or re.search(r'screening|film|35mm', t): return 'film'
@@ -27,7 +28,7 @@ def kind(emoji, title, note):
     if re.search(r'talk|conversation|symposium|lecture|q&a|tour|nerd nite', t): return 'talk'
     return 'more'
 
-LABEL = {'fun': 'Pop-up', 'film': 'Film', 'reading': 'Reading', 'talk': 'Talk', 'workshop': 'Workshop', 'more': 'More'}
+LABEL = {'fun': 'Pop-up', 'music': 'Music', 'film': 'Film', 'reading': 'Reading', 'talk': 'Talk', 'workshop': 'Workshop', 'more': 'More'}
 
 title = re.search(r'^# (.+)$', src, re.M).group(1)
 parts = re.split(r'^## ', src, flags=re.M)
@@ -60,10 +61,11 @@ for sec in parts[1:]:
         meta = lines[1] if len(lines) > 1 and '|' in lines[1] else ''
         note = ' '.join(lines[2:] if meta else lines[1:])
         k = kind(emoji, rest, note)
+        arab = bool(re.search(r'arab|swana|palestin|morocc|leban|egypt|iraq|syria|tarneeb|maqam|oud|bouchra|strawberries|on a bright day|habibi', (rest + ' ' + note + ' ' + meta).lower()))
         count['all'] += 1; count['new'] += new
         metas = ''.join(f'<span>{inline(x.strip())}</span>' for x in meta.split('|')) if meta else ''
         evs.append(
-            f'<article class="ev" data-k="{k}" data-new="{int(new)}">'
+            f'<article class="ev" data-k="{k}" data-new="{int(new)}" data-arab="{int(arab)}">'
             f'<div class="tag"><span class="em" aria-hidden="true">{emoji}</span>{LABEL[k]}'
             + ('<span class="star" title="New source">★ new</span>' if new else '') +
             f'</div><h3>{inline(rest)}</h3>'

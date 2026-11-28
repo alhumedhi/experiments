@@ -69,3 +69,18 @@ eventbrite_popups https://www.eventbrite.com/d/ny--new-york/pop-up/
 eventbrite_workshops https://www.eventbrite.com/d/ny--new-york/workshops--this-week/
 secretriso https://www.secretrisoclub.com/
 timeout_markets https://www.timeout.com/newyork/shopping/holiday-markets-in-nyc
+# --- Arab / SWANA ---
+menna https://itsmenna.com/events/
+cinemaarabiyya https://cinemaarabiyya.com/arabfilmcalendar
+brooklynmaqam https://brooklynmaqam.com/events
+arteeast https://arteeast.org/
+alwan https://www.alwanforthearts.org/events
+columbiamei https://www.mei.columbia.edu/events
+# --- Jazz (early sets only) ---
+jalc https://www.jazz.org/events/
+dizzys https://www.jazz.org/dizzys/
+vanguard https://villagevanguard.com/
+jazzgallery https://jazzgallery.org/calendar/
+smalls https://www.smallslive.com/
+jazzmuseum https://jmih.org/events/
+birdland https://www.birdlandjazz.com/

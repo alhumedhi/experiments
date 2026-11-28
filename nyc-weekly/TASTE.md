@@ -11,6 +11,8 @@ The weekly digest reads this file. Edit it whenever you like: add venues you lov
 - **Fun stuff (aim for 6–10 a week, especially on weekends)**: pop-up shops and markets, craft fairs, flea markets, artist/maker studio sales, food pop-ups and cookbook clubs, holiday markets, open studios, live demos (glassblowing, printing), walking groups, game/chess/mahjong meetups, playful one-offs. Daytime or early evening.
 
 ## Always include
+- **Arab / SWANA art, music and film**: any good Arab or SWANA concert, oud/maqam/chorus performance, film screening (especially with the filmmaker), artist talk, exhibition, book event or community event (game nights, markets). Check menna (itsmenna.com/events), Cinema Arabiyya's Arab Film Calendar and Brooklyn Maqam every week.
+- **Jazz, refined**: seated listening rooms and concert halls (Village Vanguard, Dizzy's/Jazz at Lincoln Center, The Jazz Gallery, Mezzrow, Smalls early sets, Roulette, Jazz Vespers at Saint Peter's, the National Jazz Museum in Harlem). **Only sets starting by about 8:30pm.** No late sets, jam sessions after 10pm, or bar-style rooms.
 - **e-flux** (e-flux.com/events, Screening Room at 172 Classon Ave, Brooklyn): every in-person NYC talk, screening, symposium or launch that week, unless it breaks a Skip rule.
 
 ## What Field Notes taught us (66 free issues, ~1,000 events, Apr 2025 – Nov 2026)
@@ -35,4 +37,5 @@ The weekly digest reads this file. Edit it whenever you like: add venues you lov
 
 ## Feedback log
 <!-- Add lines like: "loved: Poetry Project readings", "less: big museum galas" -->
+- 2026-11-28: loves Arab art/music/film and refined jazz (early sets).
 - 2026-11-28: wants more fun things (pop-ups, markets, maker sales), not only talks/screenings. Remove Queer Division. No clubs, late nights or drinking.
