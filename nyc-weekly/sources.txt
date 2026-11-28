@@ -10,7 +10,6 @@ brooklynmuseum https://www.brooklynmuseum.org/programs
 centerforfiction https://centerforfiction.org/events/
 bpl https://www.bklynlibrary.org/calendar/list
 met https://engage.metmuseum.org/events/public-programs/
-publicrecords https://publicrecords.nyc/
 mcnally https://www.mcnallyjackson.com/events
 greenlight https://www.greenlightbookstore.com/event
 bam https://www.bam.org/film
@@ -28,7 +27,6 @@ filmforum https://filmforum.org/now_playing
 cooperhewitt https://www.cooperhewitt.org/events/
 noguchi https://www.noguchi.org/museum/calendar/
 bookclubbar https://www.bookclubbar.com/events
-caveat https://caveat.nyc/events
 bisr https://thebrooklyninstitute.com/
 mofad https://www.mofad.org/events
 yuandme https://www.yuandmebooks.com/events
@@ -40,7 +38,6 @@ spectacle https://www.spectacletheater.com/
 lightindustry https://www.lightindustry.org/schedule
 uniondocs https://www.uniondocs.org/events/
 poetryproject https://www.poetryproject.org/events
-bgsqd https://www.bgsqd.com/events
 printedmatter https://www.printedmatter.org/programs/events
 artistsspace https://artistsspace.org/programs
 drawingcenter https://drawingcenter.org/programs
@@ -62,3 +59,13 @@ paris https://www.paristheaternyc.com/
 nitehawk https://nitehawkcinema.com/prospectpark/
 # --- Discovery feeds (catch one-off, pop-up, community events) ---
 lumanyc https://lu.ma/nyc
+# --- Fun: pop-ups, markets, maker sales ---
+theskint https://www.theskint.com/
+brooklynflea https://www.brooklynflea.com/
+grandbazaar https://grandbazaarnyc.org/
+renegade https://www.renegadecraft.com/events/
+urbanglass https://www.urbanglass.org/events
+eventbrite_popups https://www.eventbrite.com/d/ny--new-york/pop-up/
+eventbrite_workshops https://www.eventbrite.com/d/ny--new-york/workshops--this-week/
+secretriso https://www.secretrisoclub.com/
+timeout_markets https://www.timeout.com/newyork/shopping/holiday-markets-in-nyc

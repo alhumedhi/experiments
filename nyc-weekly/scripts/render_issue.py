@@ -20,13 +20,14 @@ def inline(s):
 
 def kind(emoji, title, note):
     t = (title + ' ' + note).lower()
+    if emoji in ('🛍️', '🎄', '🧺', '🏺', '🔥', '🍽️') or re.search(r'market|pop-up|popup|flea|bazaar|craft fair|studio sale', t): return 'fun'
     if re.search(r'workshop|printing|build the chair|drawing|writing club|collage', t): return 'workshop'
     if emoji in ('🎬', '🎞️', '📺') or re.search(r'screening|film|35mm', t): return 'film'
     if emoji in ('📖', '📚', '✍️') or re.search(r'reading|book|poet', t): return 'reading'
     if re.search(r'talk|conversation|symposium|lecture|q&a|tour|nerd nite', t): return 'talk'
     return 'more'
 
-LABEL = {'film': 'Film', 'reading': 'Reading', 'talk': 'Talk', 'workshop': 'Workshop', 'more': 'More'}
+LABEL = {'fun': 'Pop-up', 'film': 'Film', 'reading': 'Reading', 'talk': 'Talk', 'workshop': 'Workshop', 'more': 'More'}
 
 title = re.search(r'^# (.+)$', src, re.M).group(1)
 parts = re.split(r'^## ', src, flags=re.M)
