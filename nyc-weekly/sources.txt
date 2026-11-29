@@ -84,3 +84,8 @@ jazzgallery https://jazzgallery.org/calendar/
 smalls https://www.smallslive.com/
 jazzmuseum https://jmih.org/events/
 birdland https://www.birdlandjazz.com/
+# --- Added 2026-11-29 ---
+roxy https://www.roxycinemanewyork.com/
+fountainhouse https://www.fountainhousegallery.org/
+saintpeters https://www.saintpeters.org/
+peoplesforum https://peoplesforum.org/
