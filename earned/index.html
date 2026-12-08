@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earned</title>
+<meta name="claude:search" content="A creative tool prototype where AI has to be earned. You write your idea alone, answer why you're making it and how it should feel, then work on a canvas where small green creatures grow only beside the marks you make. Tokens come from writing and drawing and pay for a short critique that shrinks each time, and a receipt at the end shows how much of the work was yours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful demo tool, calm surface, alive underneath
+   IDEA a sheet of paper that grows moss where you've worked; AI as creatures that live off your effort
+   PICTURE the canvas itself: a Game of Life grid fed by your notes and strokes, creatures wandering in from it
+   COLOUR white paper, near-black ink, chlorophyll green for life, coral only for the paid critic
+   TYPE Inter Tight 700 for display + Inter for text; Space Mono only on the receipt
+   LAYOUT one-screen app: slim top bar with stages and token meter, full canvas, tools bottom-left, critic bottom-right; phones stack the two docks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1310);--ink:light-dark(#111613,#eef3ec);--mute:light-dark(#5b665e,#9aa69d);--line:light-dark(#dde4da,#28332b);--panel:light-dark(#f3f7f1,#151c17);--life:light-dark(#18a648,#4bdc79);--soil:light-dark(#cfe3cf,#24402c);--crit:light-dark(#f0472a,#ff7a5e);--paper:light-dark(#ffffff,#121915)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+button{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ghost[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+button:focus-visible,textarea:focus-visible,.note:focus-visible{outline:3px solid var(--life);outline-offset:2px}
+textarea{width:100%;font:17px/1.5 Inter,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;resize:vertical}
+.top{display:flex;align-items:center;gap:20px;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:700 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--life)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:14px;padding:6px 12px;border-radius:999px;color:var(--mute)}
+.steps span.on{background:var(--ink);color:var(--bg)}
+.steps span.done{color:var(--ink)}
+.meter{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.meter b{font:700 22px/1 "Inter Tight",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{width:120px;height:8px;border-radius:9px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--life);transition:width .4s}
+main{flex:1;position:relative}
+.stage{position:absolute;inset:0;display:none;overflow:auto}
+.stage.on{display:block}
+.sheet{max-width:640px;margin:0 auto;padding:clamp(28px,7vh,80px) 16px 40px}
+.sub{color:var(--mute);margin:0 0 22px;font-size:17px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:15px}
+#idea{min-height:200px;font-size:20px}
+label{display:block;font-weight:600;margin:22px 0 8px}
+.gatehead{display:flex;gap:22px;align-items:center}
+.orb{flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--life) calc(var(--p,0)*1%),var(--panel) 0);display:grid;place-items:center;transition:--p .5s}
+.orb::after{content:"";width:58px;height:58px;border-radius:50%;background:var(--bg)}
+.orb.lit{box-shadow:0 0 0 6px color-mix(in srgb,var(--life) 22%,transparent)}
+#board{position:absolute;inset:0;overflow:hidden;background:var(--paper);cursor:text}
+#board.draw{cursor:crosshair;touch-action:none}
+#life,#ink{position:absolute;inset:0;width:100%;height:100%}
+#ink path{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#layer{position:absolute;inset:0;pointer-events:none}
+#layer>*{pointer-events:auto}
+.note{position:absolute;min-width:140px;max-width:280px;padding:10px 12px;font-size:16px;line-height:1.4;background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.note:empty::before{content:"Write…";color:var(--mute)}
+.note.idea{max-width:340px;font:600 20px/1.3 "Inter Tight",sans-serif;border-width:2.5px}
+.pin{position:absolute;max-width:240px;padding:9px 12px;font-size:14px;line-height:1.4;background:color-mix(in srgb,var(--life) 12%,var(--bg));border:1.5px dashed var(--life);border-radius:10px}
+.pin small{display:block;color:var(--mute);font-size:13px}
+.bug{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;transition:left 2.6s cubic-bezier(.4,0,.2,1),top 2.6s cubic-bezier(.4,0,.2,1),opacity .6s;z-index:5}
+.bug svg{width:44px;height:44px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.04,.96)}}
+.say{position:absolute;left:40px;top:-18px;width:250px;padding:12px 14px;background:var(--bg);border:1.5px solid var(--life);border-radius:14px;font-size:15px;line-height:1.4;box-shadow:0 6px 0 color-mix(in srgb,var(--life) 25%,transparent);opacity:0;transform:translateY(6px);transition:.3s}
+.bug.flip .say{left:auto;right:40px}
+.bug.talk .say{opacity:1;transform:none}
+.say small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.say .acts{display:flex;gap:8px;margin-top:10px}
+.say button{min-height:36px;font-size:14px;padding:0 14px}
+.dock{position:absolute;bottom:16px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;z-index:8}
+.tools{left:16px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px}
+.critic{right:16px;flex-direction:column;align-items:flex-end;max-width:min(360px,calc(100% - 32px))}
+#crit{background:var(--crit);border-color:var(--crit);color:#fff}
+#critOut{display:none;background:var(--bg);border:2px solid var(--crit);border-radius:14px;padding:12px 14px;font-size:16px}
+#critOut small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.cost{font-size:13px;color:var(--mute);text-align:right}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9;white-space:nowrap}
+#toast.on{opacity:1}
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;place-items:center;padding:16px;z-index:20;overflow:auto}
+.overlay.on{display:flex}
+.rcpt{margin:auto;flex:none;width:min(380px,100%);background:#fffef9;color:#151515;font:14px/1.55 "Space Mono",monospace;padding:26px 24px 30px;-webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x}
+.rcpt h2{font:700 22px/1.1 "Space Mono",monospace;text-align:center;margin:0 0 4px}
+.rcpt .c{text-align:center;color:#555}
+.rcpt hr{border:0;border-top:1.5px dashed #999;margin:14px 0}
+.rcpt .l{display:flex;justify-content:space-between;gap:10px}
+.rcpt .l span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rcpt .q{margin:0 0 8px;overflow-wrap:anywhere}
+.rcpt .big{font:700 40px/1 "Space Mono",monospace;text-align:center;margin:8px 0 2px}
+.rcpt .acts{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.rcpt button{background:#151515;color:#fffef9;border-color:#151515}
+.rcpt button.ghost{background:transparent;color:#151515;border-color:#bbb}
+@media(max-width:600px){.steps{display:none}.bar{width:70px}.critic{bottom:78px;left:16px;align-items:stretch}.say{width:200px}.note{max-width:220px}}
+@media(prefers-reduced-motion:reduce){.bug svg{animation:none}.bug{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Earned</div>
+  <nav class="steps" aria-label="Stages"><span data-s="Idea" class="on">Idea</span><span data-s="Why">Why</span><span data-s="Make">Make</span><span data-s="Receipt">Receipt</span></nav>
+  <div class="meter" title="Earned by writing and drawing"><b id="tokNum">0</b>tokens<div class="bar"><i id="tokBar"></i></div></div>
+</header>
+<main>
+  <section class="stage on" id="sIdea">
+    <div class="sheet">
+      <h1>What's the idea?</h1>
+      <p class="sub">Write it the way it arrived. Messy is fine. There is no AI on this screen.</p>
+      <textarea id="idea" placeholder="A poster for a neighbourhood swap night where nothing has a price"></textarea>
+      <div class="row"><span class="hint" id="ideaHint">A few words to start.</span><button id="toWhy" disabled>Keep going</button></div>
+    </div>
+  </section>
+  <section class="stage" id="sWhy">
+    <div class="sheet">
+      <div class="gatehead"><div class="orb" id="orb"></div><div><h1>Before anything helps you</h1><p class="sub" style="margin:0">Two answers. Every word you write here earns a token.</p></div></div>
+      <label for="why">Why are you making this?</label>
+      <textarea id="why" rows="3" placeholder="Who is it for, and what's wrong with what already exists?"></textarea>
+      <label for="feel">How should it feel?</label>
+      <textarea id="feel" rows="3" placeholder="Not a style. A feeling: the moment someone sees it."></textarea>
+      <div class="row"><span class="hint" id="gateHint">The ring fills as your answers get specific.</span><button id="toMake" disabled>Open the canvas</button></div>
+    </div>
+  </section>
+  <section class="stage" id="sMake">
+    <div id="board"><i id="pLife" hidden style="color:var(--life)"></i><i id="pSoil" hidden style="color:var(--soil)"></i><canvas id="life"></canvas><svg id="ink"></svg><div id="layer"></div></div>
+    <div class="dock tools" role="toolbar" aria-label="Tools">
+      <button class="ghost" id="tWrite" aria-pressed="true">Write</button>
+      <button class="ghost" id="tDraw" aria-pressed="false">Draw</button>
+      <button id="finish">Finish</button>
+    </div>
+    <div class="dock critic">
+      <div id="critOut" aria-live="polite"></div>
+      <button id="crit">Ask the critic</button>
+      <div class="cost" id="critCost"></div>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+</main>
+<div class="overlay" id="rcptWrap"><div class="rcpt" id="rcpt"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const words=s=>(s.match(/\S+/g)||[]).length;
+const S={earned:0,spent:0,stage:'Idea',t0:0,strokes:0,arrived:0,kept:0,shooed:0,aiWords:0,critN:0,mode:'write'};
+const COST=[30,60,120,240],LIMIT=[40,12,4,1];
+const STOP=new Set('the a an and or but of to in on for with is are was be it this that i my we our you your me at as by from so not just really very want make thing things some like about'.split(' '));
+
+/* ---------- tokens ---------- */
+const avail=()=>S.earned-S.spent;
+function earn(n){if(n<=0)return;S.earned+=n;paintTok()}
+function paintTok(){
+  $('tokNum').textContent=avail();
+  const next=COST[Math.min(S.critN,COST.length-1)];
+  $('tokBar').style.width=Math.min(100,avail()/next*100)+'%';
+  paintCritic();
+}
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- stages ---------- */
+function go(s){
+  S.stage=s;
+  for(const el of document.querySelectorAll('.stage'))el.classList.toggle('on',el.id==='s'+s);
+  const order=['Idea','Why','Make','Receipt'];
+  for(const sp of document.querySelectorAll('.steps span')){const i=order.indexOf(sp.dataset.s),c=order.indexOf(s);sp.className=i===c?'on':i<c?'done':''}
+}
+$('idea').addEventListener('input',e=>{const w=words(e.target.value);$('toWhy').disabled=w<3;$('ideaHint').textContent=w<3?'A few words to start.':w+' words. All yours.'});
+$('toWhy').onclick=()=>{go('Why');$('why').focus()};
+
+/* gate: a tiny, local "thoughtfulness" read. Specific beats long. */
+const GENERIC=/\b(cool|nice|good|fun|interesting|clean|modern|minimal|beautiful|awesome|because i want|i like)\b/gi;
+function score(s){
+  const w=s.toLowerCase().match(/[a-z']+/g)||[];
+  if(!w.length)return 0;
+  const content=w.filter(x=>x.length>3&&!STOP.has(x));
+  const uniq=new Set(content).size;
+  const g=(s.match(GENERIC)||[]).length;
+  return Math.max(0,Math.min(1,Math.min(1,w.length/16)*.55+Math.min(1,uniq/7)*.45-g*.12));
+}
+let gateEarned={why:0,feel:0};
+function gate(){
+  const a=score($('why').value),b=score($('feel').value),p=Math.round((a+b)/2*100);
+  for(const k of ['why','feel']){const w=words($(k).value);if(w>gateEarned[k]){earn(w-gateEarned[k]);gateEarned[k]=w}}
+  $('orb').style.setProperty('--p',p);$('orb').classList.toggle('lit',a>=.5&&b>=.5);
+  $('toMake').disabled=!(a>=.5&&b>=.5);
+  $('gateHint').textContent=p<25?'The ring fills as your answers get specific.':p<50?'Getting there. Who, exactly? What moment?':a<.5||b<.5?'One answer still needs more of you.':'That reads like a point of view.';
+}
+$('why').oninput=gate;$('feel').oninput=gate;
+$('toMake').onclick=()=>{go('Make');startMake()};
+
+/* ---------- the living grid ---------- */
+const board=$('board'),cv=$('life'),ctx=cv.getContext('2d'),ink=$('ink'),layer=$('layer');
+const CELL=18;let cols=0,rows=0,food,alive,W=0,H=0;
+function size(){
+  const r=board.getBoundingClientRect();W=r.width;H=r.height;const d=devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  const nc=Math.ceil(W/CELL),nr=Math.ceil(H/CELL);
+  if(nc!==cols||nr!==rows){const of=food,oa=alive,oc=cols,or=rows;cols=nc;rows=nr;food=new Float32Array(cols*rows);alive=new Uint8Array(cols*rows);
+    if(of)for(let y=0;y<Math.min(or,rows);y++)for(let x=0;x<Math.min(oc,cols);x++){food[y*cols+x]=of[y*oc+x];alive[y*cols+x]=oa[y*oc+x]}}
+  render();
+}
+const sizer=new ResizeObserver(size);sizer.observe(board);
+function feed(px,py,r,amt){
+  if(!food)return;const cx=px/CELL|0,cy=py/CELL|0,R=Math.ceil(r/CELL);
+  for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){
+    if(x<0||y<0||x>=cols||y>=rows)continue;const d=Math.hypot(x-cx,y-cy)/(R||1);if(d>1)continue;
+    const i=y*cols+x;food[i]=Math.min(1.6,food[i]+amt*(1-d*.6));
+    if(food[i]>.5&&Math.random()<.08)alive[i]=1;
+  }
+}
+function feedRect(el,amt){const x=el.offsetLeft,y=el.offsetTop,w=el.offsetWidth,h=el.offsetHeight;
+  for(let px=x-CELL;px<=x+w+CELL;px+=CELL){feed(px,y-CELL,CELL*2,amt);feed(px,y+h+CELL,CELL*2,amt)}
+  for(let py=y;py<=y+h;py+=CELL){feed(x-CELL,py,CELL*2,amt);feed(x+w+CELL,py,CELL*2,amt)}}
+function step(){
+  const n=new Uint8Array(alive.length);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<cols&&yy<rows)c+=alive[yy*cols+xx]}
+    const i=y*cols+x,f=food[i];
+    n[i]=alive[i]?((c===2||c===3)&&f>.12?1:0):((c===3&&f>.12)||(f>.55&&Math.random()<.03)?1:0);
+    food[i]*=.992;
+  }
+  alive=n;render();
+}
+function render(){
+  if(!food)return;
+  const life=getComputedStyle($('pLife')).color,soil=getComputedStyle($('pSoil')).color;
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<food.length;i++){
+    const f=food[i];if(f<.05&&!alive[i])continue;
+    const x=(i%cols)*CELL+CELL/2,y=(i/cols|0)*CELL+CELL/2;
+    ctx.globalAlpha=Math.min(1,f);ctx.fillStyle=soil;ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill();
+    if(alive[i]){ctx.globalAlpha=.55+Math.min(.45,f*.4);ctx.fillStyle=life;ctx.beginPath();ctx.arc(x,y,CELL*.24+Math.min(f,1)*CELL*.12,0,7);ctx.fill()}
+  }
+  ctx.globalAlpha=1;
+}
+const themeWatch=new MutationObserver(render);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const darkQ=matchMedia('(prefers-color-scheme: dark)');darkQ.addEventListener('change',render);
+
+/* ---------- making: notes and strokes ---------- */
+function setMode(m){S.mode=m;$('tWrite').setAttribute('aria-pressed',m==='write');$('tDraw').setAttribute('aria-pressed',m==='draw');board.classList.toggle('draw',m==='draw')}
+$('tWrite').onclick=()=>setMode('write');$('tDraw').onclick=()=>setMode('draw');
+function addNote(x,y,text,cls){
+  const n=document.createElement('div');n.className='note'+(cls?' '+cls:'');n.contentEditable='true';n.spellcheck=false;
+  n.style.left=Math.max(8,Math.min(x,W-160))+'px';n.style.top=Math.max(8,Math.min(y,H-60))+'px';
+  n.textContent=text||'';n.dataset.max=words(n.textContent);layer.appendChild(n);
+  n.addEventListener('input',()=>{const w=words(n.textContent);if(w>+n.dataset.max){earn((w-n.dataset.max)*2);n.dataset.max=w}feedRect(n,.35)});
+  n.addEventListener('blur',()=>{if(!n.textContent.trim()&&!n.classList.contains('idea'))n.remove()});
+  feedRect(n,.9);return n;
+}
+let path=null,pts=[];
+board.addEventListener('pointerdown',e=>{
+  if(S.stage!=='Make'||e.target.closest('.note,.bug,.pin'))return;
+  const r=board.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(S.mode==='write'){e.preventDefault();const n=addNote(x-10,y-14);n.focus();return}
+  board.setPointerCapture(e.pointerId);pts=[[x,y]];
+  path=document.createElementNS('http://www.w3.org/2000/svg','path');ink.appendChild(path);
+});
+board.addEventListener('pointermove',e=>{
+  if(!path)return;const r=board.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=pts[pts.length-1];
+  if(Math.hypot(x-l[0],y-l[1])<3)return;pts.push([x,y]);
+  path.setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));feed(x,y,CELL*1.6,.18);
+});
+board.addEventListener('pointerup',()=>{
+  if(!path)return;let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  if(len<4)path.remove();else{S.strokes++;earn(Math.min(10,Math.ceil(len/40)))}path=null;
+});
+
+/* ---------- the creatures: a "model" made of your own words ---------- */
+function corpus(){return [$('idea').value,$('why').value,$('feel').value,...[...layer.querySelectorAll('.note')].map(n=>n.textContent)].join(' ')}
+function markov(n){
+  const w=corpus().toLowerCase().replace(/[^a-z'\s]/g,' ').split(/\s+/).filter(Boolean);if(w.length<4)return '';
+  const m={};for(let i=0;i<w.length-1;i++)(m[w[i]]=m[w[i]]||[]).push(w[i+1]);
+  let cur=w[Math.random()*w.length|0];const out=[cur];
+  for(let i=1;i<n;i++){const nx=m[cur];cur=nx&&Math.random()<.85?nx[Math.random()*nx.length|0]:w[Math.random()*w.length|0];out.push(cur)}
+  return out.join(' ');
+}
+function keyword(){const w=(corpus().toLowerCase().match(/[a-z']{5,}/g)||[]).filter(x=>!STOP.has(x));return w.length?w[Math.random()*w.length|0]:'this'}
+const RULES=['Only two colours from here on.','Delete your favourite part. Look at what is left.','Everything has to touch the left edge.','No word longer than five letters.','Make one thing ten times bigger.','No straight lines for the next five minutes.','Say it in half as many words.','Put the most important thing where nobody looks first.','Make it uglier on purpose, then fix one thing.','Work only in the bottom third.'];
+const ASKS=['Who is “{w}” actually for?','What does “{w}” look like at 3am?','Remove “{w}”. Does it still work?','What is the opposite of “{w}”?','Would “{w}” survive being said out loud?','Where did “{w}” come from?'];
+function utter(){
+  const r=Math.random();
+  if(r<.34)return{k:'A rule to work inside',t:RULES[Math.random()*RULES.length|0]};
+  if(r<.67)return{k:'A question',t:ASKS[Math.random()*ASKS.length|0].replace('{w}',keyword())};
+  const m=markov(7+(Math.random()*4|0));
+  return m?{k:'Your words, garbled',t:'“'+m+'…” Is that what you meant?'}:{k:'A question',t:'What is the one thing this has to do?'};
+}
+const BUG='<svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="40" rx="12" ry="3" fill="currentColor" opacity=".15"/><path d="M6 26c0-11 7-19 16-19s16 8 16 19c0 7-6 11-16 11S6 33 6 26z" fill="var(--life)"/><path d="M11 18c2-5 6-8 11-8" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="23" r="3.4" fill="#fff"/><circle cx="28" cy="23" r="3.4" fill="#fff"/><circle cx="17.8" cy="23.6" r="1.7" fill="#111"/><circle cx="28.8" cy="23.6" r="1.7" fill="#111"/></svg>';
+function liveSpot(){const l=[];for(let i=0;i<alive.length;i++)if(alive[i])l.push(i);if(!l.length)return null;const i=l[Math.random()*l.length|0];return[(i%cols)*CELL+CELL/2,(i/cols|0)*CELL+CELL/2]}
+function target(){
+  const els=[...layer.querySelectorAll('.note')];
+  if(els.length&&Math.random()<.7){const n=els[Math.random()*els.length|0];return[n.offsetLeft+n.offsetWidth+30,n.offsetTop+10]}
+  return liveSpot()||[W/2,H/2];
+}
+let bugs=0;
+function spawn(){
+  const from=liveSpot();if(!from||bugs>=3)return;
+  bugs++;S.arrived++;const u=utter();
+  const b=document.createElement('div');b.className='bug';b.style.left=from[0]+'px';b.style.top=from[1]+'px';b.style.opacity='0';
+  b.innerHTML=BUG+'<div class="say"><small></small><span></span><div class="acts"><button class="keep">Keep it</button><button class="ghost shoo">Shoo</button></div></div>';
+  b.querySelector('small').textContent=u.k+' · local, 0 tokens';b.querySelector('span').textContent=u.t;
+  layer.appendChild(b);
+  const [tx,ty]=target(),x=Math.max(30,Math.min(tx,W-30)),y=Math.max(70,Math.min(ty,H-120));
+  b.classList.toggle('flip',x>W-300);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1';b.style.left=x+'px';b.style.top=y+'px'}));
+  let gone=false;
+  const leave=()=>{if(gone)return;gone=true;bugs--;b.classList.remove('talk');b.style.opacity='0';const s=liveSpot()||[x,H];b.style.left=s[0]+'px';b.style.top=s[1]+'px';setTimeout(()=>b.remove(),900)};
+  setTimeout(()=>b.classList.add('talk'),2700);
+  const idle=setTimeout(leave,18000);
+  b.querySelector('.keep').onclick=()=>{clearTimeout(idle);S.kept++;S.aiWords+=words(u.t);
+    const p=document.createElement('div');p.className='pin';p.style.left=Math.min(x+26,W-250)+'px';p.style.top=(y-10)+'px';
+    p.innerHTML='<small>Kept from a creature</small><span></span>';p.querySelector('span').textContent=u.t;layer.appendChild(p);leave()};
+  b.querySelector('.shoo').onclick=()=>{clearTimeout(idle);S.shooed++;leave();toast('Shooed. Saying no is taste.')};
+}
+
+/* ---------- the critic: one real model, a shrinking voice ---------- */
+let sample=null,samplePending=true;
+function paintCritic(){
+  const i=Math.min(S.critN,COST.length-1),btn=$('crit');
+  if(S.critN>=COST.length){btn.disabled=true;btn.textContent='The critic has gone quiet';$('critCost').textContent='You spent every word it had.';return}
+  if(!samplePending&&!sample){btn.disabled=true;$('critCost').textContent='The critic can’t reach Claude in this view.';return}
+  btn.disabled=avail()<COST[i];btn.textContent='Ask the critic';
+  $('critCost').textContent=COST[i]+' tokens · answers in '+(LIMIT[i]===1?'one word':'up to '+LIMIT[i]+' words')+(avail()<COST[i]?' · earn '+(COST[i]-avail())+' more':'');
+}
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s;samplePending=false;paintCritic()},()=>{samplePending=false;paintCritic()});
+else{samplePending=false}
+$('crit').onclick=async()=>{
+  const i=S.critN,lim=LIMIT[i];if(!sample||avail()<COST[i])return;
+  const notes=[...layer.querySelectorAll('.note')].map(n=>n.textContent.trim()).filter(Boolean);
+  const prompt='You are a blunt, perceptive critic looking at someone\'s creative work in progress. Point at the weakest spot or ask one hard question. Never rewrite, never write content for them, never give generic praise. '+(lim===1?'Reply with exactly one word.':'Reply in at most '+lim+' words, plain text, no preamble.')+'\n\nIdea: '+$('idea').value+'\nWhy they are making it: '+$('why').value+'\nHow it should feel: '+$('feel').value+'\nNotes on their canvas:\n- '+(notes.join('\n- ')||'(none)')+'\nThey have also drawn '+S.strokes+' strokes.';
+  const out=$('critOut');out.style.display='block';out.innerHTML='<small>Critic · '+COST[i]+' tokens</small><span>…</span>';
+  const span=out.querySelector('span');$('crit').disabled=true;
+  try{
+    const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text})=>{span.textContent=text}});
+    const t=(r.text||'').trim().split(/\s+/).slice(0,lim).join(' ');span.textContent=t;
+    S.spent+=COST[i];S.critN++;S.aiWords+=words(t);
+  }catch(err){span.textContent=err&&err.code==='rate_limited'?'The critic is busy. Try again in a moment.':'The critic didn’t answer. Your tokens are safe.';if(err&&err.code==='not_granted'){sample=null}}
+  paintTok();
+};
+
+/* ---------- loop ---------- */
+let tick=null,spawnAt=0;
+function startMake(){
+  if(tick)return;S.t0=Date.now();size();
+  addNote(Math.max(16,W*.5-150),Math.max(24,H*.32),$('idea').value.trim(),'idea');
+  spawnAt=Date.now()+9000;
+  tick=setInterval(()=>{step();if(Date.now()>spawnAt){spawn();spawnAt=Date.now()+14000+Math.random()*14000}},420);
+  paintTok();
+}
+/* stage helper: Shift+D gives 50 tokens and calls a creature, for live demos */
+document.addEventListener('keydown',e=>{
+  const typing=e.target.closest&&e.target.closest('textarea,[contenteditable=true]');
+  if(e.shiftKey&&(e.key==='D'||e.key==='d')&&!typing&&S.stage==='Make'){earn(50);spawnAt=0;toast('+50 tokens, a creature is coming')}
+});
+
+/* ---------- receipt ---------- */
+function receipt(){
+  const notes=[...layer.querySelectorAll('.note')];
+  const hw=words($('idea').value)+words($('why').value)+words($('feel').value)+notes.reduce((a,n)=>a+(n.classList.contains('idea')?0:words(n.textContent)),0);
+  const pct=hw+S.aiWords?Math.round(hw/(hw+S.aiWords)*100):100,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  const L=(a,b)=>'<div class="l"><span>'+a+'</span><span>'+b+'</span></div>';
+  const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('rcpt').innerHTML='<h2>EARNED</h2><div class="c">'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</div><hr>'+
+   '<p class="q"><b>Idea</b><br>'+esc($('idea').value)+'</p><p class="q"><b>Why</b><br>'+esc($('why').value)+'</p><p class="q"><b>Feel</b><br>'+esc($('feel').value)+'</p><hr>'+
+   L('Time making',mins+' min')+L('Words you wrote',hw)+L('Strokes you drew',S.strokes)+'<hr>'+
+   L('Tokens earned',S.earned)+L('Tokens spent',S.spent)+L('Critic calls',S.critN+' of 4')+L('Creatures arrived',S.arrived)+L('Kept',S.kept)+L('Shooed',S.shooed)+L('AI words kept',S.aiWords)+'<hr>'+
+   '<div class="big">'+pct+'%</div><div class="c">made by you</div><div class="acts"><button id="copyR">Copy receipt</button><button class="ghost" id="backR">Back to canvas</button></div>';
+  $('copyR').onclick=async()=>{const t=$('rcpt').innerText.replace(/Copy receipt|Back to canvas/g,'').trim();try{await navigator.clipboard.writeText(t);$('copyR').textContent='Copied'}catch(e){$('copyR').textContent='Copy blocked here'}};
+  $('backR').onclick=()=>{$('rcptWrap').classList.remove('on');go('Make')};
+}
+$('finish').onclick=()=>{receipt();go('Receipt');$('sMake').classList.add('on');$('rcptWrap').classList.add('on')};
+paintTok();
+}
+</script>
+</body>
+</html>
