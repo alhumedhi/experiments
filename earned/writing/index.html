@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A black and white writing doc where the AI starts locked. You unlock it by saying why you're writing and how it should feel, every word earns a token, and every so often small line-drawn agent characters rain down into a tray. You pick the one you need, such as a copy editor, narrative writer or cutter, and it leaves a short comment in the margin on your paragraph.">
+<meta name="claude:search" content="A black and white writing doc where the AI starts locked. Claude checks that your reason for writing means something before it unlocks, each paragraph earns tokens for how specific it is rather than how long, and once the writing has a direction, strong paragraphs make small line-drawn agent characters rain into a tray. You pick the one that fits, such as a copy editor, narrative writer or cutter, and it leaves a short margin note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday writing tool, quiet and exact; the characters are the only play
-   IDEA a printed manuscript page with a margin, and weather: agents fall like rain and you choose one
-   PICTURE the page and its margin notes, plus line-drawn characters dropping into a tray at the foot of the screen
+   IDEA a printed manuscript page with a margin, and weather: good writing brings rain, and the rain is agents
+   PICTURE the page with scored paragraphs in its gutter and notes in its margin; line-drawn characters dropping into a tray
    COLOUR black on white only; greys for structure; dark theme is the same inverted
    TYPE EB Garamond for the writing and headings, Inter Tight for the interface
-   LAYOUT top bar (name, tokens, forecast, critic, finish); page with 300px margin on the right; tray pinned to the bottom when it rains; margin drops below the page under 900px */
-:root{color-scheme:light dark;--desk:light-dark(#f1f1f1,#0b0b0b);--page:light-dark(#ffffff,#151515);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5e5e5e,#a5a5a5);--line:light-dark(#d2d2d2,#343434);--soft:light-dark(#f6f6f6,#1d1d1d);--hl:light-dark(#ebebeb,#2a2a2a)}
+   LAYOUT top bar (name, tokens, direction, critic, finish); page with 300px margin; tray pinned to the bottom when it rains; margin drops below the page under 900px */
+:root{color-scheme:light dark;--desk:light-dark(#f1f1f1,#0b0b0b);--page:light-dark(#ffffff,#151515);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5e5e5e,#a5a5a5);--line:light-dark(#d2d2d2,#343434);--hl:light-dark(#ebebeb,#2a2a2a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,17 +25,19 @@ button.ghost{background:transparent;color:var(--ink)}
 button:disabled{opacity:.3;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #body:focus,#title:focus{outline:none}
-.top{display:flex;align-items:center;gap:22px;padding:10px max(16px,2vw);background:var(--page);border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
+.top{display:flex;align-items:center;gap:26px;padding:10px max(16px,2vw);background:var(--page);border-bottom:1.5px solid var(--ink);flex-wrap:wrap;position:relative}
 .brand{display:flex;align-items:center;gap:9px;font:500 24px/1 "EB Garamond",Georgia,serif;letter-spacing:-.01em}
 .brand svg{flex:none}
-.stat{display:flex;flex-direction:column;gap:3px}
+.stat{display:flex;align-items:center;gap:12px;position:relative}
+.stat>div{display:flex;flex-direction:column;gap:5px}
 .stat small{font-size:12.5px;color:var(--mute)}
-.stat b{font-size:15px;font-weight:600}
-.tok b{font-size:20px;font-variant-numeric:tabular-nums;line-height:1}
-.bar{width:120px;height:6px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
-.tok{flex-direction:row;align-items:center;gap:12px}
-.tok>div{display:flex;flex-direction:column;gap:5px}
+.stat .n{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.stat .v{font-size:14.5px;font-weight:600;line-height:1}
+.stat>.seg{display:flex;flex-direction:row;gap:3px}
+.seg i{width:38px;height:6px;border:1.5px solid var(--ink);border-radius:9px;transition:background .4s}
+.seg i.on{background:var(--ink)}
+.fly{position:absolute;left:0;top:100%;margin-top:8px;background:var(--ink);color:var(--page);font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:.3s;pointer-events:none;z-index:25}
+.fly.on{opacity:1;transform:none}
 .right{margin-left:auto;display:flex;gap:10px;align-items:center}
 .desk{flex:1;overflow:auto}
 .wrap{display:grid;grid-template-columns:minmax(0,780px) 300px;gap:24px;justify-content:center;padding:28px 16px 240px}
@@ -43,22 +45,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 #title{font:500 42px/1.1 "EB Garamond",Georgia,serif;letter-spacing:-.01em;border:0;background:transparent;color:var(--ink);width:100%;padding:0;margin:0 0 24px}
 #title::placeholder{color:var(--mute);opacity:.55}
 .gate{border:1.5px solid var(--ink);padding:20px 22px;margin:0 0 34px}
-.gate h2{font:500 26px/1.15 "EB Garamond",serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
-.gate p{margin:0 0 6px;color:var(--mute)}
-.gate label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin:16px 0 6px}
-.gate label span{font-weight:500;color:var(--mute);white-space:nowrap}
-.gate label span.ok{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.gate input{width:100%;font:18px/1.4 "EB Garamond",serif;padding:9px 0;border:0;border-bottom:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.gate h2{font:500 26px/1.15 "EB Garamond",serif;margin:0 0 4px}
+.gate p{margin:0 0 4px;color:var(--mute)}
+.gate label{display:block;font-weight:600;margin:18px 0 4px}
+.gate input{width:100%;font:18px/1.4 "EB Garamond",serif;padding:8px 0;border:0;border-bottom:1.5px solid var(--line);background:transparent;color:var(--ink)}
 .gate input:focus{border-color:var(--ink);outline:none}
-.gate .go{display:flex;justify-content:flex-end;margin-top:18px}
+.gate .note{font-size:14px;margin-top:6px;min-height:0}
+.gate .note.no{color:var(--ink)}
+.gate .note.no::before{content:"Not yet. ";font-weight:600}
+.gate .note.ok{color:var(--mute)}
+.gate .go{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.gate .go span{color:var(--mute);font-size:14px}
 .gate .ans{display:none;font:italic 17px/1.45 "EB Garamond",serif;color:var(--mute);margin-top:4px}
 .gate.done{border-color:var(--line);padding:14px 18px}
 .gate.done h2{font-size:20px}
-.gate.done p,.gate.done label,.gate.done input,.gate.done .go{display:none}
+.gate.done p,.gate.done label,.gate.done input,.gate.done .go,.gate.done .note{display:none}
 .gate.done .ans{display:block}
 #body{font:21px/1.6 "EB Garamond",Georgia,serif;min-height:520px;position:relative}
-#body p{margin:0 0 18px;transition:background .3s}
-#body.empty::before{content:"Start writing. The agent is locked until you've said why.";color:var(--mute);opacity:.7;position:absolute;pointer-events:none}
+#body p{margin:0 0 18px;position:relative;transition:background .3s}
+#body p[data-earn]::before{content:attr(data-earn);position:absolute;right:100%;margin-right:14px;top:7px;font:600 12px/1.2 "Inter Tight",sans-serif;color:var(--mute);white-space:nowrap}
+#body p[data-earn^="+"]::before{color:var(--ink)}
+#body.empty::before{content:"Start writing. Your words stay yours until you've said why.";color:var(--mute);opacity:.7;position:absolute;pointer-events:none}
 #body p.hl{background:var(--hl);box-shadow:-10px 0 0 var(--hl),10px 0 0 var(--hl)}
 .margin{position:relative}
 .how{background:var(--page);border:1.5px solid var(--ink);padding:18px 18px 8px}
@@ -67,11 +74,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .cast{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:14px -4px 0;padding-top:12px;border-top:1px solid var(--line)}
 .cast div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px 10px}
 .cast b{font-size:13.5px}
-.how.mini p,.how.mini .cast span{display:none}
-.how.mini .cast{grid-template-columns:repeat(6,1fr);margin:0;padding:0;border:0}
-.how.mini .cast b{display:none}
-.how.mini .cast svg{width:30px;height:37px}
 .cast span{font-size:12.5px;color:var(--mute);line-height:1.3}
+.how.mini p,.how.mini .cast span,.how.mini .cast b{display:none}
+.how.mini .cast{grid-template-columns:repeat(6,1fr);margin:0;padding:0;border:0}
+.how.mini .cast svg{width:30px;height:37px}
 .ch{display:block;color:var(--ink);overflow:visible}
 .ch .ln,.ch .bd{stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .ch .bd{fill:var(--page)}
@@ -92,7 +98,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .cmt.done .ch{color:var(--mute)}
 .cmt.done .acts{display:none}
 @keyframes hop{50%{transform:translateY(-3px)}}
-.tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));background:var(--page);border:1.5px solid var(--ink);padding:14px 16px 12px;z-index:20;box-shadow:0 8px 0 var(--ink)}
+.tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(700px,calc(100% - 24px));background:var(--page);border:1.5px solid var(--ink);padding:14px 16px 12px;z-index:20;box-shadow:0 8px 0 var(--ink)}
 .tray[hidden]{display:none}
 .trayHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .trayHead b{font:500 22px/1.1 "EB Garamond",serif;display:block}
@@ -100,12 +106,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .clock{height:3px;background:var(--line);margin:12px 0 6px}
 .clock i{display:block;height:100%;background:var(--ink);width:100%}
 .drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.drop{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 6px 10px;border:1.5px solid transparent;border-radius:14px;animation:fall .9s cubic-bezier(.3,.6,.4,1) both;animation-delay:var(--d)}
+.drop{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 10px;border:1.5px solid transparent;border-radius:14px;animation:fall .9s cubic-bezier(.3,.6,.4,1) both;animation-delay:var(--d)}
 .drop:hover,.drop:focus-visible{border-color:var(--ink)}
 .drop .ch{width:60px;height:74px}
 .drop:hover .ch{animation:hop .5s ease-in-out infinite}
 .drop b{font-size:15px;margin-top:4px}
-.drop span{font-size:13px;color:var(--mute);line-height:1.3}
+.drop span{font:italic 16px/1.3 "EB Garamond",serif;color:var(--mute)}
 .drop .splash{width:54px;height:6px;border-radius:50%;border:1.5px solid var(--ink);border-top:0;margin-top:-4px;opacity:.5}
 @keyframes fall{0%{transform:translateY(-70vh) rotate(-10deg);opacity:0}60%{opacity:1}80%{transform:translateY(6px) rotate(3deg) scaleY(.92)}100%{transform:none}}
 .tray.leaving .drop{animation:away .6s ease-in both}
@@ -131,15 +137,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .rcpt .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 @media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.cmt{position:static;margin-bottom:10px}.margin{min-height:0!important}.cast{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:640px){.top{gap:12px}.fc{display:none}.right{margin-left:0;width:100%}.right button{flex:1}.page{padding:34px 18px 60px;min-height:600px}#title{font-size:32px}#body{font-size:19px}.drop .ch{width:46px;height:58px}.drop span{display:none}.cast{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.top{gap:14px}.seg i{width:22px}.right{margin-left:0;width:100%}.right button{flex:1}.page{padding:34px 18px 60px;min-height:600px}#title{font-size:32px}#body{font-size:19px}#body p[data-earn]::before{display:none}.drop .ch{width:46px;height:58px}.drop span{font-size:14px}.cast{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.drop,.tray.leaving .drop{animation:none}#rain{display:none}.ch .eyes,.cmt.reading .ch,.drop:hover .ch{animation:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="currentColor"/><path id="shackle" d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>Agent is locked</div>
-  <div class="stat tok" title="Every new word you write earns one token"><b id="tokN">0</b><div><small>tokens earned by writing</small><div class="bar"><i id="tokBar"></i></div></div></div>
-  <div class="stat fc"><small>Forecast</small><b id="fc">Locked</b></div>
+  <div class="stat" title="Earned by specific writing, not by word count"><span class="n" id="tokN">0</span><div><small>tokens</small><small>earned by writing well</small></div><div class="fly" id="fly"></div></div>
+  <div class="stat"><div><small>Direction</small><span class="v" id="dirV">Locked</span></div><div class="seg" id="seg"><i></i><i></i><i></i></div></div>
   <div class="right"><button class="ghost" id="fb" disabled>Ask the critic</button><button id="finish">Finish</button></div>
 </header>
 <div class="desk" id="desk">
@@ -148,31 +154,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
       <input id="title" placeholder="Untitled" aria-label="Title" autocomplete="off">
       <section class="gate" id="gate">
         <h2 id="gateH">The agent is locked</h2>
-        <p>Answer these two in your own words first. A short, specific answer works better than a long, vague one.</p>
-        <label for="why">Why are you writing this? <span id="whyS">0 of 8 words</span></label>
-        <input id="why" placeholder="Who is it for, and what should they do or understand?" autocomplete="off">
-        <label for="feel">How should it feel to read? <span id="feelS">0 of 6 words</span></label>
-        <input id="feel" placeholder="The feeling, not the format" autocomplete="off">
-        <div class="go"><button id="unlock" disabled>Unlock the agent</button></div>
+        <p>Before any AI touches this, say what you're making. Claude reads your answers and unlocks the agent when they mean something.</p>
+        <label for="why">Why are you writing this?</label>
+        <input id="why" placeholder="Who is it for, and what should it do for them?" autocomplete="off">
+        <div class="note" id="whyN"></div>
+        <label for="feel">How should it feel to read?</label>
+        <input id="feel" placeholder="The feeling you want someone to have" autocomplete="off">
+        <div class="note" id="feelN"></div>
+        <div class="go"><span id="gateMsg"></span><button id="unlock" disabled>Check my answers</button></div>
         <div class="ans" id="ans"></div>
       </section>
       <div id="body" contenteditable="true" spellcheck="true" aria-label="Your writing" class="empty"><p><br></p></div>
     </article>
-    <aside class="margin" id="margin" aria-label="Comments">
+    <aside class="margin" id="margin" aria-label="Notes">
       <div class="how" id="how">
-        <h3>How this works</h3>
-        <p>The agent is locked until you say why you're writing and how it should feel.</p>
-        <p>Every new word you write earns one token. Pasted text earns nothing.</p>
-        <p>Every so often it rains agents. Three fall into a tray at the bottom of the screen. Pick the one you need and it comments on the paragraph you're in, for 8 tokens. Let them pass and they cost nothing.</p>
-        <p>The critic costs more each time and says less: 40 words, then 12, then 4, then 1.</p>
+        <h3>How it works</h3>
+        <p><b>It starts locked.</b> Say why you're writing and how it should feel. Claude checks that your answers are real before it lets any agent in.</p>
+        <p><b>Tokens come from good writing.</b> When you pause, each paragraph is scored on how specific it is and how close it stays to your aim. Filler and random text earn nothing. Length earns nothing.</p>
+        <p><b>Good writing brings rain.</b> Once your draft has a direction, a strong paragraph can make agents fall. The ones that fall are the ones that paragraph could use, and each says why it came. Pick one for 8 tokens, or let them pass for free.</p>
+        <p><b>The critic</b> reads the whole draft. It costs more each time and says less.</p>
         <div class="cast" id="cast"></div>
       </div>
     </aside>
   </div>
 </div>
 <div id="rain" aria-hidden="true"></div>
-<div class="tray" id="tray" hidden role="dialog" aria-label="Agents are raining">
-  <div class="trayHead"><div><b>It's raining agents</b><span>Pick the one you need for the paragraph you're in.</span></div><button class="ghost" id="pass">Let them pass</button></div>
+<div class="tray" id="tray" hidden role="dialog" aria-label="Agents are falling">
+  <div class="trayHead"><div><b>That paragraph brought rain</b><span>These agents think they can help with it. Pick one, or let them pass.</span></div><button class="ghost" id="pass">Let them pass</button></div>
   <div class="clock"><i id="clock"></i></div>
   <div class="drops" id="drops"></div>
 </div>
@@ -184,8 +192,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 const $=id=>document.getElementById(id);
 const words=s=>(s.match(/\S+/g)||[]).length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const COST=8,FB_COST=[40,80,160,320],FB_LIM=[40,12,4,1],WAIT=20000;
-const PLAIN=' Write like a sharp human editor, in plain words. No em dashes, no lists, no praise, no filler, no quotation marks around your answer.';
+const COST=8,FB_COST=[40,80,160,320],FB_LIM=[40,12,4,1],WAIT=22000,EARN=[0,4,10,18],DIR_NEED=5,MIN_WORDS=10;
+const PLAIN=' Write like a sharp human editor, in plain words. Point at something specific in their text. No em dashes, no lists, no praise, no filler, no quotation marks around your answer.';
 
 /* ---------- the cast ---------- */
 const LEGS='<path class="ln" d="M24 63v7h-4M36 63v7h4"/>';
@@ -193,86 +201,138 @@ const BODY='<path class="bd" d="M30 12C43 12 47 23 47 35V53C47 60 42 64 35 64H25
 const EYES=(r=2.3)=>'<g class="eyes"><circle class="f" cx="24" cy="32" r="'+r+'"/><circle class="f" cx="36" cy="32" r="'+r+'"/></g>';
 const A={
   copy:{name:'Copy editor',job:'Spots typos and clumsy sentences',art:'<path class="ln" d="M41 18l11-12" style="stroke-width:4"/>'+LEGS+BODY+EYES()+'<circle class="ln" cx="24" cy="32" r="5.5"/><circle class="ln" cx="36" cy="32" r="5.5"/><path class="ln" d="M29.5 32h1M26 42h7"/>',
-    p:'You are the Copy editor. Point out up to two concrete mistakes in the paragraph below: spelling, grammar, a confusing sentence, a repeated word. Name each one and say what is wrong. Do not rewrite the paragraph. If there are none, name the weakest sentence and why. At most 25 words.',
-    off:t=>'Read “'+kw(t)+'” out loud. Does the sentence around it still hold up?'},
+    p:'You are the Copy editor. Point out up to two concrete mistakes in the paragraph below: spelling, grammar, a confusing sentence, a repeated word. Name each one and say what is wrong. Do not rewrite the paragraph. If there are none, name the weakest sentence and why. At most 25 words.'},
   story:{name:'Narrative writer',job:'Suggests a story move',art:LEGS+BODY+EYES()+'<path class="ln" d="M26 40q4 3 8 0"/><path class="bd" d="M14 44c10 4 22 4 32 0v5c-10 4-22 4-32 0z"/><path class="bd" d="M37 48l4 12h-7z"/><path class="ln" d="M47 47l6-5"/><path class="bd" d="M53 42c1-8 5-12 6-19-5 4-8 10-6 19z"/>',
-    p:'You are the Narrative writer. Suggest ONE story move for the paragraph below: what to reveal, hold back, reorder, or where the tension should sit. Do not write any prose for them. At most 22 words.',
-    off:()=>'Move your strongest line to the start of this paragraph and see what changes.'},
+    p:'You are the Narrative writer. Suggest ONE story move for the paragraph below: what to reveal, hold back, reorder, or where the tension should sit. Do not write any prose for them. At most 22 words.'},
   ask:{name:'Questioner',job:'Asks one hard question',art:'<text x="30" y="9" text-anchor="middle" class="f" style="font:700 14px Inter Tight,sans-serif">?</text>'+LEGS+BODY+EYES()+'<circle class="ln" cx="30" cy="42" r="2.6"/><path class="ln" d="M13 50c6 0 10-3 12-6"/>',
-    p:'You are the Questioner. Ask ONE short, pointed question about the paragraph below that makes the writer think harder about what they mean. Do not suggest wording. At most 18 words. Output only the question.',
-    off:t=>'What do you actually mean by “'+kw(t)+'”?'},
+    p:'You are the Questioner. Ask ONE short, pointed question about the paragraph below that makes the writer think harder about what they mean. Do not suggest wording. At most 18 words. Output only the question.'},
   cut:{name:'Cutter',job:'Tells you what to delete',art:LEGS+BODY+EYES()+'<path class="ln" d="M20 25l7 2M40 25l-7 2M26 42h8"/><path class="ln" d="M47 46l9-9M47 37l9 9"/><circle class="bd" cx="45" cy="35" r="2.8"/><circle class="bd" cx="45" cy="48" r="2.8"/>',
-    p:'You are the Cutter. Name the part of the paragraph below the writer could delete, quoting no more than five of its words, and say why in a few words. At most 20 words.',
-    off:()=>'Delete the first sentence. Does anyone miss it?'},
+    p:'You are the Cutter. Name the part of the paragraph below the writer could delete, quoting no more than five of its words, and say why in a few words. At most 20 words.'},
   mirror:{name:'Mirror',job:'Says what it thinks you mean',art:LEGS+BODY+'<g class="eyes"><circle class="f" cx="22" cy="32" r="2.3"/><circle class="f" cx="34" cy="32" r="2.3"/></g><path class="ln" d="M25 41q3 2 6 0M13 50l-5 8"/><ellipse class="bd" cx="7" cy="44" rx="5" ry="7"/><path class="ln" d="M5 41v4"/>',
-    p:'You are the Mirror. In at most 15 words, say back what the paragraph below seems to really be about, so the writer can check it is what they meant. Start with Sounds like.',
-    off:t=>'Sounds like this is really about '+kw(t)+'. Is it?'},
+    p:'You are the Mirror. In at most 15 words, say back what the paragraph below seems to really be about, so the writer can check it is what they meant. Start with Sounds like.'},
   reader:{name:'First reader',job:'Reacts like a stranger would',art:LEGS+BODY+EYES(3.2)+'<path class="ln" d="M28 41h4"/><path class="bd" d="M17 46l13 3 13-3v12l-13 3-13-3z"/><path class="ln" d="M30 49v12"/>',
-    p:'You are the First reader, seeing this for the first time with no context. Say where you got lost, bored or hooked in the paragraph below. First person. At most 20 words.',
-    off:()=>'I lost the thread halfway through. What should I be holding on to?'},
-  critic:{name:'Critic',job:'Paid feedback on the whole draft',art:LEGS+BODY+EYES()+'<path class="f" d="M22 1h16v11H22z"/><path class="ln" d="M17 13h26M26 42h8"/><circle class="ln" cx="36" cy="32" r="5"/><path class="ln" d="M41 34l3 10"/>'}
+    p:'You are the First reader, seeing this for the first time with no context. Say where you got lost, bored or hooked in the paragraph below. First person. At most 20 words.'},
+  critic:{name:'Critic',job:'Reads the whole draft',art:LEGS+BODY+EYES()+'<path class="f" d="M22 1h16v11H22z"/><path class="ln" d="M17 13h26M26 42h8"/><circle class="ln" cx="36" cy="32" r="5"/><path class="ln" d="M41 34l3 10"/>'}
 };
 const svg=k=>'<svg class="ch" viewBox="0 0 60 74" aria-hidden="true">'+A[k].art+'</svg>';
 const POOL=['copy','story','ask','cut','mirror','reader'];
-$('cast').innerHTML=POOL.map(k=>'<div>'+svg(k).replace('class="ch"','class="ch" width="44" height="54"')+'<b>'+A[k].name+'</b><span>'+A[k].job+'</span></div>').join('');
+$('cast').innerHTML=POOL.map(k=>'<div title="'+A[k].name+'">'+svg(k).replace('class="ch"','class="ch" width="44" height="54"')+'<b>'+A[k].name+'</b><span>'+A[k].job+'</span></div>').join('');
 
-const S={earned:0,spent:0,maxW:0,unlocked:false,t0:Date.now(),showers:0,picked:0,passed:0,helpful:0,dismissed:0,aiWords:0,fbN:0,busy:false,raining:false};
+const S={earned:0,spent:0,unlocked:false,t0:Date.now(),showers:0,picked:0,passed:0,helpful:0,dismissed:0,aiWords:0,fbN:0,busy:false,raining:false,scored:0,lastRain:0};
 const body=$('body'),margin=$('margin');
 const STOP=new Set('the a an and or but of to in on for with is are was be it this that i my we our you your me at as by from so not just really very want make thing things some like about have will what when they them their there which would could should been being into than then also more most'.split(' '));
-function kw(t){const w=(t.toLowerCase().match(/[a-z']{5,}/g)||[]).filter(x=>!STOP.has(x));return w.length?w[Math.random()*w.length|0]:'this'}
-let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+let flyT;function fly(m){const f=$('fly');f.textContent=m;f.classList.add('on');clearTimeout(flyT);flyT=setTimeout(()=>f.classList.remove('on'),2600)}
 
-/* ---------- tokens and forecast ---------- */
+/* random text check: keyboard mashing, no vowels, one word repeated */
+const BI=new Set('th he in er an re on at en nd ti es or te of ed is it al ar st to nt ng se ha as ou io le ve co me de hi ri ro ic ne ea ra ce li ch ll be ma si om ur ig gh ht ee ow ay ke ep ir ec we wa wh ot ut us ly lo no so do go ad ac ag ai am ca ct di el em et ex fo fr ge id il im la ld ll mo na ni oo op os pe pl po pr ry sh sp ta tr ue ul un up wi yo'.split(' '));
+function oddWord(w){if(w.length<3)return false;let g=0,n=0;for(let i=0;i<w.length-1;i++){n++;if(BI.has(w.slice(i,i+2)))g++}return g/n<.3}
+function junk(s){
+  const t=s.toLowerCase().match(/[a-z]+/g)||[];if(!t.length)return true;
+  const bad=t.filter(w=>!/[aeiouy]/.test(w)||/(.)\1\1/.test(w)||/[^aeiouy\s]{5,}/.test(w)||oddWord(w)).length;
+  return bad/t.length>.3||(t.length>=4&&new Set(t).size/t.length<.5);
+}
+function askJSON(prompt){
+  return sample(prompt,{modelTier:'quick',cache:false}).then(r=>{const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])});
+}
+
+/* ---------- tokens and direction ---------- */
 const fuel=()=>S.earned-S.spent;
+const SC=new WeakMap();   /* paragraph -> {text, best, needs} */
+function direction(){let d=0;for(const p of body.children){const r=SC.get(p);if(r&&r.text===p.textContent)d+=r.best}return d}
 let sample=null;
 function paint(){
   $('tokN').textContent=fuel();
-  const next=S.fbN<4?FB_COST[S.fbN]:320;$('tokBar').style.width=Math.min(100,fuel()/next*100)+'%';
-  $('fc').textContent=!S.unlocked?'Locked':S.raining?'Raining now':fuel()<COST?'Dry, needs '+(COST-fuel())+' more tokens':S.busy?'An agent is reading':'Agents may fall soon';
+  const d=direction(),steps=!S.unlocked?0:d>=DIR_NEED?3:d>=3?2:d>=1?1:0;
+  [...$('seg').children].forEach((i,n)=>i.classList.toggle('on',n<steps));
+  $('dirV').textContent=!S.unlocked?'Locked':S.raining?'Raining':steps===3?'Clear, rain can fall':steps===2?'Forming':steps===1?'Faint':'None yet';
   const fb=$('fb');
   if(S.fbN>=4){fb.disabled=true;fb.textContent='Critic is out of words'}
   else{fb.disabled=!S.unlocked||!sample||S.busy||fuel()<FB_COST[S.fbN];fb.textContent='Ask the critic for '+FB_COST[S.fbN];fb.title=!S.unlocked?'Unlock the agent first':!sample?'The critic can’t reach Claude in this view':'Answers in up to '+FB_LIM[S.fbN]+' words'}
 }
 
-/* ---------- the gate ---------- */
-const GENERIC=/\b(cool|nice|good|fun|interesting|clean|modern|minimal|beautiful|awesome|stuff)\b/gi;
-const real=s=>(s.toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!STOP.has(w)&&w.length>2).length-(s.match(GENERIC)||[]).length*2;
-const gw={why:0,feel:0};
-function gate(){
-  if(S.unlocked)return;
-  const a=words($('why').value),b=words($('feel').value),okA=a>=8&&real($('why').value)>=3,okB=b>=6&&real($('feel').value)>=2;
-  for(const[k,w]of[['why',a],['feel',b]])if(w>gw[k]){S.earned+=w-gw[k];gw[k]=w}
-  $('whyS').textContent=okA?'Ready':a>=8?'Be more specific':a+' of 8 words';$('whyS').className=okA?'ok':'';
-  $('feelS').textContent=okB?'Ready':b>=6?'Be more specific':b+' of 6 words';$('feelS').className=okB?'ok':'';
-  $('unlock').disabled=!(okA&&okB);paint();save();
+/* ---------- the gate: Claude reads the meaning ---------- */
+function gateReady(){$('unlock').disabled=S.unlocked||words($('why').value)<3||words($('feel').value)<2}
+$('why').addEventListener('input',()=>{gateReady();save()});$('feel').addEventListener('input',()=>{gateReady();save()});
+function note(id,ok,txt){const n=$(id);n.className='note '+(ok?'ok':'no');n.textContent=txt}
+const GENERIC=/\b(cool|nice|good|fun|interesting|clean|modern|minimal|beautiful|awesome|stuff|something)\b/gi;
+function localGate(why,feel){
+  const real=s=>(s.toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!STOP.has(w)&&w.length>2).length-(s.match(GENERIC)||[]).length*2;
+  const wj=junk(why),fj=junk(feel);
+  return{why_ok:!wj&&real(why)>=3,why_note:wj?'This reads as random. Write what you actually mean.':real(why)>=3?'Clear enough to start.':'Say who it is for, or what it should change for them.',
+         feel_ok:!fj&&real(feel)>=2,feel_note:fj?'This reads as random. Name a real feeling.':real(feel)>=2?'Clear enough to start.':'Name the feeling, not the style. Calm? Uneasy? Proud?'};
 }
+$('unlock').onclick=async()=>{
+  const why=$('why').value.trim(),feel=$('feel').value.trim(),btn=$('unlock');
+  btn.disabled=true;btn.textContent='Reading…';$('gateMsg').textContent='';
+  let r;
+  if(junk(why)||junk(feel)||!sample)r=localGate(why,feel);
+  else{
+    try{r=await askJSON('A writer must state their aim before an AI assistant unlocks for them. Judge whether these two answers show a real, specific intention. Reject gibberish, jokes, filler, or vague answers such as "to make something nice". The first should say who it is for or what it should do. The second should name a feeling or experience for the reader.\n\nWhy: '+why+'\nFeel: '+feel+'\n\nReply with only JSON: {"why_ok":true|false,"why_note":"...","feel_ok":true|false,"feel_note":"..."}. Each note is at most 12 plain words. If not ok, say exactly what is missing. If ok, name what is strong. No em dashes.')}
+    catch(e){r=localGate(why,feel)}
+  }
+  note('whyN',r.why_ok,r.why_note||'');note('feelN',r.feel_ok,r.feel_note||'');
+  btn.textContent='Check my answers';gateReady();
+  if(r.why_ok&&r.feel_ok){S.earned+=10;unlock();fly('+10 for a clear aim');body.focus()}
+  else $('gateMsg').textContent='Change what the notes ask for, then check again.';
+};
 function unlock(){
   S.unlocked=true;$('gate').classList.add('done');$('gateH').textContent='The agent is unlocked';
   $('shackle').setAttribute('d','M4.5 9V6a4.5 4.5 0 0 1 9 0');
-  $('ans').textContent='Why: '+$('why').value+'. Feel: '+$('feel').value+'.';
-  lastWrite=Date.now();nextAt=Date.now()+12000;paint();save();
-  toast('Unlocked. Keep writing. Agents will fall when they feel like it.');
+  $('ans').textContent='Why: '+$('why').value.replace(/\.$/,'')+'. Feel: '+$('feel').value.replace(/\.$/,'')+'.';
+  paint();save();toast('Unlocked. Now write. Strong paragraphs earn tokens, and enough of them bring rain.');
 }
-$('why').addEventListener('input',gate);$('feel').addEventListener('input',gate);
-$('unlock').onclick=()=>{unlock();body.focus()};
 
-/* ---------- writing ---------- */
+/* ---------- writing and scoring ---------- */
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
-let lastKey=0,lastWrite=0,curPara=null;
-function onWrite(){
-  lastKey=lastWrite=Date.now();
-  const w=words(body.innerText);if(w>S.maxW){S.earned+=w-S.maxW;S.maxW=w}
-  body.classList.toggle('empty',!body.textContent.trim());paint();layout();save();
-}
-body.addEventListener('input',onWrite);
-body.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');S.maxW+=words(t);document.execCommand('insertText',false,t);toast('Pasted text earns no tokens.')});
+let lastKey=0,curPara=null;const pasted=new WeakSet();
+body.addEventListener('input',()=>{
+  lastKey=Date.now();body.classList.toggle('empty',!body.textContent.trim());
+  for(const p of body.children){const r=SC.get(p);if(!r||r.text!==p.textContent){if(p.dataset.earn&&p.dataset.earn!=='Scoring…')p.dataset.earn=r?'Edited':'';if(!p.dataset.earn)delete p.dataset.earn}}
+  paint();layout();save();
+});
+body.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,t);if(curPara)pasted.add(curPara);toast('Pasted text earns no tokens.')});
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount)return;let n=s.anchorNode;while(n&&n.parentNode!==body)n=n.parentNode;if(n&&n.nodeType===1)curPara=n});
-function targetPara(){
-  if(curPara&&curPara.isConnected&&words(curPara.textContent)>=6)return curPara;
-  const ps=[...body.children].filter(p=>words(p.textContent)>=6);return ps[ps.length-1]||null;
-}
 
-/* ---------- margin comments ---------- */
+function localScore(p,prev){
+  const t=p.textContent;if(junk(t))return{score:0,because:'reads as random',needs:[]};
+  if(prev.some(x=>x&&x.trim()===t.trim()))return{score:0,because:'repeats an earlier paragraph',needs:[]};
+  const caps=(t.match(/(?<=[a-z,] )[A-Z][a-z]+/g)||[]).length,nums=(t.match(/\d/g)||[]).length,longw=(t.match(/[a-zA-Z]{8,}/g)||[]).length,gen=(t.match(GENERIC)||[]).length;
+  const c=caps+Math.min(nums,2)+longw*.5-gen*1.5,score=c>=3?2:c>=1?1:0;
+  const sl=words(t)/Math.max(1,(t.match(/[.!?]+/g)||[]).length);
+  const needs=[sl>22?{agent:'cut',reason:'long sentences that could lose weight'}:{agent:'reader',reason:'worth seeing through a stranger’s eyes'},/\b(\w+)\b[^.]*\b\1\b/i.test(t)?{agent:'copy',reason:'a word repeats close together'}:{agent:'ask',reason:'one idea here is still fuzzy'}];
+  return{score,because:score?'concrete detail':'too general to score',needs};
+}
+let scoring=false;
+async function scoreOne(){
+  if(scoring||!S.unlocked||Date.now()-lastKey<2500)return;
+  const ps=[...body.children];
+  const p=ps.find(p=>{const r=SC.get(p);return words(p.textContent)>=MIN_WORDS&&(!r||r.text!==p.textContent)&&!pasted.has(p)});
+  if(!p)return;
+  scoring=true;p.dataset.earn='Scoring…';const text=p.textContent,prev=ps.filter(x=>x!==p).map(x=>x.textContent);
+  let r;
+  if(junk(text)||!sample)r=localScore(p,prev);
+  else{
+    try{
+      r=await askJSON('You score one paragraph from a draft in progress. The writer\'s aim: why "'+$('why').value+'", feel "'+$('feel').value+'".\nOther paragraphs so far:\n'+(prev.filter(Boolean).join('\n').slice(0,1500)||'(none)')+'\n\nParagraph to score:\n'+text+
+      '\n\nScore 0 to 3. 0: random, filler, gibberish, repeated from elsewhere, or unrelated to their aim. 1: on topic but generic or vague. 2: specific, with concrete details, names, images or a clear claim. 3: specific and clearly in their own voice, moving toward their aim. Length must not raise the score.\nThen pick the TWO agents this paragraph could most use from: copy (typos, grammar, clumsy sentences), story (structure, tension, what to reveal), ask (an idea that needs a hard question), cut (padding or repetition), mirror (meaning is muddy, check intent), reader (unclear how a stranger would react). For each, give a reason of at most 8 plain words that points at this exact paragraph.\nReply with only JSON: {"score":0,"because":"at most 5 words","needs":[{"agent":"copy","reason":"..."},{"agent":"cut","reason":"..."}]}. No em dashes.');
+      r.score=Math.max(0,Math.min(3,Math.round(+r.score||0)));r.needs=(r.needs||[]).filter(n=>A[n.agent]&&n.agent!=='critic').slice(0,2);
+    }catch(e){r=localScore(p,prev)}
+  }
+  scoring=false;
+  if(!p.isConnected)return;
+  if(p.textContent!==text){p.dataset.earn='Edited';return}
+  const old=SC.get(p),best=Math.max(old?old.best:0,r.score),gain=EARN[best]-EARN[old?old.best:0];
+  SC.set(p,{text,best,needs:r.needs});S.scored++;
+  if(gain>0){S.earned+=gain;p.dataset.earn='+'+gain;fly('+'+gain+' for '+(r.because||'specific writing').replace(/\.$/,''))}
+  else{p.dataset.earn=r.score===0?'0, '+(r.because||'filler'):'No new tokens';if(r.score===0)fly('No tokens: '+(r.because||'too general'))}
+  paint();save();
+  /* good writing brings rain, but only once the draft has a direction */
+  if(r.score>=2&&direction()>=DIR_NEED&&!S.raining&&!S.busy&&fuel()>=COST&&Date.now()-S.lastRain>20000&&Math.random()<(r.score===3?.9:.55))shower(p,r.needs);
+}
+const scoreLoop=setInterval(scoreOne,900);
+
+/* ---------- margin notes ---------- */
 const comments=[];
 function layout(){
   if(innerWidth<=900){margin.style.minHeight='';return}
@@ -282,101 +342,104 @@ function layout(){
   margin.style.minHeight=y+'px';
 }
 const lay=new ResizeObserver(layout);lay.observe(body);addEventListener('resize',layout);
+function paraLabel(p){const i=[...body.children].indexOf(p)+1,w=p.textContent.trim().split(/\s+/).slice(0,4).join(' ');return 'On paragraph '+i+', “'+w+'…”'}
 function addComment(k,anchor,meta){
   const el=document.createElement('div');el.className='cmt reading';
-  el.innerHTML='<div class="h">'+svg(k)+'<div><b></b><small></small></div></div><div class="msg"></div><div class="acts"><button class="ok">Helpful</button><button class="ghost no">Dismiss</button></div>';
+  el.innerHTML='<div class="h">'+svg(k)+'<div><b></b><small></small></div></div><div class="msg"></div><div class="acts"><button class="ok">Useful</button><button class="ghost no">Not useful</button></div>';
   el.querySelector('b').textContent=A[k].name;el.querySelector('small').textContent=meta;el.querySelector('.msg').textContent='Reading…';
   margin.appendChild(el);if(anchor)anchor.classList.add('hl');
   $('how').classList.add('mini');$('how').querySelector('h3').textContent='The cast';
   const c={el,anchor,text:''};comments.push(c);
   const clear=()=>{if(anchor&&!comments.some(o=>o!==c&&o.anchor===anchor&&o.el.isConnected&&!o.el.classList.contains('done')))anchor.classList.remove('hl')};
-  el.querySelector('.ok').onclick=()=>{S.helpful++;S.aiWords+=words(c.text);el.classList.add('done');el.querySelector('small').textContent='You marked this helpful';clear()};
+  el.querySelector('.ok').onclick=()=>{S.helpful++;S.aiWords+=words(c.text);el.classList.add('done');el.querySelector('small').textContent='You found this useful';clear();layout()};
   el.querySelector('.no').onclick=()=>{S.dismissed++;el.remove();clear();layout()};
   layout();
   if(innerWidth>900)el.scrollIntoView({block:'nearest',behavior:'smooth'});else toast(A[k].name+' left a note below your writing.');
   return c;
 }
-async function speak(k,prompt,c,lim,fallback){
+async function speak(prompt,c,lim,fallback){
   const msg=c.el.querySelector('.msg');let text='';
   try{if(!sample)throw 0;const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text:t})=>{msg.textContent=t}});text=(r.text||'').trim()}
-  catch(e){if(e&&e.code==='not_granted')sample=null;if(!fallback)throw e;text=fallback}
+  catch(e){if(e&&e.code==='not_granted')sample=null;if(fallback==null)throw e;text=fallback}
   text=text.replace(/\s*[—–]\s*/g,', ');if(lim)text=text.split(/\s+/).slice(0,lim).join(' ');
   c.text=text;msg.textContent=text;c.el.classList.remove('reading');layout();return text;
 }
 
-/* ---------- weather: agents rain, you pick one ---------- */
+/* ---------- weather: agents fall where they're needed ---------- */
 const rain=$('rain');rain.innerHTML=Array.from({length:46},(_,i)=>'<i style="left:'+(i*2.2+Math.random()*2).toFixed(1)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;animation-duration:'+(.5+Math.random()*.4).toFixed(2)+'s"></i>').join('');
-let passT=null;
-function shower(){
-  if(S.raining||S.busy||!targetPara())return false;
-  S.raining=true;S.showers++;
-  const picks=[...POOL].sort(()=>Math.random()-.5).slice(0,3);
-  $('drops').innerHTML=picks.map((k,i)=>'<button class="drop" data-k="'+k+'" style="--d:'+(i*.18)+'s">'+svg(k)+'<div class="splash"></div><b>'+A[k].name+'</b><span>'+A[k].job+'</span></button>').join('');
+let passT=null,rainPara=null;
+function shower(p,needs){
+  if(S.raining||S.busy||!p)return false;
+  S.raining=true;S.showers++;rainPara=p;
+  const list=(needs||[]).slice(0,2);const left=POOL.filter(k=>!list.some(n=>n.agent===k));
+  while(list.length<3){const k=left.splice(Math.random()*left.length|0,1)[0];list.push({agent:k,reason:A[k].job,wild:true})}
+  $('drops').innerHTML=list.map((n,i)=>'<button class="drop" data-k="'+n.agent+'" style="--d:'+(i*.18)+'s">'+svg(n.agent)+'<div class="splash"></div><b>'+A[n.agent].name+'</b><span></span></button>').join('');
+  [...$('drops').children].forEach((b,i)=>{b.querySelector('span').textContent=list[i].wild?'Just passing: '+list[i].reason.toLowerCase():list[i].reason;b.onclick=()=>pick(b.dataset.k,b)});
   const tray=$('tray');tray.classList.remove('leaving');tray.hidden=false;
   rain.classList.add('on');setTimeout(()=>rain.classList.remove('on'),1600);
   const clk=$('clock');clk.style.transition='none';clk.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{clk.style.transition='width '+WAIT+'ms linear';clk.style.width='0%'}));
-  for(const b of $('drops').children)b.onclick=()=>pick(b.dataset.k,b);
-  passT=setTimeout(()=>endShower(null,'They passed. No tokens spent.'),WAIT);
+  p.classList.add('hl');
+  passT=setTimeout(()=>{S.passed++;endShower(null,'They moved on. No tokens spent.')},WAIT);
   paint();return true;
 }
 function endShower(btn,msg){
   clearTimeout(passT);const tray=$('tray');tray.classList.add('leaving');if(btn)btn.classList.add('picked');
-  setTimeout(()=>{tray.hidden=true;S.raining=false;nextAt=Date.now()+25000+Math.random()*20000;paint()},650);
+  if(!btn&&rainPara&&!comments.some(c=>c.anchor===rainPara&&c.el.isConnected&&!c.el.classList.contains('done')))rainPara.classList.remove('hl');
+  setTimeout(()=>{tray.hidden=true;S.raining=false;S.lastRain=Date.now();paint()},650);
   if(msg)toast(msg);
 }
 $('pass').onclick=()=>{S.passed++;endShower(null,'You let them pass. No tokens spent.')};
 async function pick(k,btn){
-  const p=targetPara();if(!p){endShower(null,'Write a paragraph of six words or more first.');return}
+  const p=rainPara;if(!p||!p.isConnected){endShower(null,'That paragraph is gone.');return}
   S.picked++;S.spent+=COST;S.busy=true;endShower(btn);
-  const c=addComment(k,p,'You picked this agent. 8 tokens.');
+  const c=addComment(k,p,paraLabel(p));
   const ctx='\n\nWhy they are writing: '+$('why').value+'\nHow it should feel: '+$('feel').value+'\n\nParagraph:\n'+p.textContent.trim();
-  await speak(k,A[k].p+PLAIN+ctx,c,30,A[k].off(p.textContent));
+  const fallback={copy:'Read this paragraph out loud and mark where you stumble.',story:'Try moving your strongest line to the start.',ask:'What is the one thing this paragraph has to do?',cut:'Delete the first sentence. Does anyone miss it?',mirror:'Sounds like this is about more than it says. Is it?',reader:'I lost the thread halfway through. What should I hold on to?'}[k];
+  await speak(A[k].p+PLAIN+ctx,c,30,fallback);
   S.busy=false;paint();
 }
-let nextAt=Infinity;
-const loop=setInterval(()=>{
-  const now=Date.now();
-  if(!S.unlocked||S.busy||S.raining||fuel()<COST||now<nextAt)return;
-  if(now-lastKey<1800||now-lastWrite>60000)return;
-  if(!shower())nextAt=now+5000;
-},700);
 
 /* ---------- the critic ---------- */
 if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s;paint()},()=>{});
 $('fb').onclick=async()=>{
   const i=S.fbN,lim=FB_LIM[i];if(!sample||S.busy||fuel()<FB_COST[i])return;
   S.busy=true;S.spent+=FB_COST[i];paint();
-  const c=addComment('critic',body.firstElementChild,FB_COST[i]+' tokens for '+(lim===1?'one word':'up to '+lim+' words'));
+  const c=addComment('critic',body.firstElementChild,'On the whole draft, '+FB_COST[i]+' tokens');
   const prompt='You are the Critic, reading a draft in progress. Point at its weakest spot or ask one hard question. Never rewrite it. '+(lim===1?'Reply with exactly one word.':'Reply in at most '+lim+' words.')+PLAIN+'\n\nTitle: '+($('title').value||'Untitled')+'\nWhy they are writing: '+$('why').value+'\nHow it should feel: '+$('feel').value+'\n\nDraft:\n'+body.innerText.trim();
-  try{await speak('critic',prompt,c,lim);S.fbN++}
+  try{await speak(prompt,c,lim);S.fbN++}
   catch(e){S.spent-=FB_COST[i];c.el.classList.remove('reading');c.el.querySelector('.msg').textContent=e&&e.code==='rate_limited'?'Busy. Try again in a moment. Tokens refunded.':'No answer this time. Tokens refunded.'}
   S.busy=false;paint();
 };
 
-/* stage helper: Ctrl or Cmd + period adds 50 tokens and makes it rain now */
+/* stage helper: Ctrl or Cmd + period makes it rain on your best paragraph now */
 document.addEventListener('keydown',e=>{
-  if(!(e.ctrlKey||e.metaKey)||e.key!=='.')return;e.preventDefault();S.earned+=50;paint();
-  if(!S.unlocked)toast('50 tokens added. Unlock the agent to bring rain.');
-  else if(!shower())toast(S.raining||S.busy?'An agent is already here.':'Write a paragraph of six words or more first.');
+  if(!(e.ctrlKey||e.metaKey)||e.key!=='.')return;e.preventDefault();
+  if(!S.unlocked){toast('Unlock the agent first.');return}
+  let best=null,bs=-1;for(const p of body.children){const r=SC.get(p);if(r&&r.best>bs){bs=r.best;best=p}}
+  if(!best){toast('Write a paragraph and pause so it can be scored first.');return}
+  if(fuel()<COST)S.earned+=COST;
+  if(!shower(best,SC.get(best).needs))toast('An agent is already here.');
 });
 
 /* ---------- save in this browser ---------- */
-const KEY='agent-is-locked-v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({unlocked:S.unlocked,title:$('title').value,why:$('why').value,feel:$('feel').value,paras:[...body.children].map(p=>p.textContent)}))}catch(e){}}
+const KEY='agent-is-locked-v2';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({unlocked:S.unlocked,earned:S.earned,spent:S.spent,title:$('title').value,why:$('why').value,feel:$('feel').value,paras:[...body.children].map(p=>{const r=SC.get(p);return{t:p.textContent,b:r&&r.text===p.textContent?r.best:null,n:r?r.needs:null}})}))}catch(e){}}
 $('title').addEventListener('input',save);
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){$('title').value=d.title||'';$('why').value=d.why||'';$('feel').value=d.feel||'';
-  if(d.paras&&d.paras.length){body.innerHTML='';for(const t of d.paras){const p=document.createElement('p');if(t)p.textContent=t;else p.innerHTML='<br>';body.appendChild(p)}S.maxW=words(body.innerText)}
-  body.classList.toggle('empty',!body.textContent.trim());gate();if(d.unlocked&&!$('unlock').disabled)unlock()}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
+  $('title').value=d.title||'';$('why').value=d.why||'';$('feel').value=d.feel||'';S.earned=d.earned||0;S.spent=d.spent||0;
+  if(d.paras&&d.paras.length){body.innerHTML='';for(const x of d.paras){const p=document.createElement('p');if(x.t)p.textContent=x.t;else p.innerHTML='<br>';body.appendChild(p);if(x.b!=null){SC.set(p,{text:x.t,best:x.b,needs:x.n||[]});p.dataset.earn='+'+EARN[x.b]}}}
+  body.classList.toggle('empty',!body.textContent.trim());gateReady();if(d.unlocked){S.unlocked=true;unlock()}}}catch(e){}
 
 /* ---------- receipt ---------- */
 $('finish').onclick=()=>{
   const hw=words(body.innerText)+words($('why').value)+words($('feel').value)+words($('title').value);
   const pct=hw+S.aiWords?Math.round(hw/(hw+S.aiWords)*100):100,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  const strong=[...body.children].filter(p=>{const r=SC.get(p);return r&&r.best>=2}).length;
   const L=(a,b)=>'<div class="l"><span>'+a+'</span><span>'+b+'</span></div>';
   $('rcpt').innerHTML='<h2>'+esc($('title').value||'Untitled')+'</h2><div class="c">'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</div><hr>'+
    '<p class="q"><b>Why</b>'+esc($('why').value||'Not answered')+'</p><p class="q"><b>Feel</b>'+esc($('feel').value||'Not answered')+'</p><hr>'+
-   L('Minutes writing',mins)+L('Words you wrote',hw)+L('Tokens earned',S.earned)+L('Tokens spent',S.spent)+'<hr>'+
-   L('Times it rained',S.showers)+L('Agents you picked',S.picked)+L('Showers you let pass',S.passed)+L('Notes marked helpful',S.helpful)+L('Critic calls',S.fbN+' of 4')+L('AI words you kept',S.aiWords)+'<hr>'+
+   L('Minutes writing',mins)+L('Words you wrote',hw)+L('Strong paragraphs',strong)+L('Tokens earned',S.earned)+L('Tokens spent',S.spent)+'<hr>'+
+   L('Times it rained',S.showers)+L('Agents you picked',S.picked)+L('Showers you let pass',S.passed)+L('Notes you found useful',S.helpful)+L('Critic calls',S.fbN+' of 4')+L('AI words you kept',S.aiWords)+'<hr>'+
    '<div class="big">'+pct+'%</div><div class="c">written by you</div><div class="acts"><button id="copyR">Copy receipt</button><button class="ghost" id="backR">Back to writing</button></div>';
   $('copyR').onclick=async()=>{const t=$('rcpt').innerText.replace(/Copy receipt|Back to writing/g,'').trim();try{await navigator.clipboard.writeText(t);$('copyR').textContent='Copied'}catch(e){$('copyR').textContent='Copy blocked here'}};
   $('backR').onclick=()=>$('rcptWrap').classList.remove('on');
