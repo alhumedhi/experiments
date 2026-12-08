@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A black and white writing doc where the AI starts locked. Claude checks that your reason for writing means something before it unlocks, each paragraph earns tokens for how specific it is rather than how long, and once the writing has a direction, you outline and then write, and strong paragraphs make small line-drawn agent characters rain down the screen. You catch the one that fits, such as a copy editor, narrative writer or cutter, and it leaves a short margin note.">
+<meta name="claude:search" content="A black and white writing app dressed as a locked-down, offline desktop window, with a boot screen, a dock of blocked AI apps that refuse to open with a joke, and a status bar that counts escape attempts. Inside, the AI starts locked. Claude checks that your reason for writing means something before it unlocks, each paragraph earns tokens for how specific it is rather than how long, and once the writing has a direction, you outline and then write, and strong paragraphs make small line-drawn agent characters rain down the screen. You catch the one that fits, such as a copy editor, narrative writer or cutter, and it leaves a short margin note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -14,12 +14,53 @@
    COLOUR black on white only; greys for structure; dark theme is the same inverted
    TYPE EB Garamond for the writing and headings, Inter Tight for the interface
    LAYOUT top bar (name, tokens, direction, critic, finish); page with 300px margin; full-screen storm when it rains; margin drops below the page under 900px */
-:root{color-scheme:light dark;--desk:light-dark(#f1f1f1,#0b0b0b);--page:light-dark(#ffffff,#151515);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5e5e5e,#a5a5a5);--line:light-dark(#d2d2d2,#343434);--hl:light-dark(#ebebeb,#2a2a2a)}
+:root{color-scheme:light dark;--wall:light-dark(#dcdcdc,#050505);--dot:light-dark(#bdbdbd,#262626);--desk:light-dark(#f1f1f1,#0b0b0b);--page:light-dark(#ffffff,#151515);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5e5e5e,#a5a5a5);--line:light-dark(#d2d2d2,#343434);--hl:light-dark(#ebebeb,#2a2a2a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--desk);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;display:flex;flex-direction:column}
+body{background-color:var(--wall);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:14px 14px;color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;display:flex;flex-direction:column;padding:clamp(0px,1.6vw,22px) clamp(0px,1.6vw,22px) 0}
+.window{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--desk);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.2)}
+.titlebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:38px;padding:0 12px;background:var(--page);border-bottom:1.5px solid var(--ink);font-size:13.5px;font-weight:600;user-select:none}
+.lights{display:flex;gap:7px}
+.lights button{all:unset;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);cursor:pointer}
+.lights button:first-child{background:var(--ink)}
+.lights button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tb-r{justify-self:end;display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:500}
+.pill{border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.status{display:flex;flex-wrap:wrap;background:var(--page);border-top:1.5px solid var(--ink);font-size:12.5px;color:var(--mute)}
+.status span{padding:6px 12px;border-right:1px solid var(--line);white-space:nowrap}
+.status b{color:var(--ink);font-weight:600}
+.dock{display:flex;justify-content:center;gap:clamp(6px,1.6vw,16px);padding:10px 8px 12px;flex-wrap:wrap}
+.app{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:66px;font-size:12px;text-align:center}
+.tile{width:46px;height:46px;border:1.5px solid var(--ink);border-radius:12px;background:var(--page);display:grid;place-items:center;position:relative;transition:transform .2s}
+.tile .lk{position:absolute;right:-7px;bottom:-7px;width:20px;height:20px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.app:hover .tile,.app:focus-visible .tile{transform:translateY(-5px)}
+.app:focus-visible .tile{outline:2px solid var(--ink);outline-offset:3px}
+.boot{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-content:center;padding:24px;cursor:pointer;transition:opacity .5s}
+.boot.out{opacity:0;pointer-events:none}
+.boot h1{font:500 clamp(44px,8vw,76px)/1 "EB Garamond",serif;letter-spacing:-.02em;margin:0 0 6px;text-align:center}
+.boot .sub{color:var(--mute);text-align:center;margin:0 0 22px}
+.blines{width:min(460px,88vw);margin:0 auto}
+.bl{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:6px 0;opacity:0;transform:translateY(4px);transition:.25s}
+.bl.on{opacity:1;transform:none}
+.bl em{font-style:normal;font-weight:600;white-space:nowrap}
+.boot .end{text-align:center;margin-top:22px;opacity:0;transition:.4s}
+.boot .end.on{opacity:1}
+.boot .end p{font:italic 22px/1.3 "EB Garamond",serif;margin:0 0 14px}
+.sleepers{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.sleepers .ch{width:40px;height:49px}
+.sleepers .eyes{transform:scaleY(.12);animation:none}
+.zz{font:italic 18px "EB Garamond",serif;color:var(--mute);align-self:flex-start}
+.dlg{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.25);padding:16px}
+.dlg[hidden]{display:none}
+.box{width:min(400px,100%);background:var(--page);border:1.5px solid var(--ink);border-radius:10px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.box .tt{border-bottom:1.5px solid var(--ink);padding:7px 12px;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
+.box .tt i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.box .bx{padding:18px;display:flex;gap:16px;align-items:flex-start}
+.box .bx p{margin:0;font:19px/1.4 "EB Garamond",serif}
+.box .bx small{display:block;margin-top:8px;font:13px/1.4 "Inter Tight",sans-serif;color:var(--mute)}
+.box .ft{padding:0 18px 16px;display:flex;justify-content:flex-end}
 button{font:600 14px/1 "Inter Tight",sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer;white-space:nowrap}
 button.ghost{background:transparent;color:var(--ink)}
 button:disabled{opacity:.3;cursor:not-allowed}
@@ -39,7 +80,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .fly{position:absolute;left:0;top:100%;margin-top:8px;background:var(--ink);color:var(--page);font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:.3s;pointer-events:none;z-index:25}
 .fly.on{opacity:1;transform:none}
 .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-.desk{flex:1;overflow:auto}
+.desk{flex:1;overflow:auto;min-height:0}
 .wrap{display:grid;grid-template-columns:minmax(0,780px) 300px;gap:24px;justify-content:center;padding:28px 16px 240px}
 .page{background:var(--page);border:1.5px solid var(--ink);padding:60px clamp(20px,7vw,80px) 100px;min-height:920px}
 #title{font:500 42px/1.1 "EB Garamond",Georgia,serif;letter-spacing:-.01em;border:0;background:transparent;color:var(--ink);width:100%;padding:0;margin:0 0 24px}
@@ -151,7 +192,7 @@ body.locked #title,body.locked .outline,body.locked #body{opacity:.2;filter:gray
 body.locked .margin,body.locked .top .stat,body.locked .top .right{opacity:.3;pointer-events:none}
 body.locked .desk{background:color-mix(in srgb,var(--ink) 14%,var(--desk))}
 body.locked .gate{background:var(--page);box-shadow:8px 8px 0 var(--ink);position:relative;z-index:2}
-#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
+#toast{position:fixed;left:50%;top:clamp(96px,10vw,120px);transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1}
 .overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--desk) 80%,transparent);display:none;padding:16px;z-index:40;overflow:auto}
 .overlay.on{display:flex}
@@ -167,13 +208,15 @@ body.locked .gate{background:var(--page);box-shadow:8px 8px 0 var(--ink);positio
 .rcpt .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 @media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.cmt{position:static;margin-bottom:10px}.margin{min-height:0!important}.cast{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:640px){.faller{width:120px;margin-left:-60px}.faller .ch{width:48px;height:59px}.faller .um{width:60px;height:30px}.faller .tag span{display:none}.top{gap:14px}.seg i{width:22px}.right{margin-left:0;width:100%}.right button{flex:1}.page{padding:34px 18px 60px;min-height:600px}#title{font-size:32px}#body{font-size:19px}#body p[data-earn]::before{display:none}.drop .ch{width:46px;height:58px}.drop span{font-size:14px}.cast{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.window{border-radius:0;border-width:0 0 1.5px}.status span:nth-child(n+3){display:none}.tb-r .pill+.pill{display:none}.app{width:52px;font-size:11px}.tile{width:38px;height:38px}.faller{width:120px;margin-left:-60px}.faller .ch{width:48px;height:59px}.faller .um{width:60px;height:30px}.faller .tag span{display:none}.top{gap:14px}.seg i{width:22px}.right{margin-left:0;width:100%}.right button{flex:1}.page{padding:34px 18px 60px;min-height:600px}#title{font-size:32px}#body{font-size:19px}#body p[data-earn]::before{display:none}.drop .ch{width:46px;height:58px}.drop span{font-size:14px}.cast{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.parade .ch,.faller .sw,.faller.tumble .ch,.streaks i{animation:none}.faller{animation-duration:calc(var(--t) * 1.6)}.ch .eyes,.cmt.reading .ch,.drop:hover .ch{animation:none}}
 </style>
 </head>
 <body class="locked">
+<div class="window" id="win">
+<div class="titlebar"><div class="lights"><button id="redLight" aria-label="Close"></button><button aria-label="Minimise" id="ylw"></button><button aria-label="Full screen" id="grn"></button></div><div>Agent is locked</div><div class="tb-r"><span class="pill"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h4M9 5h4M5 2v6M9 2v6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Offline</span><span class="pill">Local session</span></div></div>
 <header class="top">
-  <div class="brand"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="currentColor"/><path id="shackle" d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>Agent is locked</div>
+  <div class="brand"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="currentColor"/><path id="shackle" d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg><span id="brandT">Locked</span></div>
   <div class="stat" title="Earned by specific writing, not by word count"><span class="n" id="tokN">0</span><div><small>tokens</small><small>earned by writing well</small></div><div class="fly" id="fly"></div></div>
   <div class="stat"><div><small>Direction</small><span class="v" id="dirV">Locked</span></div><div class="seg" id="seg"><i></i><i></i><i></i></div></div>
   <div class="right"><button class="ghost" id="fb" disabled>Ask the critic</button><button id="finish">Finish</button></div>
@@ -213,6 +256,19 @@ body.locked .gate{background:var(--page);box-shadow:8px 8px 0 var(--ink);positio
         <div class="cast" id="cast"></div>
       </div>
     </aside>
+  </div>
+</div>
+<footer class="status" aria-label="Status"><span>Network <b>unplugged</b></span><span>Other AI <b>blocked</b></span><span>Escape attempts <b id="escN">0</b></span><span>Running on <b>1 human brain</b></span><span>Firewall <b>mostly vibes</b></span></footer>
+</div>
+<nav class="dock" aria-label="Blocked apps" id="dock"></nav>
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-labelledby="dlgT"><div class="box"><div class="tt"><i></i><span id="dlgT">Blocked</span></div><div class="bx"><svg width="34" height="40" viewBox="0 0 18 22" aria-hidden="true" style="flex:none"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg><div><p id="dlgM"></p><small id="dlgS"></small></div></div><div class="ft"><button id="dlgOk">Fine</button></div></div></div>
+<div class="boot" id="boot" aria-label="Starting">
+  <div>
+    <div class="sleepers" id="sleepers"></div>
+    <h1>Agent is locked</h1>
+    <p class="sub">A local writing session. No internet. No other AI. Just you.</p>
+    <div class="blines" id="blines"></div>
+    <div class="end" id="bootEnd"><p>You're alone with your thoughts. Good luck.</p><button id="bootGo">Start writing</button></div>
   </div>
 </div>
 <div class="storm" id="storm" hidden role="dialog" aria-label="It's raining agents">
@@ -255,7 +311,7 @@ const svg=k=>'<svg class="ch" viewBox="0 0 60 74" aria-hidden="true">'+A[k].art+
 const POOL=['copy','story','ask','cut','mirror','reader'];
 $('cast').innerHTML=POOL.map(k=>'<div title="'+A[k].name+'">'+svg(k).replace('class="ch"','class="ch" width="44" height="54"')+'<b>'+A[k].name+'</b><span>'+A[k].job+'</span></div>').join('');
 
-const S={earned:0,spent:0,unlocked:false,t0:Date.now(),showers:0,picked:0,passed:0,helpful:0,dismissed:0,aiWords:0,fbN:0,busy:false,raining:false,scored:0,lastRain:0};
+const S={escapes:0,earned:0,spent:0,unlocked:false,t0:Date.now(),showers:0,picked:0,passed:0,helpful:0,dismissed:0,aiWords:0,fbN:0,busy:false,raining:false,scored:0,lastRain:0};
 const body=$('body'),margin=$('margin');
 const STOP=new Set('the a an and or but of to in on for with is are was be it this that i my we our you your me at as by from so not just really very want make thing things some like about have will what when they them their there which would could should been being into than then also more most'.split(' '));
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
@@ -294,7 +350,7 @@ function paint(){
   $('tokN').textContent=fuel();
   const d=direction(),steps=!S.unlocked?0:d>=DIR_NEED?3:d>=3?2:d>=1?1:0;
   [...$('seg').children].forEach((i,n)=>i.classList.toggle('on',n<steps));
-  $('dirV').textContent=!S.unlocked?'Locked':S.raining?'Raining':steps===3?'Clear, rain can fall':steps===2?'Forming':steps===1?'Faint':'None yet';
+  $('dirV').textContent=!S.unlocked?'Locked':S.raining?'Raining':steps===3?'Clear, rain is close':steps===2?'Forming':steps===1?'Faint':'None yet';
   const fb=$('fb');
   if(S.fbN>=4){fb.disabled=true;fb.textContent='Critic is out of words'}
   else{fb.disabled=!S.unlocked||!sample||S.busy||fuel()<FB_COST[S.fbN];fb.textContent='Ask the critic for '+FB_COST[S.fbN];fb.title=!S.unlocked?'Unlock the agent first':!sample?'The critic can’t reach Claude in this view':'Answers in up to '+FB_LIM[S.fbN]+' words'}
@@ -327,7 +383,7 @@ $('unlock').onclick=async()=>{
 };
 function unlock(){
   S.unlocked=true;document.body.classList.remove('locked');body.contentEditable='true';$('gate').classList.add('done');$('gateH').textContent='The agent is unlocked';
-  $('shackle').setAttribute('d','M4.5 9V6a4.5 4.5 0 0 1 9 0');
+  $('shackle').setAttribute('d','M4.5 9V6a4.5 4.5 0 0 1 9 0');$('brandT').textContent='Unlocked';
   $('ans').textContent='Why: '+$('why').value.replace(/\.$/,'')+'. Feel: '+$('feel').value.replace(/\.$/,'')+'.';
   paint();save();toast('Unlocked. Sketch your outline, then write.');
 }
@@ -340,7 +396,7 @@ body.addEventListener('input',()=>{
   for(const p of body.children){const r=SC.get(p);if(!r||r.text!==p.textContent){if(p.dataset.earn&&p.dataset.earn!=='Scoring…')p.dataset.earn=r?'Edited':'';if(!p.dataset.earn)delete p.dataset.earn}}
   paint();layout();save();
 });
-body.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,t);if(curPara)pasted.add(curPara);toast('Pasted text earns no tokens.')});
+body.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,t);if(curPara)pasted.add(curPara);toast('Pasted text earns no tokens. We noticed.')});
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount)return;let n=s.anchorNode;while(n&&n.parentNode!==body)n=n.parentNode;if(n&&n.nodeType===1)curPara=n});
 
 function localScore(p,prev){
@@ -377,7 +433,7 @@ async function scoreOne(){
   else{p.dataset.earn=r.score===0?'0, '+(r.because||'filler'):'No new tokens';if(r.score===0)fly('No tokens: '+(r.because||'too general'))}
   paint();save();
   /* good writing brings rain, but only once the draft has a direction */
-  if(r.score>=2&&direction()>=DIR_NEED&&!S.raining&&!S.busy&&fuel()>=COST&&Date.now()-S.lastRain>20000&&Math.random()<(r.score===3?.9:.55))shower(p,r.needs);
+  if(r.score>=2&&direction()>=DIR_NEED&&!S.raining&&!S.busy&&fuel()>=COST&&Date.now()-S.lastRain>20000&&(S.showers===0||Math.random()<(r.score===3?.9:.6)))shower(p,r.needs);
 }
 const scoreLoop=setInterval(scoreOne,900);
 
@@ -513,6 +569,51 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
   if(d.paras&&d.paras.length){body.innerHTML='';for(const x of d.paras){const p=document.createElement('p');if(x.t)p.textContent=x.t;else p.innerHTML='<br>';body.appendChild(p);if(x.b!=null){SC.set(p,{text:x.t,best:x.b,needs:x.n||[]});p.dataset.earn='+'+EARN[x.b]}}}
   body.classList.toggle('empty',!body.textContent.trim());gateReady();if(d.unlocked){S.unlocked=true;unlock()}}}catch(e){}
 
+/* ---------- the locked-down desktop ---------- */
+const dlg=$('dlg');let dlgOpen=false;
+function sys(title,msg,small,ok){$('dlgT').textContent=title;$('dlgM').textContent=msg;$('dlgS').textContent=small||'';$('dlgOk').textContent=ok||'Fine';dlg.hidden=false;dlgOpen=true;$('dlgOk').focus()}
+$('dlgOk').onclick=()=>{dlg.hidden=true;dlgOpen=false};
+function escaped(){S.escapes++;$('escN').textContent=S.escapes}
+const BUB='<svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 3h20v13H11l-5 5v-5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 22L24 2" stroke="currentColor" stroke-width="1.8"/></svg>';
+const LENS='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6M2 22L22 2" stroke="currentColor" stroke-width="1.8"/></svg>';
+const BIN='<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 5h18M8 5V2h6v3M4 5l1.5 17h11L18 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const LK='<span class="lk"><svg width="9" height="11" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="var(--page)"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="var(--page)" stroke-width="3" fill="none"/></svg></span>';
+const APPS=[
+  {n:'ChatGPT',g:BUB,m:'ChatGPT is blocked in this environment.',s:'It would have been very confident about your feelings.'},
+  {n:'Claude',g:BUB,m:'Claude is blocked here too.',s:'It helped build this app and agreed this was for the best.'},
+  {n:'Gemini',g:BUB,m:'Gemini is blocked.',s:'Both of them.'},
+  {n:'Copilot',g:BUB,m:'Copilot is blocked.',s:'You are the pilot today. There is no co.'},
+  {n:'Search',g:LENS,m:'Search is blocked.',s:'The answer is probably in your outline.'},
+  {n:'Excuses',g:BIN,m:'Your excuses have been emptied.',s:'0 items remain. Back to the page.',lock:false}
+];
+$('dock').innerHTML=APPS.map((a,i)=>'<button class="app" data-i="'+i+'"><span class="tile">'+a.g+(a.lock===false?'':LK)+'</span>'+a.n+'</button>').join('');
+for(const b of $('dock').children)b.onclick=()=>{const a=APPS[b.dataset.i];if(a.lock!==false)escaped();sys(a.lock===false?'Trash':'Access denied',a.m,a.s,a.lock===false?'Good':'Fine')};
+$('redLight').onclick=()=>sys('Quit?','You can close this window. Your draft stays saved on this computer.','Quitting is allowed. Coming back is encouraged.','Stay');
+$('ylw').onclick=()=>sys('Minimise','Minimising is how it starts.','First the window, then the ambition.','Keep it open');
+$('grn').onclick=()=>{try{document.documentElement.requestFullscreen()}catch(e){}};
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){awayAt=Date.now();return}
+  if(!awayAt||!$('boot').classList.contains('out'))return;
+  const sec=Math.round((Date.now()-awayAt)/1000);awayAt=0;if(sec<3)return;
+  escaped();
+  const lines=sec<30?['Welcome back. You were gone '+sec+' seconds.','We’ll assume you were getting water.']:sec<180?['Welcome back. You were gone '+sec+' seconds.','Long enough to open another AI. We’re not saying you did.']:['Welcome back. You were gone '+Math.round(sec/60)+' minutes.','The page missed you. The cursor is where you left it.'];
+  sys('Escape attempt logged',lines[0],lines[1],'I was thinking');
+});
+/* boot sequence, every time the app opens */
+{
+  $('sleepers').innerHTML=POOL.map(k=>svg(k)).join('')+'<span class="zz">z z z</span>';
+  const L=[['Starting local session','done'],['Unplugging the internet','done'],['Blocking chatgpt.com','blocked'],['Blocking claude.ai','blocked'],['Blocking gemini.google.com','blocked'],['Hiding your phone, figuratively','done'],['Putting the agents to sleep','asleep'],['Locking the agent','locked'],['Loading 1 human brain','ready']];
+  $('blines').innerHTML=L.map(x=>'<div class="bl"><span>'+x[0]+'</span><em>'+x[1]+'</em></div>').join('');
+  const rows=[...$('blines').children],boot=$('boot');let k=0,bt=null;
+  const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const next=()=>{if(k<rows.length){rows[k++].classList.add('on');bt=setTimeout(next,quick?40:300)}else $('bootEnd').classList.add('on')};
+  next();
+  const done=()=>{clearTimeout(bt);boot.classList.add('out');setTimeout(()=>{boot.hidden=true;(S.unlocked?body:$('why')).focus()},500)};
+  boot.addEventListener('click',e=>{if(k<rows.length){clearTimeout(bt);rows.forEach(r=>r.classList.add('on'));k=rows.length;$('bootEnd').classList.add('on')}else done()});
+  document.addEventListener('keydown',e=>{if(!boot.hidden&&!boot.classList.contains('out')&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();done()}});
+}
+
 /* ---------- receipt ---------- */
 $('finish').onclick=()=>{
   const hw=words(body.innerText)+words($('why').value)+words($('feel').value)+words($('title').value);
@@ -522,7 +623,7 @@ $('finish').onclick=()=>{
   $('rcpt').innerHTML='<h2>'+esc($('title').value||'Untitled')+'</h2><div class="c">'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</div><hr>'+
    '<p class="q"><b>Why</b>'+esc($('why').value||'Not answered')+'</p><p class="q"><b>Feel</b>'+esc($('feel').value||'Not answered')+'</p><hr>'+
    L('Minutes writing',mins)+L('Words you wrote',hw)+L('Strong paragraphs',strong)+L('Tokens earned',S.earned)+L('Tokens spent',S.spent)+'<hr>'+
-   L('Times it rained',S.showers)+L('Agents you picked',S.picked)+L('Showers you let pass',S.passed)+L('Notes you found useful',S.helpful)+L('Critic calls',S.fbN+' of 4')+L('AI words you kept',S.aiWords)+'<hr>'+
+   L('Times it rained',S.showers)+L('Agents you picked',S.picked)+L('Showers you let pass',S.passed)+L('Notes you found useful',S.helpful)+L('Critic calls',S.fbN+' of 4')+L('AI words you kept',S.aiWords)+L('Escape attempts',S.escapes)+'<hr>'+
    '<div class="big">'+pct+'%</div><div class="c">written by you</div><div class="acts"><button id="copyR">Copy receipt</button><button class="ghost" id="backR">Back to writing</button></div>';
   $('copyR').onclick=async()=>{const t=$('rcpt').innerText.replace(/Copy receipt|Back to writing/g,'').trim();try{await navigator.clipboard.writeText(t);$('copyR').textContent='Copied'}catch(e){$('copyR').textContent='Copy blocked here'}};
   $('backR').onclick=()=>$('rcptWrap').classList.remove('on');
