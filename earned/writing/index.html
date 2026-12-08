@@ -122,6 +122,8 @@ body.noinsp .insp{display:none}
 #body p{margin:0 0 16px;position:relative;transition:background .3s}
 #body p[data-earn]::before{content:attr(data-earn);position:absolute;right:100%;margin-right:14px;top:7px;font:600 11px/1.2 var(--ui);color:var(--mute);white-space:nowrap}
 #body p[data-earn^="+"]::before{color:var(--blue)}
+#body p[data-hint]::after{content:attr(data-hint);display:block;margin-top:6px;padding-left:10px;border-left:2px solid var(--blue);font:500 13px/1.45 var(--ui);color:var(--mute);user-select:none;pointer-events:none}
+.outline li[data-note]::after{content:attr(data-note);font:500 11px var(--ui);color:#c0392b;flex:none;white-space:nowrap}
 #body.empty::before{content:"Start writing.";color:var(--mute);opacity:.7;position:absolute;pointer-events:none}
 #body p.hl{background:var(--hl);box-shadow:-6px 0 0 var(--hl),6px 0 0 var(--hl)}
 body.locked #title,body.locked .outline,body.locked #body{opacity:.22;filter:grayscale(1);pointer-events:none;user-select:none}
@@ -390,7 +392,8 @@ const SC=new WeakMap();
 function addPoint(text,focus,after){
   const li=document.createElement('li');li.innerHTML='<input aria-label="Outline point" autocomplete="off" placeholder="What this part says or what happens">';
   const inp=li.firstChild;inp.value=text||'';after?after.after(li):ol.appendChild(li);
-  inp.addEventListener('input',()=>{paint();save()});
+  const chk=()=>{const v=inp.value.trim();if(v&&(words(v)<3||junk(v)))li.dataset.note='Say more: 3+ words to count';else delete li.dataset.note};
+  inp.addEventListener('input',()=>{delete li.dataset.note;paint();save()});inp.addEventListener('blur',chk);if(text)setTimeout(chk);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPoint('',true,li)}else if(e.key==='Backspace'&&!inp.value&&ol.children.length>1){e.preventDefault();const o=li.previousElementSibling||li.nextElementSibling;li.remove();o.firstChild.focus();paint();save()}});
   if(focus)inp.focus();return li;
 }   /* paragraph -> {text, best, needs} */
@@ -449,7 +452,7 @@ try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
 let lastKey=0,curPara=null;const pasted=new WeakSet();
 body.addEventListener('input',()=>{
   lastKey=Date.now();body.classList.toggle('empty',!body.textContent.trim());
-  for(const p of body.children){const r=SC.get(p);if(!r||r.text!==p.textContent){if(p.dataset.earn&&p.dataset.earn!=='Scoring…')p.dataset.earn=r?'Edited':'';if(!p.dataset.earn)delete p.dataset.earn}}
+  for(const p of body.children){const r=SC.get(p);if(!r||r.text!==p.textContent){delete p.dataset.hint;if(p.dataset.earn&&p.dataset.earn!=='Scoring…')p.dataset.earn=r?'Edited':'';if(!p.dataset.earn)delete p.dataset.earn}}
   paint();layout();save();
 });
 body.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,t);if(curPara)pasted.add(curPara);toast('Pasted text earns no tokens. We noticed.')});
@@ -462,7 +465,7 @@ function localScore(p,prev){
   const c=caps+Math.min(nums,2)+longw*.5-gen*1.5,score=c>=3?2:c>=1?1:0;
   const sl=words(t)/Math.max(1,(t.match(/[.!?]+/g)||[]).length);
   const needs=[sl>22?{agent:'cut',reason:'long sentences that could lose weight'}:{agent:'reader',reason:'worth seeing through a stranger’s eyes'},/\b(\w+)\b[^.]*\b\1\b/i.test(t)?{agent:'copy',reason:'a word repeats close together'}:{agent:'ask',reason:'one idea here is still fuzzy'}];
-  return{score,because:score?'concrete detail':'too general to score',needs};
+  return{score,because:score?'concrete detail':'too general to score',tip:score<2?'Swap one general line for a real moment: a place, a name, a day, a thing you saw.':'',needs};
 }
 let scoring=false;
 async function scoreOne(){
@@ -476,7 +479,7 @@ async function scoreOne(){
   else{
     try{
       r=await askJSON('You score one paragraph from a draft in progress. The writer\'s aim: why "'+$('why').value+'", feel "'+$('feel').value+'".'+OUT()+'\nOther paragraphs so far:\n'+(prev.filter(Boolean).join('\n').slice(0,1500)||'(none)')+'\n\nParagraph to score:\n'+text+
-      '\n\nScore 0 to 3. 0: random, filler, gibberish, repeated from elsewhere, or unrelated to their aim. 1: on topic but generic or vague. 2: specific, with concrete details, names, images or a clear claim. 3: specific and clearly in their own voice, moving toward their aim or their outline. Length must not raise the score.\nThen pick the TWO agents this paragraph could most use from: copy (typos, grammar, clumsy sentences), story (structure, tension, what to reveal), ask (an idea that needs a hard question), cut (padding or repetition), mirror (meaning is muddy, check intent), reader (unclear how a stranger would react). For each, give a reason of at most 8 plain words that points at this exact paragraph.\nReply with only JSON: {"score":0,"because":"at most 5 words","needs":[{"agent":"copy","reason":"..."},{"agent":"cut","reason":"..."}]}. No em dashes.');
+      '\n\nScore 0 to 3. 0: random, filler, gibberish, repeated from elsewhere, or unrelated to their aim. 1: on topic but generic or vague. 2: specific, with concrete details, names, images or a clear claim. 3: specific and clearly in their own voice, moving toward their aim or their outline. Length must not raise the score.\nThen pick the TWO agents this paragraph could most use from: copy (typos, grammar, clumsy sentences), story (structure, tension, what to reveal), ask (an idea that needs a hard question), cut (padding or repetition), mirror (meaning is muddy, check intent), reader (unclear how a stranger would react). For each, give a reason of at most 8 plain words that points at this exact paragraph.\nReply with only JSON: {"score":0,"because":"at most 5 words","tip":"if score is under 2: at most 16 plain words naming the one change that would raise it, pointing at their actual words; else empty","needs":[{"agent":"copy","reason":"..."},{"agent":"cut","reason":"..."}]}. No em dashes.');
       r.score=Math.max(0,Math.min(3,Math.round(+r.score||0)));r.needs=(r.needs||[]).filter(n=>A[n.agent]&&n.agent!=='critic').slice(0,2);
     }catch(e){r=localScore(p,prev)}
   }
@@ -485,8 +488,13 @@ async function scoreOne(){
   if(p.textContent!==text){p.dataset.earn='Edited';return}
   const old=SC.get(p),best=Math.max(old?old.best:0,r.score),gain=EARN[best]-EARN[old?old.best:0];
   SC.set(p,{text,best,needs:r.needs});S.scored++;
+  const lvl=['Too general to score','On topic, but general','Specific','Specific and in your voice'][r.score];
   if(gain>0){S.earned+=gain;p.dataset.earn='+'+gain;fly('+'+gain+' for '+(r.because||'specific writing').replace(/\.$/,''))}
-  else{p.dataset.earn=r.score===0?'0, '+(r.because||'filler'):'No new tokens';if(r.score===0)fly('No tokens: '+(r.because||'too general'))}
+  else{p.dataset.earn=r.score===0?'0':'+0';fly((r.score===0?'No tokens: ':'No new tokens: ')+(r.because||'too general').replace(/\.$/,''))}
+  const dirLeft=DIR_NEED-direction();
+  p.dataset.hint=r.score<2?lvl+'. '+(r.tip||'Add one concrete detail only you would know.').replace(/\s*$/,'')+' Specific paragraphs earn 10 tokens.'
+    :dirLeft>0?lvl+'. No rain yet: the direction meter needs '+dirLeft+' more. Add outline points of 3+ words or write another strong paragraph.'
+    :S.showers===0||!r.needs.length?lvl+'.':lvl+'. Agents may rain on strong paragraphs. Keep going.';
   paint();save();
   /* good writing brings rain, but only once the draft has a direction */
   if(r.score>=2&&direction()>=DIR_NEED&&!S.raining&&!S.busy&&fuel()>=COST&&Date.now()-S.lastRain>20000&&(S.showers===0||Math.random()<(r.score===3?.9:.6)))shower(p,r.needs);
