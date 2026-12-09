@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: storm edition</title>
+<meta name="claude:search" content="A black word processor where the weather follows your writing. Typing keeps the sky clear and starry, a new paragraph sends a shooting star, pausing brings drizzle and then fog, deleting brings wind. Every 60 words a storm rolls in and rains soft, grainy creatures. Three of them land as candidates with campaign signs, and you elect one agent, or no one. The elected agent does one thing and leaves: the frog points at words you could cut, the moth tells you where it got lost, the caterpillar asks one question, the butterfly says what the piece is really about, the salamander finds the claim a reader would push back on. Agents never write a word, and every agent token is counted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful, a little theatrical, never cute about the writing itself
+   MODEL weather is your writing made visible; storms bring agents; you elect one or none; agents never write
+   COLOUR night black, cream ink, weather in cool blues, forest green for elections and anything you choose
+   TYPE EB Garamond for the page, Inter Tight for everything else
+   SHAPE square corners */
+:root{color-scheme:dark;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;--bg:#07070a;--page:rgba(14,14,18,.80);--ink:#eee7d6;--mute:#8d8a97;--line:#26252d;--ac:#6fc596;--yel:#4fae7a;--red:#ff7a66;--ok:#6fd3a0}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.flash{position:fixed;inset:0;z-index:1;background:#dfe6ff;opacity:0;pointer-events:none}
+.flash.on{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:.55}12%{opacity:.08}22%{opacity:.4}100%{opacity:0}}
+body.shake .page{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:54px;padding:0 18px;background:rgba(7,7,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;white-space:nowrap}
+.hub{color:var(--mute);text-decoration:none;font-size:13px;white-space:nowrap}.hub:hover{color:var(--ink)}
+.brand small{font-weight:500;color:var(--mute);margin-left:6px}
+.fc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.fc b{color:var(--ink);font-weight:600}
+.fc .ico{font-size:16px;line-height:1}
+.fc .gauge{width:90px;height:4px;background:var(--line);overflow:hidden;flex:none}
+.fc .gauge i{display:block;height:100%;width:0;background:var(--yel);transition:width .4s}
+.cab{display:flex;gap:2px;align-items:center}
+.cab svg{width:24px;height:24px}
+.tok{font-size:12.5px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tok b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:8px 14px;font-weight:600;font-size:13px}
+.btn:hover{border-color:#4a4856}
+.btn.y{background:var(--yel);border-color:var(--yel);color:#fff}
+.lnk{border:0;background:none;color:var(--mute);padding:8px 6px;font-size:13px}
+.lnk:hover{color:var(--ink)}
+
+.page{position:relative;z-index:2;width:min(720px,calc(100vw - 24px));margin:34px auto 220px;padding:56px 68px 80px;background:var(--page);border:1px solid var(--line);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);min-height:calc(100vh - 140px)}
+#ttl{font:700 34px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 24px;outline:none}
+#ttl:empty::before{content:"Untitled";color:var(--mute);opacity:.6}
+#doc{font:21px/1.7 var(--serif);outline:none;min-height:300px;caret-color:var(--yel)}
+#doc p{margin:0 0 18px}
+#doc.blank p:first-child::before{content:"Write something. The sky is listening.";position:absolute;color:var(--mute);opacity:.6;pointer-events:none}
+.wc{position:absolute;right:20px;top:18px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lock{position:absolute;left:20px;top:18px;font-size:12px;color:var(--mute)}
+
+/* creatures */
+.fx{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.drop{position:absolute;left:0;top:0;width:40px;height:40px;will-change:transform}
+.drop svg,.cand svg,.agent svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(230,225,255,.45))}
+.cr .seg{animation:inch 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.2s);transform-box:fill-box;transform-origin:center}
+@keyframes inch{50%{transform:translateY(-2.6px)}}
+.cr-moth .wl,.cr-moth .wr,.cr-story .wl,.cr-story .wr{transform-box:view-box;transform-origin:50px 50px;animation:flap 2.6s ease-in-out infinite}
+.drop .cr-moth .wl,.drop .cr-moth .wr,.drop .cr-story .wl,.drop .cr-story .wr,.moving .wl,.moving .wr{animation-duration:.22s}
+@keyframes flap{50%{transform:scaleX(.28)}}
+.cr-cut .throat{transform-box:fill-box;transform-origin:center;animation:throat 1.6s ease-in-out infinite}
+@keyframes throat{50%{transform:scale(1.05,1.08)}}
+.cr-critic .tail{transform-box:view-box;transform-origin:50px 62px;animation:wag 2.8s ease-in-out infinite}
+.moving .cr-critic .tail,.working .cr-critic .tail{animation-duration:.3s}
+@keyframes wag{50%{transform:rotate(16deg)}}
+.cr-critic .eyes{transform-box:fill-box;transform-origin:center;animation:blink2 5s infinite}
+@keyframes blink2{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.working .seg{animation-duration:.5s}
+.working .throat{animation-duration:.4s}
+
+/* the election */
+.ground{position:fixed;left:0;right:0;bottom:0;height:0;z-index:12}
+.banner{position:fixed;left:50%;bottom:262px;transform:translateX(-50%);z-index:13;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:#14131a;border:1px solid var(--line);border-left:3px solid var(--yel);white-space:nowrap;animation:rise .4s}
+.banner b{color:var(--yel);letter-spacing:.08em;font-size:11.5px}
+.banner span{font-size:13.5px}
+@keyframes rise{from{transform:translate(-50%,12px);opacity:0}}
+.cand{position:fixed;z-index:12;width:92px;height:92px;cursor:pointer;pointer-events:auto;border:0;padding:0;background:none}
+.cand .sign{position:absolute;left:50%;bottom:100%;margin-bottom:4px;transform:translateX(-50%);width:176px;padding:10px 12px 11px;background:#fff;color:#16141c;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:transform .2s}
+.cand .sign::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:16px;background:#8a6b45}
+.cand .sign b{display:block;font:700 11px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase}
+.cand .sign i{display:block;font:italic 500 13px/1.2 var(--serif);color:#5b5666;margin-top:1px}
+.cand .sign q{display:block;font:15.5px/1.25 var(--serif);margin-top:6px;quotes:"“" "”"}
+.cand .sign small{display:block;margin-top:6px;font:600 10.5px/1 var(--ui);color:#7b7686;letter-spacing:.04em}
+.cand:hover .sign,.cand:focus-visible .sign{transform:translateX(-50%) translateY(-6px) rotate(-1.5deg)}
+.cand:hover svg{animation:bounce .5s}
+@keyframes bounce{40%{transform:translateY(-10px)}}
+.cand.won .sign{box-shadow:0 0 0 2px var(--yel),0 10px 24px rgba(0,0,0,.45)}
+.cand.won .sign::before{content:"ELECTED";position:absolute;right:-10px;top:-12px;padding:3px 7px;background:#2f6b47;color:#fff;font:700 11px/1 var(--ui);letter-spacing:.12em;transform:rotate(8deg)}
+.cand.out{transition:transform 1s ease-in,opacity 1s;opacity:0;pointer-events:none}
+
+/* the elected agent at work */
+.agent{position:absolute;z-index:9;width:64px;height:64px;pointer-events:none;transition:left .9s cubic-bezier(.4,.1,.3,1),top .9s cubic-bezier(.4,.1,.3,1)}
+.mark{position:absolute;z-index:3;pointer-events:none}
+.mark.hl{background:rgba(166,140,250,.18);box-shadow:inset 0 -2px 0 var(--ac)}
+.mark.cut{background:rgba(255,122,102,.14)}
+.mark.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:2px;background:var(--red)}
+.bub{position:absolute;z-index:10;width:min(330px,calc(100vw - 40px));padding:14px 16px 12px;background:#fff;color:#16141c;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .35s}
+.bub .who{display:block;font:700 10.5px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#6b6578}
+.bub p{margin:6px 0 0;font:19px/1.32 var(--serif)}
+.bub .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bub button{border:1px solid #cfc7b2;background:#fffaf0;padding:6px 10px;font-size:12.5px;font-weight:600;color:#16141c}
+.bub button.go{background:#2f6b47;color:#fff;border-color:#2f6b47}
+.bub .cuts{list-style:none;margin:8px 0 0;padding:0}
+.bub .cuts li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #e2d9c2;font:17px/1.3 var(--serif)}
+.bub .cuts li.gone{text-decoration:line-through;color:#8a8496}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+
+/* splash and receipt */
+.ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(5,5,8,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ov[hidden]{display:none}
+.card{width:min(500px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px 28px 22px;background:#121118;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card h1{margin:0;font:700 32px/1.08 var(--ui);letter-spacing:-.025em}
+.card h1 small{display:block;font:600 12px/1.4 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--yel);margin-bottom:8px}
+.card .cast{display:flex;gap:4px;margin:16px 0 6px}
+.card .cast svg{width:52px;height:52px}
+.rules{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.rules li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.rules li span{font-size:18px;line-height:1.2}
+.rules li em{font-style:normal;color:var(--mute)}
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.acts .sp{flex:1}
+.kbd{font-size:12px;color:var(--mute);margin-top:12px}
+.rl{margin-top:16px;border-top:1px solid var(--line)}
+.rl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rl span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;align-items:center;gap:4px}
+.rl svg{width:26px;height:26px}
+.big{font:500 60px/1 var(--serif);color:var(--yel);margin:14px 0 2px}
+.toast{position:fixed;left:50%;top:66px;z-index:50;transform:translate(-50%,-10px);max-width:calc(100vw - 32px);padding:9px 15px;background:var(--ink);color:#111;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .bar{gap:10px;padding:0 10px}
+  .brand small,.tok .w,.fc .txt{display:none}
+  .page{padding:40px 22px 60px;margin-top:14px}
+  #doc{font-size:19px}
+  .cand{width:70px;height:70px}
+  .cand .sign{width:112px;padding:8px 8px 9px}
+  .cand .sign q{font-size:13.5px}
+  .cand .sign small{display:none}
+  .banner{bottom:236px;white-space:normal;width:calc(100vw - 24px);flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="fz" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="5" result="h"/><feComponentTransfer in="h" result="h2"><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+<feGaussianBlur in="SourceGraphic" stdDeviation=".9" result="s"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35" result="sp"/>
+<feComposite in="sp" in2="s" operator="in" result="sp2"/><feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+<feMerge><feMergeNode in="h2"/><feMergeNode in="s"/><feMergeNode in="sp3"/></feMerge></filter>
+<radialGradient id="gCat" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3f6fb"/><stop offset="1" stop-color="#8fd0e3"/></radialGradient>
+<radialGradient id="gFrog" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fffaf6"/><stop offset=".6" stop-color="#fbe2d6"/><stop offset="1" stop-color="#efbfa9"/></radialGradient>
+<radialGradient id="gToe" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe66e"/><stop offset=".6" stop-color="#f6a51e"/><stop offset="1" stop-color="#e8721a"/></radialGradient>
+<radialGradient id="gWing" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#3f7dff"/><stop offset=".5" stop-color="#1f3fb8"/><stop offset="1" stop-color="#0d1560"/></radialGradient>
+<radialGradient id="gMoth" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#fff4dc"/><stop offset=".5" stop-color="#e6c48c"/><stop offset="1" stop-color="#a77b45"/></radialGradient>
+<radialGradient id="gSpot" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe24f"/><stop offset="1" stop-color="#ff8a1d"/></radialGradient>
+</defs></svg>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="flash" id="flash"></div>
+
+<header class="bar">
+  <a class="hub" href="../index.html">‹ All five</a><div class="brand">Storm<small>it rains agents</small></div>
+  <div class="fc" id="fc" aria-live="polite"><span class="ico" id="fI">✦</span><span class="txt"><b id="fT">Clear night.</b> <span id="fS"></span></span><span class="gauge" title="Words until the next storm"><i id="fG"></i></span><span id="fN"></span></div>
+  <div class="cab" id="cab" title="Agents you elected"></div>
+  <span class="tok"><b id="tokN">0</b><span class="w"> agent tokens</span></span>
+  <button class="lnk" id="help" aria-label="How it works">?</button>
+  <button class="btn" id="finish">Finish</button>
+</header>
+
+<main class="page" id="page">
+  <span class="lock" id="lockL">Agents locked until the storm</span>
+  <h1 id="ttl" contenteditable="true" spellcheck="true"></h1>
+  <div id="doc" contenteditable="true" spellcheck="true" aria-label="Your writing"><p><br></p></div>
+  <div class="wc" id="wc">0 words</div>
+</main>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div id="ground"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="ov" id="splash" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="spT">
+  <h1 id="spT"><small>Variation 1</small>Write in the dark.</h1>
+  <div class="cast" id="cast"></div>
+  <ul class="rules">
+    <li><span>✦</span><div>The sky follows your writing. <em>Typing keeps it clear. A new paragraph sends a shooting star. Stop and it drizzles, then fogs. Delete a lot and the wind picks up.</em></div></li>
+    <li><span>ϟ</span><div>Every 60 words, a storm rolls in and rains agents. <em>Three land with campaign signs.</em></div></li>
+    <li><span>✓</span><div>Elect one agent, or no one. <em>It does one thing and leaves. Agents never write a word. They point, ask and read. You can’t paste text either.</em></div></li>
+  </ul>
+  <div class="acts"><button class="lnk" id="spSample">Use a sample draft</button><span class="sp"></span><button class="btn y" id="spGo">Start writing</button></div>
+  <p class="kbd">Presenting? ⌘. or Ctrl+. brings the storm early.</p>
+</div></div>
+<div class="ov" id="fin" hidden><div class="card" id="finB" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const doc=$('doc'),ttl=$('ttl'),page=$('page'),fx=$('fx');
+const words=s=>(String(s).match(/\S+/g)||[]).length;
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const EVERY=60,KEY='agent-is-locked-storm-v1',SEEN='agent-is-locked-storm-seen';
+const S={tokens:0,next:EVERY,storms:0,elected:[],abstain:0,t0:Date.now()};
+let sample=null,lastKey=Date.now(),lastDel=0,delRun=0,phase='calm',auroraT=0;
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
+
+/* ---------- the cast ---------- */
+const STAR=(cx,cy,R)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'};
+const MIRX=d=>d.replace(/cx="(-?[\d.]+)"/g,(m,x)=>'cx="'+(100-x).toFixed(1)+'"').replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>(100-x).toFixed(1)+' '+y);
+const CAT_SEG=[[16,86,9],[23,76,10],[30,66,10.5],[38,57,11],[47,49,11],[57,43,11],[68,39,10.5]];
+const ART={
+  copy:'<g filter="url(#fz)">'+CAT_SEG.map(([x,y,r],i)=>'<g class="seg" style="--i:'+i+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#gCat)"/><circle cx="'+(x-r*.3).toFixed(1)+'" cy="'+(y-r*.78).toFixed(1)+'" r="2.8" fill="#ff6b2c"/><circle cx="'+(x+r*.55).toFixed(1)+'" cy="'+(y+r*.45).toFixed(1)+'" r="2" fill="#ff8a3d" opacity=".85"/></g>').join('')+
+    '<g class="head"><path d="M79 22Q76 13 70 10M87 22Q91 13 97 11" stroke="#e3f6fb" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="70" cy="10" r="3.2" fill="#ff5a1f"/><circle cx="97" cy="11" r="3.2" fill="#ff5a1f"/><circle cx="82" cy="32" r="13" fill="url(#gCat)"/><circle cx="77" cy="31" r="4.4" fill="#ffb03a"/><circle cx="77" cy="31.5" r="2.6" fill="#a8241b"/><circle cx="87.5" cy="29.5" r="4.4" fill="#ffb03a"/><circle cx="87.5" cy="30" r="2.6" fill="#a8241b"/><circle cx="74" cy="38" r="2.4" fill="#ff7a45" opacity=".8"/><circle cx="80" cy="39.5" r="1.8" fill="#ff7a45" opacity=".8"/></g></g>',
+  cut:(()=>{const leg='<path d="M40 66C26 70 18 80 24 88C28 93 35 91 34 85" stroke="#f3c7a9" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="25" cy="95" r="2.8" fill="url(#gToe)"/><circle cx="31" cy="97.5" r="2.8" fill="url(#gToe)"/><circle cx="37" cy="94" r="2.6" fill="url(#gToe)"/><path d="M41 41C31 37 25 31 23 23" stroke="#f3c7a9" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="url(#gToe)"/><circle cx="22.5" cy="15" r="2.6" fill="url(#gToe)"/><circle cx="27.5" cy="16.5" r="2.4" fill="url(#gToe)"/><circle cx="28" cy="78" r="1.8" fill="#f59a2b"/><circle cx="30" cy="32" r="1.6" fill="#f59a2b"/>';
+    return '<g filter="url(#fz)"><g>'+leg+'</g><g>'+MIRX(leg)+'</g><ellipse cx="50" cy="57" rx="19" ry="24" fill="url(#gFrog)"/><g class="throat"><ellipse cx="50" cy="35" rx="17" ry="13" fill="url(#gFrog)"/></g><circle cx="50" cy="63" r="6" fill="#ff6f6f" opacity=".75"/><circle cx="56" cy="74" r="2.4" fill="#f6a43a" opacity=".8"/><circle cx="43" cy="49" r="1.4" fill="#fff" opacity=".8"/><circle cx="58" cy="52" r="1" fill="#fff" opacity=".8"/><circle cx="46" cy="70" r="1.1" fill="#fff" opacity=".7"/><circle cx="39" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="37.6" cy="25.8" r="3.4" fill="#151515"/><circle cx="61" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="62.4" cy="25.8" r="3.4" fill="#151515"/></g>'})(),
+  story:(()=>{const up='M48 46C34 18 9 13 7 30C5 45 23 53 47 52Z',lo='M47 55C30 56 15 66 19 80C23 93 40 85 48 60Z';
+    const wing=(u,l,s1,s2)=>'<path d="'+u+'" fill="url(#gWing)" stroke="#f3b6ec" stroke-width="2.6"/><path d="'+l+'" fill="url(#gWing)" stroke="#f3b6ec" stroke-width="2.6"/><path d="'+s1+'" fill="#a9c8ff"/><path d="'+s2+'" fill="#a9c8ff"/>';
+    return '<g filter="url(#fz)"><g class="wl">'+wing(up,lo,STAR(25,33,6.5),STAR(31,72,4.6))+'</g><g class="wr">'+wing(MIRX(up),MIRX(lo),STAR(75,33,6.5),STAR(69,72,4.6))+'</g><path d="M49 31Q44 20 39 15M51 31Q56 20 61 15" stroke="#f6c3ee" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="39" cy="15" r="1.9" fill="#f6c3ee"/><circle cx="61" cy="15" r="1.9" fill="#f6c3ee"/><ellipse cx="50" cy="55" rx="4.6" ry="18" fill="#f6c3ee"/><circle cx="50" cy="34" r="4.6" fill="#f6c3ee"/><circle cx="49" cy="50" r="1.2" fill="#a2579f"/><circle cx="51.5" cy="58" r="1.3" fill="#a2579f"/><circle cx="49.2" cy="65" r="1" fill="#a2579f"/></g>'})(),
+  moth:(()=>{const up='M48 44C38 18 8 14 5 32C3 46 24 52 47 50Z',lo='M47 53C33 53 17 60 21 74C25 86 41 80 48 58Z';
+    const wing=(u,l,cx)=>'<path d="'+u+'" fill="url(#gMoth)" stroke="#fbf1dc" stroke-width="2.4"/><path d="'+l+'" fill="url(#gMoth)" stroke="#fbf1dc" stroke-width="2.4"/><circle cx="'+cx+'" cy="34" r="5.4" fill="#6b5640"/><circle cx="'+cx+'" cy="34" r="2.3" fill="#fff4d8"/>';
+    return '<g filter="url(#fz)"><g class="wl">'+wing(up,lo,23)+'</g><g class="wr">'+wing(MIRX(up),MIRX(lo),77)+'</g><path d="M48 30Q41 17 32 12M52 30Q59 17 68 12" stroke="#e9d6b0" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="53" rx="6" ry="17" fill="#c7ad86"/><circle cx="50" cy="33" r="6" fill="#dcc59e"/><circle cx="47.6" cy="32" r="1.6" fill="#3a2c1e"/><circle cx="52.4" cy="32" r="1.6" fill="#3a2c1e"/><circle cx="48" cy="48" r="1.2" fill="#fff8e6"/><circle cx="52" cy="58" r="1.1" fill="#fff8e6"/></g>'})(),
+  critic:(()=>{const legs='<path d="M46 34C38 32 32 28 28 22" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24.5" cy="21" r="2.4" fill="#161616"/><circle cx="27" cy="17.5" r="2.4" fill="#161616"/><circle cx="31" cy="18" r="2.2" fill="#161616"/><path d="M48 59C40 61 34 65 31 71" stroke="#161616" stroke-width="5.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="72.5" r="2.5" fill="#161616"/><circle cx="29" cy="76.5" r="2.5" fill="#161616"/><circle cx="33.5" cy="76" r="2.3" fill="#161616"/>';
+    return '<g filter="url(#fz)">'+legs+MIRX(legs)+'<g class="tail"><path d="M50 62C54 74 60 80 56 88" stroke="#161616" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M56 88C52 95 42 95 40 89" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="57" cy="80" r="2.2" fill="url(#gSpot)"/></g><path d="M50 22C52 36 47 48 50 62" stroke="#161616" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="19" rx="11" ry="10" fill="#161616"/><circle cx="47" cy="31" r="3" fill="url(#gSpot)"/><circle cx="53" cy="42" r="3.4" fill="url(#gSpot)"/><circle cx="47.5" cy="52" r="2.8" fill="url(#gSpot)"/><circle cx="52.5" cy="62" r="2.4" fill="url(#gSpot)"/><g class="eyes"><ellipse cx="45" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="55" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="45.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/><ellipse cx="55.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/></g></g>'})()
+};
+const CAST={
+  frog:{art:'cut',name:'Frog',office:'The Cutter',promise:'I’ll point at words you could lose.',move:'hops'},
+  moth:{art:'moth',name:'Moth',office:'The Reader',promise:'I’ll tell you where I got lost.',move:'flutters'},
+  caterpillar:{art:'copy',name:'Caterpillar',office:'The Interviewer',promise:'I’ll ask you one question.',move:'inches'},
+  butterfly:{art:'story',name:'Butterfly',office:'The Mirror',promise:'I’ll say what this is really about.',move:'drifts'},
+  salamander:{art:'critic',name:'Salamander',office:'The Skeptic',promise:'I’ll find what a reader would doubt.',move:'scurries'}
+};
+const KEYS=Object.keys(CAST);
+const svg=k=>'<svg class="cr cr-'+CAST[k].art+'" viewBox="0 0 100 100" aria-hidden="true">'+ART[CAST[k].art]+'</svg>';
+$('cast').innerHTML=KEYS.map(svg).join('');
+
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+
+/* ---------- tokens ---------- */
+function spend(p,o){S.tokens+=tk(p)+tk(o);$('tokN').textContent=S.tokens.toLocaleString();save()}
+async function ask(p){if(!sample)throw 0;const r=await sample(p,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(p,t);return t}
+async function askJ(p){const t=await ask(p);const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])}
+
+/* ---------- the page ---------- */
+const filled=()=>[...doc.querySelectorAll('p')].filter(p=>p.textContent.trim());
+const allWords=()=>words(doc.innerText);
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+const allS=()=>{const o=[];filled().forEach(p=>sentences(p.textContent).forEach(x=>o.push({p,x})));return o};
+const numbered=all=>all.map((it,i)=>(i+1)+'. '+it.x.s).join('\n');
+function rangeAt(b,start,end){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;while((n=tw.nextNode())){const L=n.data.length;if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}pos+=L}return null}
+function findRange(phrase){for(const p of filled()){const at=p.textContent.indexOf(phrase);if(at>=0)return rangeAt(p,at,at+phrase.length)}return null}
+function tidy(){if(!doc.querySelector('p'))doc.innerHTML='<p><br></p>';for(const n of [...doc.childNodes])if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.replaceWith(p);p.appendChild(n)}doc.classList.toggle('blank',!doc.textContent.trim());const w=allWords();$('wc').textContent=w+(w===1?' word':' words')}
+
+/* ---------- the sky: your writing, made visible ---------- */
+const cv=$('sky'),g=cv.getContext('2d');let W=0,H=0;
+const stars=[],drops=[],shoots=[];let bolt=null;
+const wx={rain:0,wind:0,fog:0,aurora:0,star:1},to={rain:0,wind:0,fog:0,aurora:0,star:1};
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);stars.length=0;for(let i=0;i<Math.round(W*H/7000);i++)stars.push({x:Math.random()*W,y:Math.random()*H*.85,r:rnd(.4,1.5),t:Math.random()*6})}
+addEventListener('resize',()=>{size();placeCands();redrawJob()});size();
+function frame(t){
+  for(const k in wx)wx[k]+=(to[k]-wx[k])*.03;
+  g.clearRect(0,0,W,H);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'rgb('+(7+wx.rain*8)+','+(7+wx.rain*10)+','+(12+wx.rain*22)+')');sky.addColorStop(1,'#050507');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  if(wx.aurora>.01){for(let b=0;b<3;b++){g.beginPath();for(let x=0;x<=W;x+=20){const y=H*.12+b*38+Math.sin(x/170+t/1400+b)*28+Math.sin(x/60+t/900)*6;x?g.lineTo(x,y):g.moveTo(x,y)}g.lineWidth=46-b*10;g.strokeStyle=['rgba(111,211,160,','rgba(166,140,250,','rgba(255,216,74,'][b]+(wx.aurora*.16)+')';g.stroke()}}
+  const sa=Math.max(0,wx.star*(1-wx.rain*.9)*(1-wx.fog*.7));
+  for(const s of stars){g.globalAlpha=sa*(.45+.55*Math.abs(Math.sin(t/1300+s.t)));g.fillStyle='#e8e4ff';g.fillRect(s.x,s.y,s.r,s.r)}
+  g.globalAlpha=1;
+  for(let i=shoots.length-1;i>=0;i--){const s=shoots[i];s.x+=s.vx;s.y+=s.vy;s.l-=1;const gr=g.createLinearGradient(s.x,s.y,s.x-s.vx*12,s.y-s.vy*12);gr.addColorStop(0,'rgba(255,240,190,'+Math.min(1,s.l/20)+')');gr.addColorStop(1,'rgba(255,240,190,0)');g.strokeStyle=gr;g.lineWidth=2;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.vx*12,s.y-s.vy*12);g.stroke();if(s.l<=0)shoots.splice(i,1)}
+  const n=wx.rain*9;for(let i=0;i<n;i++)if(Math.random()<n-i)drops.push({x:rnd(-100,W+100),y:-20,v:rnd(13,20),l:rnd(10,24)});
+  g.strokeStyle='rgba(170,190,255,.42)';g.lineWidth=1;g.beginPath();
+  const dx=wx.wind*7+.6;
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.y+=d.v;d.x+=dx;g.moveTo(d.x,d.y);g.lineTo(d.x-dx*d.l/d.v,d.y-d.l);if(d.y>H+30)drops.splice(i,1)}
+  g.stroke();
+  if(wx.fog>.01){const f=g.createLinearGradient(0,H*.25,0,H);f.addColorStop(0,'rgba(120,118,140,0)');f.addColorStop(1,'rgba(120,118,140,'+(wx.fog*.5)+')');g.fillStyle=f;g.fillRect(0,0,W,H)}
+  if(bolt&&t-bolt.t<220){g.strokeStyle='rgba(235,240,255,'+(1-(t-bolt.t)/220)+')';g.lineWidth=2.4;g.beginPath();bolt.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function shootingStar(){shoots.push({x:rnd(W*.2,W*.9),y:rnd(20,H*.3),vx:-rnd(7,11),vy:rnd(2.5,4),l:46})}
+function lightning(){const p=[];let x=rnd(W*.15,W*.85),y=0;while(y<H*.6){p.push([x,y]);x+=rnd(-40,40);y+=rnd(25,60)}bolt={p,t:performance.now()};const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
+
+/* forecast: what the weather says about your writing right now */
+function forecast(){
+  const idle=Date.now()-lastKey,w=allWords(),left=Math.max(0,S.next-w);let ico='✦',T='Clear night.',sub='You’re writing.';
+  Object.assign(to,{rain:0,wind:0,fog:0,aurora:0,star:1});
+  if(phase!=='calm'){to.rain=1;to.wind=.35;ico='ϟ';T=phase==='storm'?'Storm.':phase==='vote'?'Election.':'An agent is in.';sub=phase==='storm'?'It’s raining agents.':phase==='vote'?'Elect one, or no one.':'It does one thing, then leaves.';if(phase==='job'){to.rain=.15;to.wind=0}}
+  else if(Date.now()<auroraT){to.aurora=1;ico='≈';T='Clearing.';sub='The storm has passed.'}
+  else if(Date.now()-lastDel<2500&&delRun>12){to.wind=1;to.rain=.3;ico='≋';T='Gusts.';sub='You’re cutting.'}
+  else if(idle>20000&&w){to.fog=1;to.rain=.12;to.star=.4;ico='☁';T='Fog rolling in.';sub='You’ve been still a while.'}
+  else if(idle>6000&&w){to.rain=.28;ico='☂';T='Drizzle.';sub='You’ve paused.'}
+  $('fI').textContent=ico;$('fT').textContent=T;$('fS').textContent=sub;
+  $('fG').style.width=(phase==='calm'?Math.min(100,100-left/EVERY*100):100)+'%';
+  $('fN').textContent=phase==='calm'?left+(left===1?' word':' words')+' to the storm':'';
+  $('lockL').textContent=phase==='calm'?'Agents locked until the storm':phase==='job'?'One agent is in':'Storm';
+  if(phase==='calm'&&w>=S.next&&$('splash').hidden&&$('fin').hidden)storm();
+}
+setInterval(forecast,300);
+
+/* ---------- the storm ---------- */
+const later=fn=>new Promise(r=>setTimeout(()=>{fn&&fn();r()},0));
+function fall(k,opts){
+  const el=document.createElement('div');el.className='drop';el.innerHTML=svg(k);fx.appendChild(el);
+  const sz=opts.size||rnd(26,46);el.style.width=el.style.height=sz+'px';
+  const x0=rnd(-20,W-20),x1=x0+rnd(-120,160),r0=rnd(-90,90),r1=r0+rnd(-300,300),d=rnd(1500,2800);
+  const a=el.animate([{transform:'translate('+x0+'px,-80px) rotate('+r0+'deg)'},{transform:'translate('+(x0+x1)/2+'px,'+H*.5+'px) rotate('+(r0+r1)/2+'deg)'},{transform:'translate('+x1+'px,'+(H+80)+'px) rotate('+r1+'deg)'}],{duration:d,easing:'cubic-bezier(.45,0,.9,.7)'});
+  a.onfinish=()=>el.remove();
+}
+let cands=[];
+async function storm(){
+  if(phase!=='calm')return;phase='storm';S.storms++;forecast();closeJob();
+  lightning();setTimeout(lightning,900);
+  toast('Storm incoming. It’s raining agents.');
+  const t0=performance.now();
+  const rain=()=>{if(performance.now()-t0<3200){for(let i=0;i<2;i++)fall(KEYS[Math.floor(Math.random()*KEYS.length)],{});setTimeout(rain,140)}};rain();
+  await sleep(2600);lightning();
+  const pick=KEYS.slice().sort(()=>Math.random()-.5).slice(0,3);
+  vote(pick);
+}
+function vote(pick){
+  phase='vote';forecast();
+  const gr=$('ground');gr.innerHTML='';cands=pick.map((k,i)=>{
+    const c=CAST[k],b=document.createElement('button');b.className='cand';b.type='button';b.setAttribute('aria-label','Elect '+c.name+', '+c.office+'. '+c.promise);
+    b.innerHTML='<div class="sign"><b>'+c.name+'</b><i>'+c.office+'</i><q>'+c.promise+'</q><small>Never writes. Leaves after.</small></div>'+svg(k);
+    b.onclick=()=>elect(k);gr.appendChild(b);return{k,b,i}});
+  placeCands(true);
+  const bn=document.createElement('div');bn.className='banner';bn.innerHTML='<b>ELECTION</b><span>Three agents want in. Elect one. Or nobody, honestly.</span><button class="btn" id="abst">Elect no one</button>';gr.appendChild(bn);
+  $('abst').onclick=()=>abstain();
+}
+function placeCands(drop){
+  if(!cands.length)return;const sm=W<760,cw=sm?70:92,gap=sm?(W-24)/3:Math.min(230,W/4);
+  cands.forEach(({b,i})=>{const x=W/2+(i-1)*gap-cw/2,y=H-cw-18;b.style.left=x+'px';b.style.top=y+'px';
+    if(drop)b.animate([{transform:'translateY('+(-H)+'px) rotate('+rnd(-40,40)+'deg)'},{transform:'translateY(0) rotate(0)',offset:.8},{transform:'translateY(-14px)',offset:.9},{transform:'translateY(0)'}],{duration:1500+i*260,easing:'ease-in'})});
+}
+function clearVote(keep){
+  for(const c of cands){if(c.k===keep)continue;c.b.classList.add('out');c.b.style.transform='translateY('+(H)+'px) rotate('+rnd(-90,90)+'deg)'}
+  const bn=document.querySelector('.banner');if(bn)bn.remove();
+  setTimeout(()=>{for(const c of cands)if(c.k!==keep)c.b.remove()},1100);
+}
+function calm(msg){phase='calm';cands=[];$('ground').innerHTML='';S.next=Math.max(allWords(),S.next)+EVERY;auroraT=Date.now()+5000;if(msg)toast(msg);save();forecast()}
+function abstain(){S.abstain++;clearVote(null);setTimeout(()=>calm('Nobody elected. You wrote through the storm alone. Respect.'),900)}
+
+/* ---------- the elected agent does one thing ---------- */
+let job=null;
+const ROLE={
+  frog:{prompt:'You are a cutter reading a draft. Pick up to 3 short phrases, each 1 to 6 words, that the draft would be better without: filler, hedges, repeats. Copy each exactly from the text. Never rewrite anything. JSON only: {"cuts":["exact phrase", ...]}. No em dashes.',
+    local(all){const P=/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot|I think|somehow)\b/gi;const o=[];for(const it of all){for(const m of it.x.s.matchAll(P))if(o.length<3&&!o.includes(m[0]))o.push(m[0])}return{cuts:o}}},
+  moth:{prompt:'You are a first-time reader. Read the numbered sentences of this draft. Pick the ONE sentence where you got lost or stopped caring. Say what happened in your head, first person, at most 16 words. Never suggest a fix or any wording. JSON only: {"s":N,"note":"..."}. No em dashes.',
+    local(all){const i=all.map((it,i)=>[words(it.x.s),i]).sort((a,b)=>b[0]-a[0])[0][1];return{s:i+1,note:'This one runs long. I lost the thread halfway through.'}}},
+  caterpillar:{prompt:'You are a patient interviewer. Read this draft and ask the writer ONE question, at most 14 words, about something the draft needs that only they know. Never suggest an answer or wording. JSON only: {"q":"..."}. No em dashes.',
+    local(){return{q:'What happened right before the moment you started with?'}}},
+  butterfly:{prompt:'Read this draft. It may be fiction or non-fiction. In one plain sentence, at most 20 words, say what it is really about underneath, as a reader would. Describe, never advise. JSON only: {"about":"..."}. No em dashes.',
+    local(all){return{about:'Someone trying to name what they lost, and not sure it was the thing they think.'}}},
+  salamander:{prompt:'You are a fair skeptic reading this draft. Pick the ONE sentence a reader is most likely to doubt or push back on. Say the doubt in first person, at most 16 words. Never suggest a fix or wording. JSON only: {"s":N,"doubt":"..."}. No em dashes.',
+    local(all){const i=all.findIndex(it=>/\b(always|never|everyone|nobody|all|every|only)\b/i.test(it.x.s));return{s:(i<0?0:i)+1,doubt:'Really? I’d want one example before I believe that.'}}}
+};
+function pagePt(r){const pr=page.getBoundingClientRect();return{x:r.left-pr.left,y:r.top-pr.top,b:r.bottom-pr.top,r:r.right-pr.left}}
+async function elect(k){
+  if(phase!=='vote')return;const c=cands.find(x=>x.k===k);if(!c)return;
+  c.b.classList.add('won');clearVote(k);S.elected.push(k);paintCab();
+  toast(CAST[k].name+' is elected. '+CAST[k].promise);
+  await sleep(900);
+  phase='job';forecast();
+  const all=allS();const br=c.b.getBoundingClientRect();
+  const a=document.createElement('div');a.className='agent working';a.innerHTML=svg(k);page.appendChild(a);
+  const pr=page.getBoundingClientRect();a.style.left=(br.left-pr.left+br.width/2-32)+'px';a.style.top=(br.top-pr.top+br.height/2-32)+'px';
+  c.b.remove();$('ground').innerHTML='';cands=[];
+  job={k,a,marks:[],bub:null};
+  let res=null;
+  if(all.length){try{if(!sample)throw 0;res=await askJ(ROLE[k].prompt+'\n\n'+numbered(all))}catch(e){await sleep(600);res=null}}
+  if(!job||job.k!==k)return;
+  a.classList.remove('working');
+  perform(k,res,all);
+}
+function moveTo(x,y){const a=job.a;a.classList.add('moving');a.style.left=x+'px';a.style.top=y+'px';setTimeout(()=>a&&a.classList.remove('moving'),950)}
+function markRange(r,cls){const pr=page.getBoundingClientRect();for(const q of r.getClientRects()){if(q.width<2)continue;const m=document.createElement('div');m.className='mark '+cls;m.style.cssText='left:'+(q.left-pr.left-2)+'px;top:'+(q.top-pr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';page.appendChild(m);job.marks.push(m)}}
+function bubble(x,y,who,html,acts){
+  const b=document.createElement('div');b.className='bub';b.innerHTML='<span class="who">'+who+'</span>'+html+'<div class="acts"></div>';page.appendChild(b);
+  const w=b.offsetWidth;b.style.left=Math.max(10,Math.min(x,page.clientWidth-w-10))+'px';b.style.top=y+'px';
+  const A=b.querySelector('.acts');for(const [l,f,cls] of acts){const bt=document.createElement('button');bt.textContent=l;if(cls)bt.className=cls;bt.onclick=f;A.appendChild(bt)}
+  job.bub=b;return b;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function perform(k,res,all){
+  const c=CAST[k],who=c.name+', '+c.office.toLowerCase();
+  const bye=['Thanks. You can go.',()=>dismiss(),'go'];
+  if(!all.length){bubble(20,60,who,'<p>There’s nothing on the page yet. I’ll wait for the next storm.</p>',[bye]);moveTo(20,10);return}
+  if(!res)res=ROLE[k].local(all);
+  const sAt=n=>all[Math.max(0,Math.min(all.length-1,(parseInt(n,10)||1)-1))];
+  if(k==='frog'){
+    const cuts=(Array.isArray(res.cuts)?res.cuts:[]).map(x=>String(x).trim()).filter(x=>x&&findRange(x)).slice(0,3);
+    if(!cuts.length){const t=filled().pop();const p=pagePt(t.getBoundingClientRect());moveTo(p.x,p.b-50);bubble(p.x,p.b+14,who,'<p>I looked. Nothing to cut. Ribbit.</p>',[bye]);return}
+    const hopAll=async()=>{for(const ph of cuts){const r=findRange(ph);if(!r)continue;r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'smooth'});await sleep(350);markRange(r,'cut');const q=pagePt(r.getBoundingClientRect());moveTo(q.x+(q.r-q.x)/2-32,q.y-58);await sleep(1000)}
+      const last=findRange(cuts[cuts.length-1]),q=pagePt(last.getBoundingClientRect());
+      const b=bubble(q.x-40,q.b+12,who,'<p>These could go. Your call.</p><ul class="cuts">'+cuts.map((x,i)=>'<li data-i="'+i+'"><span>“'+esc(x)+'”</span><button data-c="'+i+'">Cut</button></li>').join('')+'</ul>',[['Keep them all',()=>dismiss()],bye]);
+      for(const bt of b.querySelectorAll('[data-c]'))bt.onclick=()=>{const ph=cuts[+bt.dataset.c],r=findRange(ph);if(r){const s=getSelection();doc.focus({preventScroll:true});s.removeAllRanges();s.addRange(r);document.execCommand('delete');fixSpaces()}bt.closest('li').classList.add('gone');bt.remove();redrawJob(cuts)}};
+    job.redraw=()=>{for(const m of job.marks)m.remove();job.marks=[];for(const ph of cuts){const r=findRange(ph);if(r)markRange(r,'cut')}};
+    hopAll();return;
+  }
+  if(k==='caterpillar'){
+    const t=filled().pop(),p=pagePt(t.getBoundingClientRect());t.scrollIntoView({block:'center',behavior:'smooth'});moveTo(p.x-6,p.b-46);
+    bubble(p.x,p.b+18,who,'<p></p>',[['Answer it on the page',()=>{dismiss();const r=document.createRange();r.selectNodeContents(t);r.collapse(false);doc.focus();const s=getSelection();s.removeAllRanges();s.addRange(r)},'go']]).querySelector('p').textContent=clean(res.q)||ROLE[k].local().q;return;
+  }
+  if(k==='butterfly'){
+    const p=pagePt(ttl.getBoundingClientRect());window.scrollTo({top:0,behavior:'smooth'});moveTo(Math.min(p.r,page.clientWidth-120)-10,p.y-40);
+    const b=bubble(p.x,p.b+10,who,'<p></p>',[['Yes, that’s it',()=>{toast('Good. Then every paragraph should serve that.');dismiss()}],['No, it isn’t',()=>{toast('Then the draft isn’t saying what you mean yet. That’s worth knowing.');dismiss()},'go']]);
+    b.querySelector('p').textContent='You seem to be writing about: '+(clean(res.about)||ROLE[k].local().about);return;
+  }
+  /* moth and salamander point at one sentence */
+  const it=sAt(res.s),note=clean(k==='moth'?res.note:res.doubt)||ROLE[k].local(all)[k==='moth'?'note':'doubt'];
+  const r=rangeAt(it.p,it.x.start,it.x.end);it.p.scrollIntoView({block:'center',behavior:'smooth'});
+  setTimeout(()=>{if(!job)return;markRange(r,'hl');const q=pagePt(r.getBoundingClientRect());moveTo(q.x-8,q.y-60);
+    bubble(q.x,q.b+12,who,'<p></p>',[['Rewrite it myself',()=>{dismiss();const s=getSelection();doc.focus();s.removeAllRanges();s.addRange(r)}],bye]).querySelector('p').textContent=note;
+    job.redraw=()=>{for(const m of job.marks)m.remove();job.marks=[];const rr=rangeAt(it.p,it.x.start,it.x.end);if(rr&&rr.toString()===it.x.s)markRange(rr,'hl')}},450);
+}
+function redrawJob(){if(job&&job.redraw)job.redraw()}
+function fixSpaces(){for(const p of filled()){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1')}tidy()}
+function closeJob(){if(!job)return;for(const m of job.marks)m.remove();if(job.bub)job.bub.remove();if(job.a)job.a.remove();job=null}
+function dismiss(){
+  if(!job)return;const a=job.a,k=job.k;for(const m of job.marks)m.remove();if(job.bub)job.bub.remove();job=null;
+  a.classList.add('moving');a.animate([{transform:'none'},{transform:'translate('+(k==='frog'||k==='salamander'||k==='caterpillar'?'420px,40px':'260px,-520px')+') rotate(20deg)',opacity:0}],{duration:1100,easing:'ease-in'}).onfinish=()=>a.remove();
+  calm(CAST[k].name+' left. Agents are locked until the next storm.');
+}
+
+/* ---------- cabinet: who you elected ---------- */
+function paintCab(){$('cab').innerHTML=S.elected.slice(-6).map(svg).join('')}
+
+/* ---------- typing ---------- */
+doc.addEventListener('beforeinput',e=>{lastKey=Date.now();if(/^delete/.test(e.inputType)){delRun=Date.now()-lastDel<1500?delRun+1:1;lastDel=Date.now()}if(e.inputType==='insertParagraph')shootingStar()});
+doc.addEventListener('input',()=>{tidy();redrawJob();saveSoon();forecast()});
+ttl.addEventListener('input',()=>saveSoon());
+ttl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=doc.querySelector('p');if(p){doc.focus()}}});
+document.addEventListener('paste',e=>{e.preventDefault();toast('No pasting in a storm. Write it in your own words.')},true);
+doc.addEventListener('drop',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();if(phase==='calm'){S.next=allWords();storm()}}if(e.key==='Escape'){if(!$('fin').hidden)$('fin').hidden=true;else if(job)dismiss()}});
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+
+/* ---------- finish ---------- */
+function finish(){
+  const L=(a,b)=>'<div><span>'+a+'</span><span>'+b+'</span></div>';
+  $('finB').innerHTML='<h1 style="font:500 34px/1.1 var(--serif);margin:0" id="fT"></h1><div class="big">100%</div><p style="margin:0;color:var(--mute)">of these words are yours. No agent wrote any.</p><div class="rl">'+
+    L('Words',allWords())+L('Minutes',Math.max(1,Math.round((Date.now()-S.t0)/60000)))+L('Storms weathered',S.storms)+L('Agents elected',S.elected.length?S.elected.map(svg).join(''):'none')+L('Storms you elected no one',S.abstain)+L('Agent tokens used',S.tokens.toLocaleString())+
+    '</div><div class="acts"><button class="btn y" id="fC">Copy text</button><button class="lnk" id="fN">Start over</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div>';
+  $('fT').textContent=ttl.textContent.trim()||'Untitled';
+  $('fC').onclick=async()=>{try{await navigator.clipboard.writeText((ttl.textContent.trim()?ttl.textContent.trim()+'\n\n':'')+filled().map(p=>p.textContent.trim()).join('\n\n'));$('fC').textContent='Copied'}catch(e){$('fC').textContent='Copy blocked here'}};
+  $('fB').onclick=()=>{$('fin').hidden=true};$('fN').onclick=()=>{$('fin').hidden=true;reset()};
+  $('fin').hidden=false;
+}
+$('finish').onclick=finish;
+function reset(){closeJob();phase='calm';cands=[];$('ground').innerHTML='';Object.assign(S,{tokens:0,next:EVERY,storms:0,elected:[],abstain:0,t0:Date.now()});$('tokN').textContent='0';ttl.textContent='';doc.innerHTML='<p><br></p>';paintCab();tidy();save();doc.focus()}
+
+/* ---------- splash ---------- */
+const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. Everyone here is always in a hurry. Things are fine, basically.']};
+function closeSplash(){$('splash').hidden=true;try{localStorage.setItem(SEEN,'1')}catch(e){}}
+$('spGo').onclick=()=>{closeSplash();if(!doc.textContent.trim())reset();doc.focus()};
+$('spSample').onclick=()=>{closeSplash();reset();ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy();S.next=allWords()+10;save();toast('Sample loaded. Write a few more words and the storm comes.')};
+$('help').onclick=()=>{$('splash').hidden=false};
+
+/* ---------- save ---------- */
+let saveT;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({t:ttl.textContent,html:doc.innerHTML,s:S}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.s){ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';Object.assign(S,d.s,{t0:Date.now()});if(allWords()>=S.next)S.next=allWords()+EVERY}}catch(e){}
+$('tokN').textContent=S.tokens.toLocaleString();paintCab();tidy();
+let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch(e){}
+if(!seen)$('splash').hidden=false;else doc.focus();
+forecast();
+})();
+</script>
+</body>
+</html>

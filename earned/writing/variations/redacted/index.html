@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: redacted</title>
+<meta name="claude:search" content="A writing tool where agent feedback arrives blacked out. Each time you finish a paragraph, an agent files a short note about it: where a reader got lost, what a skeptic would doubt, one question, or what the piece is really about. The note is fully redacted. Every three words you write declassify one word of it, so you read the feedback only by writing more. Two files at a time; shred the ones you'd rather not read. Agents never write your words.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* shared system: crisp, minimal, Apple-like. System type, hairlines, lots of air, one forest green. Square corners. */
+:root{color-scheme:light;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:#f5f5f7;--page:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hair:#e8e8ed;--ac:#2f6b47;--ac2:#3f8a5d;--acs:#eaf3ed;--red:#d93a2b;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.47 var(--ui);letter-spacing:-.008em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.bar .name{font-weight:600;font-size:14px}
+.bar .name small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13px}
+.bar .sp{flex:1}
+.hub{color:var(--mute);text-decoration:none;font-size:13px}.hub:hover{color:var(--ink)}
+.tok{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tok b{color:var(--ink);font-weight:600}
+.btn{border:0;background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;font-weight:500}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{border:0;background:none;color:var(--ac);padding:8px 4px;font-size:13px;font-weight:500}
+.lnk.m{color:var(--mute)}
+.qm{width:26px;height:26px;border:0;background:none;color:var(--mute);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:12px}
+.sheet{position:relative;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05)}
+#ttl{font:700 32px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 20px;outline:none}
+#ttl:empty::before{content:"Untitled";color:#c7c7cc}
+#doc{font:19px/1.62 var(--serif);outline:none;caret-color:var(--ac)}
+#doc p{margin:0 0 16px}
+#doc.blank::before{content:attr(data-ph);position:absolute;color:#aeaeb2;pointer-events:none;font-style:italic}
+.wc{position:absolute;right:20px;top:16px;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(29,29,31,.92);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ov[hidden]{display:none}
+.card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);padding:28px 28px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card .kick{font-size:12px;font-weight:600;color:var(--ac)}
+.card h1{margin:4px 0 10px;font:700 28px/1.12 var(--ui);letter-spacing:-.022em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.47}
+.card p b{color:var(--ink);font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .sp{flex:1}
+.mk.hl{background:rgba(47,107,71,.12);box-shadow:inset 0 -2px 0 var(--ac)}
+.mk.cut{background:rgba(217,58,43,.07)}.mk.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.bar{gap:10px;padding:0 12px}.bar .name small,.bar .hide-s{display:none}.bar>*{white-space:nowrap;flex-shrink:0}.bar .name{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
+
+/* redacted: you read the feedback only by writing more */
+.main{display:grid;grid-template-columns:minmax(0,680px) 320px;gap:48px;justify-content:center;padding:36px 20px 120px}
+.page{padding:56px 64px 70px;min-height:calc(100vh - 130px)}
+#doc{min-height:300px}
+.side{position:sticky;top:84px;align-self:start}
+.side .eyebrow{display:flex;justify-content:space-between}
+.empty{margin-top:10px;padding:22px 18px;color:var(--mute);font-size:13px;box-shadow:inset 0 0 0 1px var(--line);background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(0,0,0,.015) 10px 20px)}
+.files{display:grid;gap:14px;margin-top:10px}
+.file{position:relative;padding:16px 18px 14px;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);animation:slide .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.file .h{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.file .h b{color:var(--ink)}
+.file .txt{margin:10px 0 8px;font:18px/1.5 var(--serif)}
+.w{transition:background .4s,color .4s}
+.w.x{background:#1d1d1f;color:transparent;user-select:none;box-shadow:0 0 0 1px #1d1d1f}
+.w.just{background:var(--acs);color:var(--ink);box-shadow:none}
+.file .meter{height:2px;background:var(--hair);margin-top:4px}
+.file .meter i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.file .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
+.file .foot button{border:0;background:none;color:var(--mute);padding:2px 0;font-size:12px}
+.file .foot button.go{color:var(--ac);font-weight:500}
+.stamp{position:absolute;right:14px;top:30px;padding:3px 8px;font:800 12px/1 var(--ui);letter-spacing:.14em;color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac);transform:rotate(-8deg);animation:stamp .35s cubic-bezier(.3,1.8,.5,1)}
+.stamp.cls{color:#1d1d1f;box-shadow:inset 0 0 0 2px #1d1d1f;opacity:.85}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}}
+.file.shred{animation:shred .6s ease-in forwards}
+@keyframes shred{to{clip-path:polygon(0 0,100% 0,100% 0,0 0);transform:translateY(30px);opacity:0}}
+.file.done{opacity:.92}
+.waiting{font-size:12.5px;color:var(--mute);margin-top:10px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;gap:28px}.side{position:static}.page{padding:38px 24px 50px;min-height:0}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="hub" href="../index.html">‹ All five</a><span class="name">Redacted<small>feedback, need-to-know basis</small></span><span class="sp"></span><span class="tok"><b id="tokN">0</b> tokens</span><button class="qm" id="help" aria-label="How it works">?</button></header>
+<main class="main">
+  <article class="page sheet" id="page">
+    <h1 id="ttl" contenteditable="true"></h1>
+    <div id="doc" contenteditable="true" aria-label="Your writing" data-ph="Finish a paragraph. Someone will file a report."><p><br></p></div>
+    <div class="wc" id="wc">0 words</div>
+  </article>
+  <aside class="side">
+    <span class="eyebrow"><span>Files on your writing</span><span id="cnt"></span></span>
+    <div id="files" class="files"></div>
+    <p class="waiting" id="wait"></p>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="intro" hidden><div class="card">
+  <span class="kick">Variation 5</span>
+  <h1>Redacted</h1>
+  <p>Finish a paragraph and an agent files a short note on it. <b>The note arrives blacked out.</b></p>
+  <p>Every three words you write declassify one word of it. Want the feedback? Keep writing. Two files at a time. Shred the ones you’d rather not read.</p>
+  <div class="acts"><button class="lnk" id="iS">Use a sample draft</button><span class="sp"></span><button class="btn ac" id="iGo">Start writing</button></div>
+</div></div>
+<script>
+(()=>{
+/* ---------- shared editor kernel ---------- */
+const $=id=>document.getElementById(id);
+const doc=$('doc'),ttl=$('ttl');
+const words=s=>(String(s).match(/\S+/g)||[]).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let sample=null,TOK=0;
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
+let toastT;function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+function spend(p,o){const n=tk(p)+tk(o);TOK+=n;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();if(window.onSpend)window.onSpend(n);return n}
+async function ask(p){if(!sample)throw new Error('offline');const r=await sample(p,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(p,t);return t}
+async function askJ(p){const t=await ask(p);const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');return JSON.parse(m[0])}
+const filled=()=>[...doc.querySelectorAll('p')].filter(p=>p.textContent.trim());
+const allWords=()=>words(doc.innerText);
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+const allS=()=>{const o=[];filled().forEach((p,pi)=>sentences(p.textContent).forEach(x=>o.push({p,pi,x})));return o};
+const numbered=all=>all.map((it,i)=>(i+1)+'. '+it.x.s).join('\n');
+const draftText=()=>filled().map(p=>p.textContent.trim()).join('\n\n');
+function rangeAt(b,start,end){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;while((n=tw.nextNode())){const L=n.data.length;if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}pos+=L}return null}
+function findRange(ph){for(const p of filled()){const at=p.textContent.indexOf(ph);if(at>=0)return rangeAt(p,at,at+ph.length)}return null}
+function caretEnd(p){const r=document.createRange();r.selectNodeContents(p);r.collapse(false);doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function tidy(){if(!doc.querySelector('p'))doc.innerHTML='<p><br></p>';for(const n of [...doc.childNodes])if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.replaceWith(p);p.appendChild(n)}doc.classList.toggle('blank',!doc.textContent.trim());const w=allWords(),e=$('wc');if(e)e.textContent=w+(w===1?' word':' words')}
+document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-paste]'))return;e.preventDefault();toast('No pasting here. Write it in your own words.')},true);
+doc.addEventListener('drop',e=>e.preventDefault());
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. Everyone here is always in a hurry. Things are fine, basically.']};
+function loadSample(){ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy()}
+function store(key,extra){try{localStorage.setItem(key,JSON.stringify({t:ttl.textContent,html:doc.innerHTML,tok:TOK,x:extra}))}catch(e){}}
+function restore(key){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(!d)return null;ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';TOK=d.tok||0;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();tidy();return d.x||{}}catch(e){return null}}
+const HUB='<a class="hub" href="../index.html">← All five variations</a>';
+/* ---------- shared agent roles: they point, ask or read; they never write ---------- */
+const GEN=/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot|nice|interesting|things|stuff|fine)\b/gi;
+const AG={
+  q:{name:'One question',who:'The Interviewer',out:30,
+    prompt:t=>'You are a patient interviewer. Read this draft (fiction or non-fiction) and ask the writer ONE question, at most 14 words, about something the draft needs that only they know. Never suggest an answer or wording. JSON only: {"q":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.q)}),local:()=>({text:'What happened right before the moment you started with?'})},
+  lost:{name:'Where a reader gets lost',who:'The Reader',out:45,
+    prompt:t=>'You are a first-time reader. Read the numbered sentences. Pick the ONE sentence where you got lost or stopped caring. Say what happened in your head, first person, at most 16 words. Never suggest a fix or wording. JSON only: {"s":N,"note":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.note),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=all.map((it,i)=>[words(it.x.s)+(it.x.s.match(GEN)||[]).length*6,i]).sort((a,b)=>b[0]-a[0])[0][1];return{text:'I lost the picture here. Too many words, nothing to see.',at:all[i]}}},
+  cut:{name:'What could go',who:'The Cutter',out:45,
+    prompt:t=>'You are a cutter. Pick up to 3 short phrases, each 1 to 6 words, the draft would be better without: filler, hedges, repeats. Copy each exactly. Never rewrite. JSON only: {"cuts":["exact phrase"]}. No em dashes.\n\n'+t,
+    take:j=>({cuts:(Array.isArray(j.cuts)?j.cuts:[]).map(x=>String(x).trim()).filter(x=>x&&findRange(x)).slice(0,3)}),
+    local:all=>{const o=[];for(const it of all)for(const m of it.x.s.matchAll(/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot)\b/gi))if(o.length<3&&!o.includes(m[0]))o.push(m[0]);return{cuts:o}}},
+  about:{name:'What it’s really about',who:'The Mirror',out:35,
+    prompt:t=>'Read this draft. In one plain sentence, at most 20 words, say what it is really about underneath, as a reader would. Describe, never advise. JSON only: {"about":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.about)}),local:()=>({text:'Someone naming what they lost, and not sure it is the thing they think.'})},
+  doubt:{name:'What a reader would doubt',who:'The Skeptic',out:40,
+    prompt:t=>'You are a fair skeptic. Read the numbered sentences. Pick the ONE a reader would most doubt. Say the doubt in first person, at most 16 words. Never suggest wording. JSON only: {"s":N,"doubt":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.doubt),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=Math.max(0,all.findIndex(it=>/\b(always|never|everyone|nobody|every|only)\b/i.test(it.x.s)));return{text:'Really? I’d want one example before I believe that.',at:all[i]}}}
+};
+async function runAgent(k,all,scopeText){
+  const a=AG[k],text=scopeText!=null?scopeText:numbered(all);
+  if(sample){try{const r=a.take(await askJ(a.prompt(text)),all);if((r.text&&r.text.length)||(r.cuts&&r.cuts.length))return r}catch(e){}}else await sleep(900);
+  return a.local(all);
+}
+function markRange(r,host,cls){const hr=host.getBoundingClientRect(),out=[];if(!r)return out;for(const q of r.getClientRects()){if(q.width<2)continue;const m=document.createElement('div');m.className='mk '+cls;m.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+(q.left-hr.left-2)+'px;top:'+(q.top-hr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';host.appendChild(m);out.push(m)}return out}
+function cutPhrase(ph){const r=findRange(ph);if(!r)return false;doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('delete');for(const p of filled()){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1')}tidy();return true}
+
+const KEY='ail-redacted-v1',MAXF=2,RATE=3,ROT=['lost','doubt','q','about'];let owe=0;
+let files=[],lastW=0,rot=0,filing=false;
+const X=restore(KEY);if(X){files=X.files||[];rot=X.rot||0}lastW=allWords();
+const save=()=>store(KEY,{files,rot});
+const open=()=>files.filter(f=>!f.done&&!f.gone);
+
+function paint(){
+  const F=$('files');F.innerHTML='';
+  const live=files.filter(f=>!f.gone);
+  if(!live.length)F.innerHTML='<div class="empty">No files yet. Finish a paragraph of 15 words or more and press Return.</div>';
+  live.slice().reverse().forEach(f=>F.appendChild(card(f)));
+  const o=open().length;$('cnt').textContent=o?o+' classified':'';
+  $('wait').textContent=o>=MAXF?'Desk full. Declassify a file to get another.':filing?'An agent is filing a report…':'';
+}
+function card(f){
+  const a=AG[f.k],c=document.createElement('div');c.className='file'+(f.done?' done':'');
+  const left=f.hid.length;
+  c.innerHTML='<div class="h"><b>'+a.who+'</b><span>Paragraph '+f.n+'</span></div><div class="txt">'+f.words.map((w,i)=>'<span class="w'+(f.hid.includes(i)?' x':'')+(f.just===i?' just':'')+'">'+esc(w)+'</span>').join(' ')+'</div>'+
+    '<div class="meter"><i style="width:'+((f.words.length-left)/f.words.length*100)+'%"></i></div><div class="foot"><span>'+(f.done?'Declassified':(left*RATE-owe)+' more words to write')+'</span><span></span></div>'+
+    (f.done?'<span class="stamp">DECLASSIFIED</span>':f.hid.length===f.words.length?'<span class="stamp cls">CLASSIFIED</span>':'');
+  const act=c.querySelector('.foot span:last-child');
+  if(!f.done){const b=document.createElement('button');b.textContent='Shred unread';b.onclick=()=>{c.classList.add('shred');setTimeout(()=>{f.gone=true;save();paint()},600);toast('Shredded. Some things are better unread.')};act.appendChild(b)}
+  else{if(f.at){const b=document.createElement('button');b.className='go';b.textContent='Show me where';b.onclick=()=>show(f);act.appendChild(b)}const d=document.createElement('button');d.textContent='Archive';d.style.marginLeft='10px';d.onclick=()=>{f.gone=true;save();paint()};act.appendChild(d)}
+  return c;
+}
+function show(f){const r=findRange(f.at);if(!r){toast('That sentence has changed since. The file is out of date.');return}const m=markRange(r,$('page'),'hl');r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>m.forEach(x=>x.remove()),3500)}
+
+/* filing: one note per finished paragraph, fully redacted */
+async function file(p,n){
+  const t=p.textContent.trim();if(words(t)<15||filing||open().length>=MAXF||files.some(f=>f.src===t))return;
+  filing=true;paint();
+  const k=ROT[rot++%ROT.length];const all=sentences(t).map(x=>({p,x}));
+  const r=await runAgent(k,all,k==='q'||k==='about'?t:numbered(all));
+  filing=false;
+  const text=(r.text||'Something here is worth a second look.').replace(/\s+/g,' ');
+  const ws=text.split(' ');files.push({k,n,src:t,words:ws,hid:ws.map((_,i)=>i),at:r.at?r.at.x.s:'',done:false});save();paint();
+  toast(AG[k].who+' filed a report on paragraph '+n+'. Classified, obviously.');
+}
+function reveal(count){
+  let any=false;
+  while(count-->0){const f=open()[0];if(!f)break;const i=f.hid.splice(Math.floor(Math.random()*f.hid.length),1)[0];f.just=i;any=true;if(!f.hid.length){f.done=true;toast('Declassified. '+AG[f.k].who+' has spoken.')}}
+  if(any){save();paint()}
+}
+
+doc.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'){const s=getSelection();let n=s.rangeCount&&s.getRangeAt(0).startContainer;while(n&&n!==doc&&n.nodeName!=='P')n=n.parentNode;if(n&&n.nodeName==='P'){const idx=filled().indexOf(n)+1;setTimeout(()=>file(n,idx),30)}}});
+doc.addEventListener('input',()=>{tidy();const w=allWords();if(w>lastW){owe+=w-lastW;const n=Math.floor(owe/RATE);owe-=n*RATE;if(n)reveal(n)}lastW=w;save()});
+ttl.addEventListener('input',save);
+const intro=$('intro');let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+const close=()=>{intro.hidden=true;try{localStorage.setItem(KEY+'-seen','1')}catch(e){}};
+$('iGo').onclick=()=>{close();doc.focus()};
+$('iS').onclick=async()=>{close();loadSample();lastW=allWords();files=[];rot=0;paint();const ps=filled();await file(ps[1],2);caretEnd(ps[ps.length-1]);toast('A report on paragraph 2 is waiting. Write to read it.')};
+$('help').onclick=()=>{intro.hidden=false};
+if(!seen)intro.hidden=false;
+tidy();paint();
+})();
+</script>
+</body>
+</html>

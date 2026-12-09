@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: five variations</title>
+<meta name="claude:search" content="Five variations of a writing tool where AI agents never write for you, each with a different interaction, limit on the AI and visual. Storm: the weather follows your writing and storms rain creature agents you elect. The Jar: a token budget earned by writing, with posted prices. The Audience: three readers react with faces only. Pen Pal: feedback by slow mail, with words as postage. Redacted: feedback arrives blacked out and each word you write reveals one word.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* shared system: crisp, minimal, Apple-like. System type, hairlines, lots of air, one forest green. Square corners. */
+:root{color-scheme:light;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:#f5f5f7;--page:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hair:#e8e8ed;--ac:#2f6b47;--ac2:#3f8a5d;--acs:#eaf3ed;--red:#d93a2b;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.47 var(--ui);letter-spacing:-.008em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.bar .name{font-weight:600;font-size:14px}
+.bar .name small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13px}
+.bar .sp{flex:1}
+.hub{color:var(--mute);text-decoration:none;font-size:13px}.hub:hover{color:var(--ink)}
+.tok{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tok b{color:var(--ink);font-weight:600}
+.btn{border:0;background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;font-weight:500}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{border:0;background:none;color:var(--ac);padding:8px 4px;font-size:13px;font-weight:500}
+.lnk.m{color:var(--mute)}
+.qm{width:26px;height:26px;border:0;background:none;color:var(--mute);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:12px}
+.sheet{position:relative;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05)}
+#ttl{font:700 32px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 20px;outline:none}
+#ttl:empty::before{content:"Untitled";color:#c7c7cc}
+#doc{font:19px/1.62 var(--serif);outline:none;caret-color:var(--ac)}
+#doc p{margin:0 0 16px}
+#doc.blank::before{content:attr(data-ph);position:absolute;color:#aeaeb2;pointer-events:none;font-style:italic}
+.wc{position:absolute;right:20px;top:16px;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(29,29,31,.92);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ov[hidden]{display:none}
+.card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);padding:28px 28px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card .kick{font-size:12px;font-weight:600;color:var(--ac)}
+.card h1{margin:4px 0 10px;font:700 28px/1.12 var(--ui);letter-spacing:-.022em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.47}
+.card p b{color:var(--ink);font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .sp{flex:1}
+.mk.hl{background:rgba(47,107,71,.12);box-shadow:inset 0 -2px 0 var(--ac)}
+.mk.cut{background:rgba(217,58,43,.07)}.mk.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.bar{gap:10px;padding:0 12px}.bar .name small,.bar .hide-s{display:none}.bar>*{white-space:nowrap;flex-shrink:0}.bar .name{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
+
+.wrap{width:min(1080px,calc(100vw - 40px));margin:0 auto;padding:64px 0 90px}
+.top .kick{font-size:13px;font-weight:600;color:var(--ac)}
+.top h1{margin:6px 0 12px;font:700 48px/1.05 var(--ui);letter-spacing:-.035em}
+.top p{margin:0;max-width:600px;color:var(--mute);font-size:17px;line-height:1.47}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:44px}
+.v{display:flex;flex-direction:column;background:var(--page);text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05);transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s}
+.v:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.09)}
+.art{height:150px;display:grid;place-items:center;overflow:hidden;position:relative}
+.art svg{width:100%;height:100%}
+.v .b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.v .n{font-size:12px;font-weight:600;color:var(--ac)}
+.v h2{margin:0;font:700 22px/1.15 var(--ui);letter-spacing:-.02em}
+.v .t{margin:0 0 6px;font:17px/1.38 var(--serif);color:var(--ink)}
+.v dl{margin:auto 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;padding-top:12px;border-top:1px solid var(--hair)}
+.v dt{color:var(--mute)}
+.v dd{margin:0}
+.v .go{margin-top:14px;font-size:13px;font-weight:500;color:var(--ac)}
+.orig{margin-top:30px;font-size:13px;color:var(--mute)}
+.orig a{text-decoration:none;font-weight:500}
+.rule{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;color:var(--mute);font-size:13.5px}
+.rule b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+@media(max-width:600px){.top h1{font-size:36px}.wrap{padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="kick">Agent is locked</span>
+    <h1>Five ways to keep AI<br>out of your sentences.</h1>
+    <p>Same rule everywhere: agents never write for you. What changes is how you meet them, what limits them, and what it looks like. Pick one. Write a paragraph. See how it feels.</p>
+  </header>
+  <section class="grid">
+    <a class="v" href="storm/index.html">
+      <div class="art" style="background:#07070a"><svg viewBox="0 0 320 150" aria-hidden="true"><g stroke="#8ea4ff" stroke-opacity=".5"><path d="M121 129 l-4 14"/><path d="M66 84 l-4 14"/><path d="M309 111 l-4 14"/><path d="M320 138 l-4 14"/><path d="M33 -7 l-4 14"/><path d="M240 56 l-4 14"/><path d="M282 49 l-4 14"/><path d="M98 110 l-4 14"/><path d="M276 130 l-4 14"/><path d="M243 91 l-4 14"/><path d="M77 49 l-4 14"/><path d="M77 123 l-4 14"/><path d="M199 -7 l-4 14"/><path d="M32 30 l-4 14"/><path d="M302 0 l-4 14"/><path d="M154 -3 l-4 14"/><path d="M137 111 l-4 14"/><path d="M304 89 l-4 14"/><path d="M218 91 l-4 14"/><path d="M295 103 l-4 14"/><path d="M68 83 l-4 14"/><path d="M49 -1 l-4 14"/><path d="M69 116 l-4 14"/><path d="M111 56 l-4 14"/><path d="M223 67 l-4 14"/><path d="M215 119 l-4 14"/><path d="M197 136 l-4 14"/><path d="M179 126 l-4 14"/><path d="M299 94 l-4 14"/><path d="M299 49 l-4 14"/><path d="M172 -3 l-4 14"/><path d="M143 31 l-4 14"/><path d="M167 128 l-4 14"/><path d="M292 135 l-4 14"/><path d="M53 44 l-4 14"/><path d="M293 58 l-4 14"/><path d="M145 21 l-4 14"/><path d="M32 113 l-4 14"/><path d="M247 12 l-4 14"/><path d="M176 7 l-4 14"/><path d="M210 28 l-4 14"/><path d="M10 65 l-4 14"/><path d="M218 96 l-4 14"/><path d="M60 1 l-4 14"/><path d="M309 1 l-4 14"/><path d="M193 140 l-4 14"/><path d="M169 131 l-4 14"/><path d="M142 119 l-4 14"/><path d="M120 -1 l-4 14"/><path d="M158 -9 l-4 14"/><path d="M39 17 l-4 14"/><path d="M307 127 l-4 14"/><path d="M16 40 l-4 14"/><path d="M208 64 l-4 14"/><path d="M312 57 l-4 14"/><path d="M79 0 l-4 14"/><path d="M173 70 l-4 14"/><path d="M184 25 l-4 14"/><path d="M193 86 l-4 14"/><path d="M235 123 l-4 14"/></g><path d="M190 0l-18 46h16l-22 52" stroke="#eef" stroke-width="2.5" fill="none"/><g fill="#fff"><rect x="96" y="112" width="40" height="26"/><rect x="142" y="112" width="40" height="26"/><rect x="188" y="112" width="40" height="26"/></g><rect x="142" y="112" width="40" height="26" fill="none" stroke="#4fae7a" stroke-width="3"/></svg></div>
+      <div class="b"><span class="n">1</span><h2>Storm</h2><p class="t">The sky follows your writing. Every 60 words it rains agents, and you elect one. Or nobody.</p>
+      <dl><dt>Interaction</dt><dd>An election, every storm</dd><dt>AI limit</dt><dd>Only during storms, one agent, one job</dd><dt>Visual</dt><dd>Live weather, falling creatures</dd></dl><span class="go">Open Storm ›</span></div></a>
+    <a class="v" href="jar/index.html">
+      <div class="art" style="background:#eef2ef"><svg viewBox="0 0 320 150" aria-hidden="true"><rect x="138" y="14" width="44" height="8" fill="#1d1d1f"/><path d="M140 22v8q-26 6-26 30v70q0 8 8 8h76q8 0 8-8V60q0-24-26-30v-8" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/><circle cx="124" cy="128" r="6" fill="#2f6b47"/><circle cx="136" cy="128" r="6" fill="#1f4d33"/><circle cx="148" cy="128" r="6" fill="#3f8a5d"/><circle cx="160" cy="128" r="6" fill="#9cc9ad"/><circle cx="172" cy="128" r="6" fill="#5fa97c"/><circle cx="184" cy="128" r="6" fill="#2f6b47"/><circle cx="196" cy="128" r="6" fill="#1f4d33"/><circle cx="130" cy="117" r="6" fill="#3f8a5d"/><circle cx="142" cy="117" r="6" fill="#9cc9ad"/><circle cx="154" cy="117" r="6" fill="#5fa97c"/><circle cx="166" cy="117" r="6" fill="#2f6b47"/><circle cx="178" cy="117" r="6" fill="#1f4d33"/><circle cx="190" cy="117" r="6" fill="#3f8a5d"/><circle cx="202" cy="117" r="6" fill="#9cc9ad"/><circle cx="124" cy="106" r="6" fill="#5fa97c"/><circle cx="136" cy="106" r="6" fill="#2f6b47"/><circle cx="148" cy="106" r="6" fill="#1f4d33"/><circle cx="160" cy="106" r="6" fill="#3f8a5d"/><circle cx="172" cy="106" r="6" fill="#9cc9ad"/><circle cx="184" cy="106" r="6" fill="#5fa97c"/><circle cx="196" cy="106" r="6" fill="#2f6b47"/><circle cx="130" cy="95" r="6" fill="#1f4d33"/><circle cx="142" cy="95" r="6" fill="#3f8a5d"/><circle cx="154" cy="95" r="6" fill="#9cc9ad"/><circle cx="166" cy="95" r="6" fill="#5fa97c"/><circle cx="178" cy="95" r="6" fill="#2f6b47"/><circle cx="190" cy="95" r="6" fill="#1f4d33"/><circle cx="202" cy="95" r="6" fill="#3f8a5d"/><circle cx="124" cy="84" r="6" fill="#9cc9ad"/><circle cx="136" cy="84" r="6" fill="#5fa97c"/><circle cx="148" cy="84" r="6" fill="#2f6b47"/><circle cx="160" cy="84" r="6" fill="#1f4d33"/><circle cx="172" cy="84" r="6" fill="#3f8a5d"/><circle cx="184" cy="84" r="6" fill="#9cc9ad"/><circle cx="196" cy="84" r="6" fill="#5fa97c"/><circle cx="130" cy="73" r="6" fill="#2f6b47"/><circle cx="142" cy="73" r="6" fill="#1f4d33"/><circle cx="154" cy="73" r="6" fill="#3f8a5d"/><g font-family="-apple-system,sans-serif" font-size="12" font-weight="600" fill="#2f6b47"><rect x="232" y="54" width="52" height="24" fill="none" stroke="#2f6b47"/><text x="258" y="70" text-anchor="middle">182</text></g></svg></div>
+      <div class="b"><span class="n">2</span><h2>The Jar</h2><p class="t">Agents cost tokens. You earn them by writing. Prices grow with your draft.</p>
+      <dl><dt>Interaction</dt><dd>Shop with posted prices, receipts</dd><dt>AI limit</dt><dd>A hard token budget</dd><dt>Visual</dt><dd>A jar of marbles that fills and empties</dd></dl><span class="go">Open The Jar ›</span></div></a>
+    <a class="v" href="audience/index.html">
+      <div class="art" style="background:#f5f5f7"><svg viewBox="0 0 320 150" aria-hidden="true"><rect x="54" y="34" width="52" height="58" fill="#f0cfae"/><rect x="46" y="92" width="68" height="40" fill="#3f8a5d"/><rect x="66" y="54" width="7" height="7" fill="#1d1d1f"/><rect x="87" y="54" width="7" height="7" fill="#1d1d1f"/><path d="M68 72q12 12 24 0z" fill="#1d1d1f"/><rect x="134" y="34" width="52" height="58" fill="#f0cfae"/><rect x="126" y="92" width="68" height="40" fill="#1d1d1f"/><rect x="146" y="54" width="7" height="7" fill="#1d1d1f"/><rect x="167" y="54" width="7" height="7" fill="#1d1d1f"/><path d="M149 76l22-4" stroke="#1d1d1f" stroke-width="3"/><rect x="214" y="34" width="52" height="58" fill="#f0cfae"/><rect x="206" y="92" width="68" height="40" fill="#8e8e93"/><rect x="226" y="54" width="7" height="7" fill="#1d1d1f"/><rect x="247" y="54" width="7" height="7" fill="#1d1d1f"/><rect x="234" y="72" width="12" height="8" fill="#1d1d1f"/><text x="80" y="26" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="13" font-weight="600" fill="#2f6b47">oh!</text><text x="240" y="26" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="13" font-weight="600" fill="#aeaeb2">z z z</text></svg></div>
+      <div class="b"><span class="n">3</span><h2>The Audience</h2><p class="t">Three readers in the front row react to every paragraph. With faces. Only faces.</p>
+      <dl><dt>Interaction</dt><dd>Live reactions; three tickets to ask why</dd><dt>AI limit</dt><dd>No words, unless you spend a ticket</dd><dt>Visual</dt><dd>Faces, and a mood trail in the margin</dd></dl><span class="go">Open The Audience ›</span></div></a>
+    <a class="v" href="letters/index.html">
+      <div class="art" style="background:#f3f1ea"><svg viewBox="0 0 320 150" aria-hidden="true"><rect x="96" y="36" width="128" height="82" fill="#fff" stroke="#1d1d1f" stroke-width="1.5"/><path d="M97 37l63 44 63-44" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><rect x="188" y="46" width="24" height="28" fill="#eaf3ed" stroke="#2f6b47" stroke-width="1.5"/><circle cx="182" cy="74" r="14" fill="none" stroke="#2f6b47" stroke-opacity=".6" stroke-dasharray="3 3"/><path d="M20 130h280" stroke="#c7c7cc" stroke-dasharray="4 6"/></svg></div>
+      <div class="b"><span class="n">4</span><h2>Pen Pal</h2><p class="t">Seal your draft, mail it, keep writing. The reply comes later. Postage is fifty words.</p>
+      <dl><dt>Interaction</dt><dd>Send, wait, open a letter</dd><dt>AI limit</dt><dd>Time, and words as postage</dd><dt>Visual</dt><dd>Envelopes, a mailbox, a route</dd></dl><span class="go">Open Pen Pal ›</span></div></a>
+    <a class="v" href="redacted/index.html">
+      <div class="art" style="background:#fff"><svg viewBox="0 0 320 150" aria-hidden="true"><g fill="#1d1d1f"><rect x="60" y="40" width="58" height="16"/><rect x="124" y="40" width="34" height="16"/><rect x="214" y="40" width="46" height="16"/><rect x="60" y="66" width="40" height="16"/><rect x="150" y="66" width="72" height="16"/><rect x="60" y="92" width="88" height="16"/></g><g font-family="ui-serif,Georgia,serif" font-size="17" fill="#1d1d1f"><text x="164" y="53">lost</text><text x="106" y="79">at</text></g><g transform="rotate(-8 240 100)"><rect x="186" y="88" width="108" height="24" fill="none" stroke="#2f6b47" stroke-width="2"/><text x="240" y="105" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" font-weight="800" letter-spacing="2" fill="#2f6b47">DECLASSIFIED</text></g></svg></div>
+      <div class="b"><span class="n">5</span><h2>Redacted</h2><p class="t">Feedback arrives blacked out. Every three words you write reveal one word of it.</p>
+      <dl><dt>Interaction</dt><dd>Write to declassify; shred if you dare</dd><dt>AI limit</dt><dd>Gated by your own words, two files at a time</dd><dt>Visual</dt><dd>Redaction bars, stamps</dd></dl><span class="go">Open Redacted ›</span></div></a>
+  </section>
+  <p class="orig">The original, calmer version (Interviewer and Reader) is <a href="https://claude.ai/artifact/DwexbxvYAT5U7MrbZZZTEo" target="_top">here ›</a></p>
+  <section class="rule">
+    <div><b>Agents never write.</b>They point, ask, read and react. Every sentence is yours.</div>
+    <div><b>No pasting text.</b>If it’s on the page, you typed it.</div>
+    <div><b>Every token is counted.</b>Shown in each top bar, so cost is never invisible.</div>
+  </section>
+</div>
+</body>
+</html>

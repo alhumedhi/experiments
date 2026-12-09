@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: the audience</title>
+<meta name="claude:search" content="A writing tool with a live audience of three reader agents in theatre seats: the Kid wants things they can see, the Skeptic wants reasons to believe, the Friend wants to feel something. Each time you finish a paragraph they react with faces only, no words: delighted, moved, laughing, confused, bored or doubtful. You get three tickets per draft to ask one of them why. Small marks in the margin keep every paragraph's reactions. Agents never write.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* shared system: crisp, minimal, Apple-like. System type, hairlines, lots of air, one forest green. Square corners. */
+:root{color-scheme:light;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:#f5f5f7;--page:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hair:#e8e8ed;--ac:#2f6b47;--ac2:#3f8a5d;--acs:#eaf3ed;--red:#d93a2b;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.47 var(--ui);letter-spacing:-.008em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.bar .name{font-weight:600;font-size:14px}
+.bar .name small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13px}
+.bar .sp{flex:1}
+.hub{color:var(--mute);text-decoration:none;font-size:13px}.hub:hover{color:var(--ink)}
+.tok{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tok b{color:var(--ink);font-weight:600}
+.btn{border:0;background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;font-weight:500}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{border:0;background:none;color:var(--ac);padding:8px 4px;font-size:13px;font-weight:500}
+.lnk.m{color:var(--mute)}
+.qm{width:26px;height:26px;border:0;background:none;color:var(--mute);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:12px}
+.sheet{position:relative;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05)}
+#ttl{font:700 32px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 20px;outline:none}
+#ttl:empty::before{content:"Untitled";color:#c7c7cc}
+#doc{font:19px/1.62 var(--serif);outline:none;caret-color:var(--ac)}
+#doc p{margin:0 0 16px}
+#doc.blank::before{content:attr(data-ph);position:absolute;color:#aeaeb2;pointer-events:none;font-style:italic}
+.wc{position:absolute;right:20px;top:16px;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(29,29,31,.92);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ov[hidden]{display:none}
+.card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);padding:28px 28px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card .kick{font-size:12px;font-weight:600;color:var(--ac)}
+.card h1{margin:4px 0 10px;font:700 28px/1.12 var(--ui);letter-spacing:-.022em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.47}
+.card p b{color:var(--ink);font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .sp{flex:1}
+.mk.hl{background:rgba(47,107,71,.12);box-shadow:inset 0 -2px 0 var(--ac)}
+.mk.cut{background:rgba(217,58,43,.07)}.mk.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.bar{gap:10px;padding:0 12px}.bar .name small,.bar .hide-s{display:none}.bar>*{white-space:nowrap;flex-shrink:0}.bar .name{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
+
+/* the audience: three readers in the front row react with faces only */
+.stage{width:min(700px,calc(100vw - 24px));margin:36px auto 0;padding:56px 64px 56px 80px;min-height:calc(100vh - 340px)}
+#doc{min-height:220px}
+.gut{position:absolute;left:22px;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:2px;cursor:pointer}
+.gut span{width:28px;height:6px;display:block}
+.gut:hover span{width:34px}
+.tix{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute)}
+.tix i{width:18px;height:11px;background:var(--ac);-webkit-mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 3px,#000 3.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 3px,#000 3.5px) right/51% 100% no-repeat}
+.tix i.used{background:var(--line)}
+.house{position:sticky;bottom:0;z-index:8;margin-top:24px;padding:18px 10px 8px;background:linear-gradient(rgba(245,245,247,0),var(--bg) 26%);display:flex;justify-content:center;gap:clamp(12px,5vw,56px)}
+.seat{position:relative;width:150px;text-align:center;border:0;background:none;padding:0}
+.seat svg{width:96px;height:106px;display:block;margin:0 auto;overflow:visible}
+.seat b{display:block;font-size:13px;font-weight:600;margin-top:4px}
+.seat small{display:block;font-size:11.5px;color:var(--mute);line-height:1.3}
+.seat .fx{position:absolute;left:50%;top:-4px;font:600 18px/1 var(--ui);color:var(--ac);pointer-events:none;opacity:0;white-space:nowrap}
+.seat.go .fx{animation:float 1.8s ease-out}
+@keyframes float{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.seat.go svg{animation:react .5s}
+@keyframes react{35%{transform:translateY(-7px)}}
+.seat.laughing svg{animation:laugh .22s 4}
+@keyframes laugh{50%{transform:rotate(3deg) translateY(-2px)}}
+.seat .mood{display:inline-block;margin-top:4px;padding:2px 7px;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seat:not(:disabled):hover .mood{background:var(--ac);color:#fff;box-shadow:none}
+.seat:disabled{cursor:default}
+.why{position:absolute;left:50%;bottom:100%;margin-bottom:8px;transform:translateX(-50%);width:220px;padding:11px 13px;background:var(--page);font:16px/1.32 var(--serif);text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.14);animation:pop .3s}
+@keyframes pop{from{transform:translateX(-50%) scale(.92);opacity:0}}
+.hint{text-align:center;color:var(--mute);font-size:12px;margin:2px 0 18px}
+@media(max-width:700px){.stage{padding:40px 22px 40px 50px}.gut{left:10px}.gut span{width:22px}.seat{width:100px}.seat svg{width:70px;height:78px}.seat small{display:none}.why{width:180px}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="hub" href="../index.html">‹ All five</a><span class="name">The Audience<small>three readers, zero words</small></span><span class="sp"></span><span class="tix" id="tix" title="Tickets to ask why"></span><span class="tok"><b id="tokN">0</b> tokens</span><button class="qm" id="help" aria-label="How it works">?</button></header>
+<article class="stage sheet" id="stage">
+  <h1 id="ttl" contenteditable="true"></h1>
+  <div id="doc" contenteditable="true" aria-label="Your writing" data-ph="Write a paragraph, press Return. Try not to bore them."><p><br></p></div>
+  <div class="wc" id="wc">0 words</div>
+</article>
+<section class="house" id="house" aria-live="polite"></section>
+<p class="hint" id="hint"></p>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="intro" hidden><div class="card">
+  <span class="kick">Variation 3</span>
+  <h1>The Audience</h1>
+  <p>Three readers in the front row. <b>The Kid</b> wants things to see. <b>The Skeptic</b> wants reasons to believe. <b>The Friend</b> wants to feel something.</p>
+  <p>Finish a paragraph and they react with their faces. No words, no notes, no advice. You get three tickets per draft to ask one of them why.</p>
+  <div class="acts"><button class="lnk" id="iS">Use a sample draft</button><span class="sp"></span><button class="btn ac" id="iGo">Take the stage</button></div>
+</div></div>
+<script>
+(()=>{
+/* ---------- shared editor kernel ---------- */
+const $=id=>document.getElementById(id);
+const doc=$('doc'),ttl=$('ttl');
+const words=s=>(String(s).match(/\S+/g)||[]).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let sample=null,TOK=0;
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
+let toastT;function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+function spend(p,o){const n=tk(p)+tk(o);TOK+=n;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();if(window.onSpend)window.onSpend(n);return n}
+async function ask(p){if(!sample)throw new Error('offline');const r=await sample(p,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(p,t);return t}
+async function askJ(p){const t=await ask(p);const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');return JSON.parse(m[0])}
+const filled=()=>[...doc.querySelectorAll('p')].filter(p=>p.textContent.trim());
+const allWords=()=>words(doc.innerText);
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+const allS=()=>{const o=[];filled().forEach((p,pi)=>sentences(p.textContent).forEach(x=>o.push({p,pi,x})));return o};
+const numbered=all=>all.map((it,i)=>(i+1)+'. '+it.x.s).join('\n');
+const draftText=()=>filled().map(p=>p.textContent.trim()).join('\n\n');
+function rangeAt(b,start,end){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;while((n=tw.nextNode())){const L=n.data.length;if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}pos+=L}return null}
+function findRange(ph){for(const p of filled()){const at=p.textContent.indexOf(ph);if(at>=0)return rangeAt(p,at,at+ph.length)}return null}
+function caretEnd(p){const r=document.createRange();r.selectNodeContents(p);r.collapse(false);doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function tidy(){if(!doc.querySelector('p'))doc.innerHTML='<p><br></p>';for(const n of [...doc.childNodes])if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.replaceWith(p);p.appendChild(n)}doc.classList.toggle('blank',!doc.textContent.trim());const w=allWords(),e=$('wc');if(e)e.textContent=w+(w===1?' word':' words')}
+document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-paste]'))return;e.preventDefault();toast('No pasting here. Write it in your own words.')},true);
+doc.addEventListener('drop',e=>e.preventDefault());
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. Everyone here is always in a hurry. Things are fine, basically.']};
+function loadSample(){ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy()}
+function store(key,extra){try{localStorage.setItem(key,JSON.stringify({t:ttl.textContent,html:doc.innerHTML,tok:TOK,x:extra}))}catch(e){}}
+function restore(key){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(!d)return null;ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';TOK=d.tok||0;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();tidy();return d.x||{}}catch(e){return null}}
+const HUB='<a class="hub" href="../index.html">← All five variations</a>';
+/* ---------- shared agent roles: they point, ask or read; they never write ---------- */
+const GEN=/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot|nice|interesting|things|stuff|fine)\b/gi;
+const AG={
+  q:{name:'One question',who:'The Interviewer',out:30,
+    prompt:t=>'You are a patient interviewer. Read this draft (fiction or non-fiction) and ask the writer ONE question, at most 14 words, about something the draft needs that only they know. Never suggest an answer or wording. JSON only: {"q":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.q)}),local:()=>({text:'What happened right before the moment you started with?'})},
+  lost:{name:'Where a reader gets lost',who:'The Reader',out:45,
+    prompt:t=>'You are a first-time reader. Read the numbered sentences. Pick the ONE sentence where you got lost or stopped caring. Say what happened in your head, first person, at most 16 words. Never suggest a fix or wording. JSON only: {"s":N,"note":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.note),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=all.map((it,i)=>[words(it.x.s)+(it.x.s.match(GEN)||[]).length*6,i]).sort((a,b)=>b[0]-a[0])[0][1];return{text:'I lost the picture here. Too many words, nothing to see.',at:all[i]}}},
+  cut:{name:'What could go',who:'The Cutter',out:45,
+    prompt:t=>'You are a cutter. Pick up to 3 short phrases, each 1 to 6 words, the draft would be better without: filler, hedges, repeats. Copy each exactly. Never rewrite. JSON only: {"cuts":["exact phrase"]}. No em dashes.\n\n'+t,
+    take:j=>({cuts:(Array.isArray(j.cuts)?j.cuts:[]).map(x=>String(x).trim()).filter(x=>x&&findRange(x)).slice(0,3)}),
+    local:all=>{const o=[];for(const it of all)for(const m of it.x.s.matchAll(/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot)\b/gi))if(o.length<3&&!o.includes(m[0]))o.push(m[0]);return{cuts:o}}},
+  about:{name:'What it’s really about',who:'The Mirror',out:35,
+    prompt:t=>'Read this draft. In one plain sentence, at most 20 words, say what it is really about underneath, as a reader would. Describe, never advise. JSON only: {"about":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.about)}),local:()=>({text:'Someone naming what they lost, and not sure it is the thing they think.'})},
+  doubt:{name:'What a reader would doubt',who:'The Skeptic',out:40,
+    prompt:t=>'You are a fair skeptic. Read the numbered sentences. Pick the ONE a reader would most doubt. Say the doubt in first person, at most 16 words. Never suggest wording. JSON only: {"s":N,"doubt":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.doubt),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=Math.max(0,all.findIndex(it=>/\b(always|never|everyone|nobody|every|only)\b/i.test(it.x.s)));return{text:'Really? I’d want one example before I believe that.',at:all[i]}}}
+};
+async function runAgent(k,all,scopeText){
+  const a=AG[k],text=scopeText!=null?scopeText:numbered(all);
+  if(sample){try{const r=a.take(await askJ(a.prompt(text)),all);if((r.text&&r.text.length)||(r.cuts&&r.cuts.length))return r}catch(e){}}else await sleep(900);
+  return a.local(all);
+}
+function markRange(r,host,cls){const hr=host.getBoundingClientRect(),out=[];if(!r)return out;for(const q of r.getClientRects()){if(q.width<2)continue;const m=document.createElement('div');m.className='mk '+cls;m.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+(q.left-hr.left-2)+'px;top:'+(q.top-hr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';host.appendChild(m);out.push(m)}return out}
+function cutPhrase(ph){const r=findRange(ph);if(!r)return false;doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('delete');for(const p of filled()){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1')}tidy();return true}
+
+const KEY='ail-audience-v2',TIX=3;
+const R={kid:{name:'The Kid',want:'wants things to see',col:'#3f8a5d',skin:'#f3d3b5',hair:'#5a3a22'},skeptic:{name:'The Skeptic',want:'wants reasons to believe',col:'#1d1d1f',skin:'#e6c4a3',hair:'#a1a1a6'},friend:{name:'The Friend',want:'wants to feel something',col:'#8e8e93',skin:'#c3906f',hair:'#2a1d18'}};
+const MOODS={delighted:{fx:'oh!',c:'#2f6b47'},moved:{fx:'…',c:'#5fa97c'},laughing:{fx:'ha ha',c:'#9cc9ad'},confused:{fx:'huh?',c:'#b26a00'},bored:{fx:'z z z',c:'#c7c7cc'},doubtful:{fx:'hmm',c:'#d93a2b'},waiting:{fx:'',c:'#e8e8ed'}};
+const K=Object.keys(R);
+let mood={kid:'waiting',skeptic:'waiting',friend:'waiting'},hist=[],tix=TIX,lastP=null,busy=false;
+const X=restore(KEY);if(X){hist=X.hist||[];tix=X.tix??TIX;if(X.mood)mood=X.mood}
+const save=()=>store(KEY,{hist,tix,mood});
+
+/* faces drawn from a mood */
+function face(k,m){
+  const r=R[k];let eyes,brows,mouth,extra='';
+  const E=(x)=>m==='bored'?'<path d="M'+(x-6)+' 50h12" stroke="#2a1d1d" stroke-width="3"/><path d="M'+(x-7)+' 46q7-3 14 0" stroke="#2a1d1d" stroke-width="2" fill="none"/>':m==='laughing'||m==='delighted'?'<path d="M'+(x-6)+' 51q6-8 12 0" stroke="#2a1d1d" stroke-width="3" fill="none"/>':'<rect x="'+(x-3.5)+'" y="46" width="7" height="'+(m==='confused'?9:7)+'" fill="#2a1d1d"/>';
+  eyes=E(40)+E(60);
+  brows={confused:'<path d="M32 38l14 4M54 42l14-6" stroke="#2a1d1d" stroke-width="3"/>',doubtful:'<path d="M32 40h14M54 35l14 3" stroke="#2a1d1d" stroke-width="3"/>',moved:'<path d="M32 38l14-3M54 35l14 3" stroke="#2a1d1d" stroke-width="3"/>',bored:'',delighted:'<path d="M32 37q7-5 14 0M54 37q7-5 14 0" stroke="#2a1d1d" stroke-width="3" fill="none"/>',laughing:'<path d="M32 36q7-5 14 0M54 36q7-5 14 0" stroke="#2a1d1d" stroke-width="3" fill="none"/>',waiting:'<path d="M33 39h13M54 39h13" stroke="#2a1d1d" stroke-width="2.5"/>'}[m]||'';
+  mouth={delighted:'<path d="M38 64q12 12 24 0z" fill="#2a1d1d"/>',laughing:'<path d="M36 62q14 18 28 0z" fill="#2a1d1d"/><path d="M42 66h16" stroke="#fff" stroke-width="3"/>',moved:'<path d="M42 68q8-5 16 0" stroke="#2a1d1d" stroke-width="3" fill="none"/>',confused:'<path d="M40 68q5-4 10 0t10 0" stroke="#2a1d1d" stroke-width="3" fill="none"/>',bored:'<rect x="44" y="64" width="12" height="9" fill="#2a1d1d"/>',doubtful:'<path d="M40 67l20-3" stroke="#2a1d1d" stroke-width="3"/>',waiting:'<path d="M43 66h14" stroke="#2a1d1d" stroke-width="3"/>'}[m];
+  if(m==='moved')extra='<path d="M62 56q3 6 0 9q-3-3 0-9z" fill="#7fb4ff"/>';
+  const hair=k==='kid'?'<path d="M24 40q4-26 26-26t26 26q-8-12-26-12t-26 12z" fill="'+r.hair+'"/><rect x="47" y="8" width="6" height="10" fill="'+r.hair+'"/>':k==='skeptic'?'<path d="M24 34q2-20 26-20t26 20l-4 2q-4-12-22-12t-22 12z" fill="'+r.hair+'"/><rect x="28" y="44" width="18" height="12" fill="none" stroke="#2a1d1d" stroke-width="2"/><rect x="54" y="44" width="18" height="12" fill="none" stroke="#2a1d1d" stroke-width="2"/><path d="M46 49h8" stroke="#2a1d1d" stroke-width="2"/>':'<path d="M20 60q-4-46 30-46t30 46q-4-30-30-30t-30 30z" fill="'+r.hair+'"/>';
+  return '<svg viewBox="0 0 100 110" aria-hidden="true"><rect x="12" y="82" width="76" height="28" fill="'+r.col+'"/><rect x="0" y="100" width="100" height="10" fill="#d2d2d7"/><rect x="24" y="22" width="52" height="60" fill="'+r.skin+'"/>'+hair+brows+eyes+mouth+extra+'</svg>';
+}
+function paintHouse(react){
+  $('house').innerHTML=K.map(k=>'<button class="seat'+(react?' go '+mood[k]:'')+'" data-k="'+k+'"'+(mood[k]==='waiting'?' disabled':'')+' aria-label="'+R[k].name+': '+mood[k]+'. Ask why.">'+face(k,mood[k])+'<span class="fx">'+(MOODS[mood[k]].fx||'')+'</span><b>'+R[k].name+'</b><small>'+R[k].want+'</small><span class="mood">'+(mood[k]==='waiting'?'waiting':mood[k])+'</span></button>').join('')+'';
+  for(const b of $('house').querySelectorAll('.seat'))b.onclick=()=>askWhy(b.dataset.k,b);
+  $('tix').innerHTML='Why? '+Array.from({length:TIX},(_,i)=>'<i class="'+(i>=tix?'used':'')+'"></i>').join('');
+  $('hint').innerHTML=hist.length?'Click a face to ask why. It costs a ticket.':'They react when you finish a paragraph. No pressure.';
+}
+
+/* reacting: faces only, a few tokens per paragraph */
+function localMood(t){
+  const g=(t.match(GEN)||[]).length,conc=(t.match(/(?<=\S )[A-Z][a-z]+|\d|\b(smell|taste|red|blue|wet|cold|jar|bags?|light|table|window\w*)\b/gi)||[]).length,abs=/\b(always|never|everyone|nobody|every|only|all)\b/i.test(t),feel=/\b(miss|love|lost|gone|alone|afraid|grand\w+|mother|father|cry|home)\b/i.test(t);
+  return{kid:conc>2?'delighted':g>1?'bored':'confused',skeptic:abs?'doubtful':g>1?'bored':'delighted',friend:feel?'moved':g>1?'bored':'confused'};
+}
+async function react(p){
+  const t=p.textContent.trim();if(words(t)<8||busy)return;busy=true;
+  for(const k of K)mood[k]='waiting';paintHouse();
+  let m=null;
+  if(sample){try{const j=await askJ('Three readers react to the paragraph a writer just finished. The Kid wants things they can see. The Skeptic wants reasons they can believe. The Friend wants to feel something. For each pick ONE reaction from: delighted, moved, laughing, confused, bored, doubtful. JSON only: {"kid":"...","skeptic":"...","friend":"..."}\n\nEarlier paragraphs, for context:\n'+filled().filter(x=>x!==p).slice(-2).map(x=>x.textContent.trim()).join('\n')+'\n\nThe paragraph:\n'+t);m={};for(const k of K)m[k]=MOODS[j[k]]&&j[k]!=='waiting'?j[k]:'confused'}catch(e){}}else await sleep(800);
+  if(!m)m=localMood(t);
+  mood=m;busy=false;hist=hist.filter(h=>h.t!==t);hist.push({t,m:{...m}});paintHouse(true);paintGutter();save();
+}
+function paintGutter(){
+  for(const g of document.querySelectorAll('.gut'))g.remove();const sr=$('stage').getBoundingClientRect();
+  for(const p of filled()){const h=hist.find(h=>h.t===p.textContent.trim());if(!h)continue;const r=p.getBoundingClientRect();const g=document.createElement('button');g.className='gut';g.title='Reactions to this paragraph';g.style.top=(r.top-sr.top+6)+'px';
+    g.innerHTML=K.map(k=>'<span style="background:'+MOODS[h.m[k]].c+'" title="'+R[k].name+': '+h.m[k]+'"></span>').join('');g.onclick=()=>{mood={...h.m};lastP=p;paintHouse(true)};$('stage').appendChild(g)}
+}
+async function askWhy(k,btn){
+  if(mood[k]==='waiting'||btn.querySelector('.why'))return;
+  if(tix<=0){toast('Out of tickets. Their faces will have to do.');return}
+  const h=hist[hist.length-1];const p=lastP&&lastP.isConnected?lastP:filled().find(x=>h&&x.textContent.trim()===h.t);const t=p?p.textContent.trim():(h?h.t:'');if(!t)return;
+  tix--;paintHouse();const b=$('house').querySelector('[data-k='+k+']');
+  const w=document.createElement('div');w.className='why';w.textContent='…';b.appendChild(w);
+  let why='';
+  if(sample){try{const j=await askJ('You are '+R[k].name+', a reader who '+R[k].want+'. You reacted "'+mood[k]+'" to this paragraph. In first person, at most 14 words, say why. Never suggest a fix or any wording. JSON only: {"why":"..."}\n\n'+t);why=clean(j.why)}catch(e){}}else await sleep(700);
+  if(!why)why={kid:{delighted:'I could see it. Like a picture.',bored:'Nothing to look at. Just words about words.',confused:'I don’t know what this looks like.'},skeptic:{doubtful:'You say always. I’d need one example.',bored:'You tell me it’s fine. Why should I believe it?',delighted:'That detail makes me trust you.'},friend:{moved:'This is where I felt what you lost.',bored:'You keep me at a distance here.',confused:'I don’t know how you feel about this yet.'}}[k][mood[k]]||'Something here didn’t reach me.';
+  w.textContent=why;if(p){const marks=markRange((()=>{const r=document.createRange();r.selectNodeContents(p);return r})(),$('stage'),'hl');setTimeout(()=>marks.forEach(m=>m.remove()),4000)}
+  setTimeout(()=>w.remove(),7000);save();
+}
+
+/* typing */
+doc.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'){const s=getSelection();let n=s.rangeCount&&s.getRangeAt(0).startContainer;while(n&&n!==doc&&n.nodeName!=='P')n=n.parentNode;if(n&&n.nodeName==='P'){lastP=n;setTimeout(()=>react(n),30)}}});
+doc.addEventListener('input',()=>{tidy();paintGutter();save()});
+addEventListener('resize',paintGutter);
+ttl.addEventListener('input',save);
+const intro=$('intro');let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+const close=()=>{intro.hidden=true;try{localStorage.setItem(KEY+'-seen','1')}catch(e){}};
+$('iGo').onclick=()=>{close();doc.focus()};
+$('iS').onclick=async()=>{close();loadSample();hist=[];tix=TIX;paintHouse();for(const p of filled()){lastP=p;await react(p)}caretEnd(filled().pop());toast('They’ve seen the sample. Click a face to ask why.')};
+$('help').onclick=()=>{intro.hidden=false};
+if(!seen)intro.hidden=false;
+tidy();paintHouse();setTimeout(paintGutter,300);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: the jar</title>
+<meta name="claude:search" content="A writing tool with a hard token budget you earn by writing. A glass jar holds marbles; each marble is ten agent tokens. Every ten new words you write drops two marbles in. Agents have price tags that grow with your draft, because reading more costs more, and asking about one paragraph is cheaper than the whole draft. You pay before you ask and get a receipt with the real cost afterwards. Agents never write.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* shared system: crisp, minimal, Apple-like. System type, hairlines, lots of air, one forest green. Square corners. */
+:root{color-scheme:light;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:#f5f5f7;--page:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hair:#e8e8ed;--ac:#2f6b47;--ac2:#3f8a5d;--acs:#eaf3ed;--red:#d93a2b;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.47 var(--ui);letter-spacing:-.008em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.bar .name{font-weight:600;font-size:14px}
+.bar .name small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13px}
+.bar .sp{flex:1}
+.hub{color:var(--mute);text-decoration:none;font-size:13px}.hub:hover{color:var(--ink)}
+.tok{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tok b{color:var(--ink);font-weight:600}
+.btn{border:0;background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;font-weight:500}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{border:0;background:none;color:var(--ac);padding:8px 4px;font-size:13px;font-weight:500}
+.lnk.m{color:var(--mute)}
+.qm{width:26px;height:26px;border:0;background:none;color:var(--mute);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:12px}
+.sheet{position:relative;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05)}
+#ttl{font:700 32px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 20px;outline:none}
+#ttl:empty::before{content:"Untitled";color:#c7c7cc}
+#doc{font:19px/1.62 var(--serif);outline:none;caret-color:var(--ac)}
+#doc p{margin:0 0 16px}
+#doc.blank::before{content:attr(data-ph);position:absolute;color:#aeaeb2;pointer-events:none;font-style:italic}
+.wc{position:absolute;right:20px;top:16px;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(29,29,31,.92);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ov[hidden]{display:none}
+.card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);padding:28px 28px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card .kick{font-size:12px;font-weight:600;color:var(--ac)}
+.card h1{margin:4px 0 10px;font:700 28px/1.12 var(--ui);letter-spacing:-.022em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.47}
+.card p b{color:var(--ink);font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .sp{flex:1}
+.mk.hl{background:rgba(47,107,71,.12);box-shadow:inset 0 -2px 0 var(--ac)}
+.mk.cut{background:rgba(217,58,43,.07)}.mk.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.bar{gap:10px;padding:0 12px}.bar .name small,.bar .hide-s{display:none}.bar>*{white-space:nowrap;flex-shrink:0}.bar .name{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
+
+/* the jar: a token budget you can see, earned by writing */
+.main{display:grid;grid-template-columns:minmax(0,680px) 300px;gap:48px;justify-content:center;padding:36px 20px 120px}
+.page{padding:56px 64px 70px;min-height:calc(100vh - 130px)}
+#doc{min-height:300px}
+.side{position:sticky;top:84px;align-self:start}
+.jarw{display:grid;place-items:center}
+.jarw svg{width:200px;height:228px;overflow:visible}
+.bank{text-align:center;margin-top:2px}
+.bank b{display:block;font:700 40px/1 var(--ui);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bank small{color:var(--mute);font-size:12px}
+.marble{transform-box:fill-box;transform-origin:center}
+.marble.new{animation:dropin .7s cubic-bezier(.4,0,.6,1.4) both}
+@keyframes dropin{from{transform:translateY(-220px)}}
+.flyout{position:fixed;width:12px;height:12px;z-index:30;pointer-events:none}
+.earn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:12px;color:var(--mute)}
+.earn i{display:block;width:70px;height:3px;background:var(--hair);overflow:hidden}
+.earn i u{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.menu{margin-top:22px}
+.seg{display:flex;padding:2px;background:var(--hair);margin:8px 0 6px}
+.seg button{flex:1;border:0;background:none;padding:5px;font-size:12px;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--page);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.item{display:grid;grid-template-columns:1fr auto;gap:1px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--hair);background:none;padding:11px 0}
+.item b{font-size:14px;font-weight:500}.item small{grid-column:1;color:var(--mute);font-size:12px}
+.item .price{grid-row:1/3;grid-column:2;align-self:center;min-width:52px;text-align:center;font-size:12.5px;font-weight:600;padding:5px 8px;color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
+.item:not(:disabled):hover .price{background:var(--ac);color:#fff}
+.item:disabled{cursor:default}.item:disabled b{color:var(--mute)}
+.item:disabled .price{color:#aeaeb2;box-shadow:inset 0 0 0 1px var(--line)}
+.item .need{grid-column:1;font-size:11.5px;color:var(--warn)}
+.slips{margin-top:22px;display:grid;gap:12px}
+.slip{position:relative;padding:14px 16px 12px;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05);font-size:13px;animation:pr .5s ease-out}
+@keyframes pr{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.slip .h{display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.slip p{margin:6px 0 4px;font:17px/1.38 var(--serif)}
+.slip .cost{font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px;margin-top:8px;white-space:pre}
+.slip button{border:0;background:var(--acs);color:var(--ac);padding:4px 9px;font-size:12px;font-weight:500;margin:4px 4px 0 0}
+.slip button:disabled{background:var(--hair);color:var(--mute)}
+@media(max-width:1000px){.main{grid-template-columns:1fr;gap:28px}.side{position:static}.page{padding:38px 24px 50px;min-height:0}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="hub" href="../index.html">‹ All five</a><span class="name">The Jar<small>tokens are earned, not given</small></span><span class="sp"></span><span class="tok"><b id="tokN">0</b> tokens spent</span><button class="qm" id="help" aria-label="How it works">?</button></header>
+<main class="main">
+  <article class="page sheet" id="page">
+    <h1 id="ttl" contenteditable="true"></h1>
+    <div id="doc" contenteditable="true" aria-label="Your writing" data-ph="Ten words in, two marbles out. Start typing."><p><br></p></div>
+    <div class="wc" id="wc">0 words</div>
+  </article>
+  <aside class="side">
+    <div class="jarw"><svg id="jar" viewBox="0 0 220 250" aria-hidden="true">
+      <rect x="66" y="8" width="88" height="14" fill="#1d1d1f"/>
+      <path d="M72 22 L72 40 Q26 52 26 96 L26 230 Q26 244 40 244 L180 244 Q194 244 194 230 L194 96 Q194 52 148 40 L148 22" fill="rgba(255,255,255,.7)" stroke="#c7c7cc" stroke-width="1.5"/>
+      <g id="mb"></g>
+      <path d="M40 98 Q42 72 64 60" stroke="#fff" stroke-width="4" fill="none" opacity=".9"/>
+    </svg></div>
+    <div class="bank"><b id="bank">0</b><small>tokens in the jar. One marble, ten tokens.</small></div>
+    <div class="earn"><span>Next two marbles</span><i><u id="eU"></u></i><span id="eN"></span></div>
+    <div class="menu">
+      <span class="eyebrow">Menu</span>
+      <div class="seg" role="group" aria-label="What the agent reads"><button data-s="all" class="on">Whole draft</button><button data-s="para">This paragraph</button></div>
+      <div id="shop"></div>
+    </div>
+    <div class="slips" id="slips"></div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="intro" hidden><div class="card">
+  <span class="kick">Variation 2</span>
+  <h1>The Jar</h1>
+  <p>Agents cost tokens. <b>You earn tokens by writing</b>: every ten new words drops two marbles in the jar.</p>
+  <p>Prices grow with your draft, because reading more costs more. Asking about one paragraph is cheaper. You pay up front and get a receipt with the real cost, refund included.</p>
+  <p>Agents never write. Spend wisely, or don’t spend at all.</p>
+  <div class="acts"><button class="lnk" id="iS">Use a sample draft</button><span class="sp"></span><button class="btn ac" id="iGo">Start writing</button></div>
+</div></div>
+<script>
+(()=>{
+/* ---------- shared editor kernel ---------- */
+const $=id=>document.getElementById(id);
+const doc=$('doc'),ttl=$('ttl');
+const words=s=>(String(s).match(/\S+/g)||[]).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let sample=null,TOK=0;
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
+let toastT;function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+function spend(p,o){const n=tk(p)+tk(o);TOK+=n;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();if(window.onSpend)window.onSpend(n);return n}
+async function ask(p){if(!sample)throw new Error('offline');const r=await sample(p,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(p,t);return t}
+async function askJ(p){const t=await ask(p);const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');return JSON.parse(m[0])}
+const filled=()=>[...doc.querySelectorAll('p')].filter(p=>p.textContent.trim());
+const allWords=()=>words(doc.innerText);
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+const allS=()=>{const o=[];filled().forEach((p,pi)=>sentences(p.textContent).forEach(x=>o.push({p,pi,x})));return o};
+const numbered=all=>all.map((it,i)=>(i+1)+'. '+it.x.s).join('\n');
+const draftText=()=>filled().map(p=>p.textContent.trim()).join('\n\n');
+function rangeAt(b,start,end){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;while((n=tw.nextNode())){const L=n.data.length;if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}pos+=L}return null}
+function findRange(ph){for(const p of filled()){const at=p.textContent.indexOf(ph);if(at>=0)return rangeAt(p,at,at+ph.length)}return null}
+function caretEnd(p){const r=document.createRange();r.selectNodeContents(p);r.collapse(false);doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function tidy(){if(!doc.querySelector('p'))doc.innerHTML='<p><br></p>';for(const n of [...doc.childNodes])if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.replaceWith(p);p.appendChild(n)}doc.classList.toggle('blank',!doc.textContent.trim());const w=allWords(),e=$('wc');if(e)e.textContent=w+(w===1?' word':' words')}
+document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-paste]'))return;e.preventDefault();toast('No pasting here. Write it in your own words.')},true);
+doc.addEventListener('drop',e=>e.preventDefault());
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. Everyone here is always in a hurry. Things are fine, basically.']};
+function loadSample(){ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy()}
+function store(key,extra){try{localStorage.setItem(key,JSON.stringify({t:ttl.textContent,html:doc.innerHTML,tok:TOK,x:extra}))}catch(e){}}
+function restore(key){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(!d)return null;ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';TOK=d.tok||0;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();tidy();return d.x||{}}catch(e){return null}}
+const HUB='<a class="hub" href="../index.html">← All five variations</a>';
+/* ---------- shared agent roles: they point, ask or read; they never write ---------- */
+const GEN=/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot|nice|interesting|things|stuff|fine)\b/gi;
+const AG={
+  q:{name:'One question',who:'The Interviewer',out:30,
+    prompt:t=>'You are a patient interviewer. Read this draft (fiction or non-fiction) and ask the writer ONE question, at most 14 words, about something the draft needs that only they know. Never suggest an answer or wording. JSON only: {"q":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.q)}),local:()=>({text:'What happened right before the moment you started with?'})},
+  lost:{name:'Where a reader gets lost',who:'The Reader',out:45,
+    prompt:t=>'You are a first-time reader. Read the numbered sentences. Pick the ONE sentence where you got lost or stopped caring. Say what happened in your head, first person, at most 16 words. Never suggest a fix or wording. JSON only: {"s":N,"note":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.note),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=all.map((it,i)=>[words(it.x.s)+(it.x.s.match(GEN)||[]).length*6,i]).sort((a,b)=>b[0]-a[0])[0][1];return{text:'I lost the picture here. Too many words, nothing to see.',at:all[i]}}},
+  cut:{name:'What could go',who:'The Cutter',out:45,
+    prompt:t=>'You are a cutter. Pick up to 3 short phrases, each 1 to 6 words, the draft would be better without: filler, hedges, repeats. Copy each exactly. Never rewrite. JSON only: {"cuts":["exact phrase"]}. No em dashes.\n\n'+t,
+    take:j=>({cuts:(Array.isArray(j.cuts)?j.cuts:[]).map(x=>String(x).trim()).filter(x=>x&&findRange(x)).slice(0,3)}),
+    local:all=>{const o=[];for(const it of all)for(const m of it.x.s.matchAll(/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot)\b/gi))if(o.length<3&&!o.includes(m[0]))o.push(m[0]);return{cuts:o}}},
+  about:{name:'What it’s really about',who:'The Mirror',out:35,
+    prompt:t=>'Read this draft. In one plain sentence, at most 20 words, say what it is really about underneath, as a reader would. Describe, never advise. JSON only: {"about":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.about)}),local:()=>({text:'Someone naming what they lost, and not sure it is the thing they think.'})},
+  doubt:{name:'What a reader would doubt',who:'The Skeptic',out:40,
+    prompt:t=>'You are a fair skeptic. Read the numbered sentences. Pick the ONE a reader would most doubt. Say the doubt in first person, at most 16 words. Never suggest wording. JSON only: {"s":N,"doubt":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.doubt),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=Math.max(0,all.findIndex(it=>/\b(always|never|everyone|nobody|every|only)\b/i.test(it.x.s)));return{text:'Really? I’d want one example before I believe that.',at:all[i]}}}
+};
+async function runAgent(k,all,scopeText){
+  const a=AG[k],text=scopeText!=null?scopeText:numbered(all);
+  if(sample){try{const r=a.take(await askJ(a.prompt(text)),all);if((r.text&&r.text.length)||(r.cuts&&r.cuts.length))return r}catch(e){}}else await sleep(900);
+  return a.local(all);
+}
+function markRange(r,host,cls){const hr=host.getBoundingClientRect(),out=[];if(!r)return out;for(const q of r.getClientRects()){if(q.width<2)continue;const m=document.createElement('div');m.className='mk '+cls;m.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+(q.left-hr.left-2)+'px;top:'+(q.top-hr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';host.appendChild(m);out.push(m)}return out}
+function cutPhrase(ph){const r=findRange(ph);if(!r)return false;doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('delete');for(const p of filled()){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1')}tidy();return true}
+
+const KEY='ail-jar-v2',START=300,PER=10,EARN=20,CAP=1260;
+let bank=START,mark=0,scope='all',buying=false,marks=[];
+const X=restore(KEY);if(X){bank=X.bank??START;mark=X.mark??allWords()}else mark=0;
+const save=()=>store(KEY,{bank,mark});
+
+/* the jar */
+const COLS=['#2f6b47','#3f8a5d','#5fa97c','#1f4d33','#9cc9ad','#2f6b47'];
+function pos(i){const row=Math.floor(i/11),col=i%11;return[34+col*15+(row%2?7:0),236-row*13]}
+let shown=0;
+function paintJar(fresh){
+  const n=Math.min(Math.round(bank/10),CAP/10),g=$('mb');
+  while(shown<n){const [x,y]=pos(shown);const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6.6);c.setAttribute('fill',COLS[(shown*7)%COLS.length]);c.setAttribute('class','marble'+(fresh?' new':''));if(fresh)c.style.animationDelay=((n-shown)%4*.06)+'s';g.appendChild(c);shown++}
+  while(shown>n){const c=g.lastChild;if(!c)break;const r=c.getBoundingClientRect();const f=document.createElement('div');f.className='flyout';f.style.cssText='left:'+r.left+'px;top:'+r.top+'px;background:'+c.getAttribute('fill');document.body.appendChild(f);f.animate([{transform:'none'},{transform:'translate('+rnd(-160,-60)+'px,'+rnd(-220,-120)+'px)',opacity:0}],{duration:rnd(600,1000),easing:'ease-out'}).onfinish=()=>f.remove();c.remove();shown--}
+  $('bank').textContent=bank.toLocaleString();
+  const w=allWords(),into=Math.max(0,w-mark);$('eU').style.width=Math.min(100,into/PER*100)+'%';$('eN').textContent=Math.max(0,PER-into)+' words';
+}
+function earn(){const w=allWords();let got=0;while(w>=mark+PER){mark+=PER;if(bank<CAP){bank=Math.min(CAP,bank+EARN);got+=EARN}}if(got)paintJar(true);else paintJar();return got}
+
+/* the shop: prices you see before you pay */
+const ITEMS=['q','lost','cut','about','doubt'];
+function curPara(){const s=getSelection();let n=s.rangeCount&&s.getRangeAt(0).startContainer;while(n&&n!==doc&&n.nodeName!=='P')n=n.parentNode;return n&&n.nodeName==='P'&&n.textContent.trim()?n:filled().pop()}
+function scopeAll(){if(scope==='all')return allS();const p=curPara();return p?sentences(p.textContent).map(x=>({p,x})):[]}
+function price(k,all){return tk(AG[k].prompt(numbered(all)))+AG[k].out}
+let lastPara=null;
+function paintShop(){
+  const all=scopeAll();
+  $('shop').innerHTML=ITEMS.map(k=>{const a=AG[k],p=all.length?price(k,all):0,can=all.length>=1&&bank>=p;
+    return '<button class="item" data-k="'+k+'"'+(can&&!buying?'':' disabled')+'><b>'+a.name+'</b><small>'+a.who+'</small>'+(all.length&&!can?'<span class="need">Write ~'+Math.ceil((p-bank)/EARN*PER)+' more words. The jar does not do credit.</span>':'')+'<span class="price">'+(all.length?p:'0')+'</span></button>'}).join('');
+  for(const b of $('shop').querySelectorAll('.item'))b.onclick=()=>buy(b.dataset.k);
+}
+for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{scope=b.dataset.s;for(const x of document.querySelectorAll('.seg button'))x.classList.toggle('on',x===b);paintShop()};
+async function buy(k){
+  const all=scopeAll(),est=price(k,all);if(bank<est||buying||!all.length)return;
+  buying=true;bank-=est;paintJar();paintShop();
+  const before=TOK;const r=await runAgent(k,all,numbered(all));const real=TOK-before;
+  let line;if(real){const diff=est-real;bank=Math.max(0,bank+diff);line='paid '+est+'   used '+real+'   '+(diff>=0?'refund '+diff:'extra '+(-diff))}else line='paid '+est+'   offline, used 0   refund '+est;
+  if(!real)bank+=est;
+  buying=false;paintJar();paintShop();save();slip(k,r,line);
+}
+function clearMarks(){for(const m of marks)m.remove();marks=[]}
+function slip(k,r,line){
+  const a=AG[k],s=document.createElement('div');s.className='slip';
+  s.innerHTML='<div class="h"><span>'+a.who+'</span><span>'+a.name+'</span></div><p></p><div class="b"></div><div class="cost"></div>';
+  s.querySelector('.cost').textContent=line;
+  const P=s.querySelector('p'),B=s.querySelector('.b');
+  if(k==='cut'){P.textContent=r.cuts.length?'These could go:':'Nothing to cut.';r.cuts.forEach(ph=>{const b=document.createElement('button');b.textContent='Cut “'+ph+'”';b.onclick=()=>{if(cutPhrase(ph)){b.disabled=true;b.textContent='Cut';clearMarks()}};B.appendChild(b)});
+    const show=()=>{clearMarks();for(const ph of r.cuts)marks.push(...markRange(findRange(ph),$('page'),'cut'))};show();s.onmouseenter=show}
+  else{P.textContent=r.text;if(r.at){const show=()=>{clearMarks();const rg=rangeAt(r.at.p,r.at.x.start,r.at.x.end);if(rg&&rg.toString()===r.at.x.s){marks=markRange(rg,$('page'),'hl');r.at.p.scrollIntoView({block:'center',behavior:'smooth'})}};const b=document.createElement('button');b.textContent='Show me where';b.onclick=show;B.appendChild(b);show()}}
+  $('slips').prepend(s);
+}
+
+/* typing */
+let q=0;doc.addEventListener('input',()=>{tidy();clearMarks();const got=earn();if(got)toast('+'+got+' tokens. Ten more words, two more marbles.');if(!q)q=requestAnimationFrame(()=>{q=0;paintShop()});save()});
+document.addEventListener('selectionchange',()=>{if(scope==='para'){const p=curPara();if(p!==lastPara){lastPara=p;paintShop()}}});
+ttl.addEventListener('input',save);
+const intro=$('intro');let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+const close=()=>{intro.hidden=true;try{localStorage.setItem(KEY+'-seen','1')}catch(e){}};
+$('iGo').onclick=()=>{close();doc.focus()};
+$('iS').onclick=()=>{close();loadSample();mark=allWords();bank=Math.max(bank,START);paintJar(true);paintShop();save();toast('Sample loaded with '+bank+' tokens in the jar. Write to earn more.')};
+$('help').onclick=()=>{intro.hidden=false};
+if(!seen)intro.hidden=false;
+tidy();paintJar(true);paintShop();
+})();
+</script>
+</body>
+</html>

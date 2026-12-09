@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent is locked: pen pal</title>
+<meta name="claude:search" content="A writing tool where the only agent is a pen pal who answers by post. You seal your draft in an envelope and mail it. The reply comes later, by express in seconds or by slow boat in minutes, while you keep writing. Postage is fifty new words, so you can't send another letter until you have written more. The letter says what the pen pal took away, the line they lingered on, and one question. It never rewrites anything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* shared system: crisp, minimal, Apple-like. System type, hairlines, lots of air, one forest green. Square corners. */
+:root{color-scheme:light;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:#f5f5f7;--page:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hair:#e8e8ed;--ac:#2f6b47;--ac2:#3f8a5d;--acs:#eaf3ed;--red:#d93a2b;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.47 var(--ui);letter-spacing:-.008em;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.bar .name{font-weight:600;font-size:14px}
+.bar .name small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13px}
+.bar .sp{flex:1}
+.hub{color:var(--mute);text-decoration:none;font-size:13px}.hub:hover{color:var(--ink)}
+.tok{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.tok b{color:var(--ink);font-weight:600}
+.btn{border:0;background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;font-weight:500}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.lnk{border:0;background:none;color:var(--ac);padding:8px 4px;font-size:13px;font-weight:500}
+.lnk.m{color:var(--mute)}
+.qm{width:26px;height:26px;border:0;background:none;color:var(--mute);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);padding:0;font-size:12px}
+.sheet{position:relative;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05)}
+#ttl{font:700 32px/1.15 var(--ui);letter-spacing:-.022em;margin:0 0 20px;outline:none}
+#ttl:empty::before{content:"Untitled";color:#c7c7cc}
+#doc{font:19px/1.62 var(--serif);outline:none;caret-color:var(--ac)}
+#doc p{margin:0 0 16px}
+#doc.blank::before{content:attr(data-ph);position:absolute;color:#aeaeb2;pointer-events:none;font-style:italic}
+.wc{position:absolute;right:20px;top:16px;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(29,29,31,.92);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ov[hidden]{display:none}
+.card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);padding:28px 28px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card .kick{font-size:12px;font-weight:600;color:var(--ac)}
+.card h1{margin:4px 0 10px;font:700 28px/1.12 var(--ui);letter-spacing:-.022em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.47}
+.card p b{color:var(--ink);font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .sp{flex:1}
+.mk.hl{background:rgba(47,107,71,.12);box-shadow:inset 0 -2px 0 var(--ac)}
+.mk.cut{background:rgba(217,58,43,.07)}.mk.cut::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.bar{gap:10px;padding:0 12px}.bar .name small,.bar .hide-s{display:none}.bar>*{white-space:nowrap;flex-shrink:0}.bar .name{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
+
+/* pen pal: slow mail is the limit */
+.main{display:grid;grid-template-columns:minmax(0,680px) 300px;gap:48px;justify-content:center;padding:36px 20px 120px}
+.page{padding:56px 64px 70px;min-height:calc(100vh - 130px)}
+#doc{min-height:300px}
+.side{position:sticky;top:84px;align-self:start}
+.box{display:grid;place-items:center;height:170px}
+.box svg{width:150px;height:160px;overflow:visible}
+#flag{transform-box:view-box;transform-origin:118px 70px;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.up #flag{transform:rotate(-90deg)}
+.meter{height:3px;background:var(--hair);overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.mlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.seg{display:flex;padding:2px;background:var(--hair);margin:14px 0 12px}
+.seg button{flex:1;border:0;background:none;padding:5px;font-size:12px;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--page);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.send{width:100%;padding:11px}
+.transit{margin-top:16px;font-size:13px}
+.route{position:relative;height:22px;margin:8px 0 2px;background:linear-gradient(90deg,var(--line) 50%,transparent 50%) 0 50%/8px 1px repeat-x}
+.route .env{position:absolute;top:3px;width:22px;height:15px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--ink);transition:left 1s linear}
+.route .env::after{content:"";position:absolute;inset:1px 1px auto;height:8px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:7px solid var(--ink)}
+.mail{margin-top:22px;display:grid;gap:10px}
+.envl{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:var(--page);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05)}
+.envl .st{width:34px;height:40px;flex:none;background:var(--acs);box-shadow:inset 0 0 0 2px var(--page),0 0 0 1px var(--ac);display:grid;place-items:center;font-size:18px;color:var(--ac)}
+.envl b{display:block;font-size:13.5px;font-weight:600}
+.envl small{color:var(--mute);font-size:12px}
+.envl.new::after{content:"New";position:absolute;right:12px;top:12px;font-size:10.5px;font-weight:700;color:#fff;background:var(--ac);padding:2px 6px}
+.envl.arrive{animation:land .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes land{from{transform:translateY(-40px) rotate(-6deg);opacity:0}}
+.letter{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.letter[hidden]{display:none}
+.paper{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:40px 44px 30px;background:#fffef9;box-shadow:0 30px 70px rgba(0,0,0,.18);font:19px/1.55 var(--serif);animation:unfold .6s cubic-bezier(.2,.8,.3,1);transform-origin:top}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-70deg);opacity:0}}
+.paper .meta{font:12px/1.4 var(--ui);color:var(--mute);margin-bottom:18px;display:flex;justify-content:space-between}
+.paper p{margin:0 0 14px}
+.paper q{display:block;margin:4px 0 14px;padding-left:14px;box-shadow:inset 2px 0 0 var(--ac);font-style:italic;quotes:none}
+.paper .q{font-weight:500}
+.paper .sig{font-style:italic;color:var(--mute)}
+.fly{position:fixed;z-index:46;width:120px;height:80px;background:#fffef9;box-shadow:inset 0 0 0 1.5px var(--ink),0 10px 30px rgba(0,0,0,.15);pointer-events:none}
+.fly::after{content:"";position:absolute;left:1px;right:1px;top:1px;border-left:59px solid transparent;border-right:59px solid transparent;border-top:42px solid #f0efe8}
+@media(max-width:1000px){.main{grid-template-columns:1fr;gap:28px}.side{position:static}.page{padding:38px 24px 50px;min-height:0}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="hub" href="../index.html">‹ All five</a><span class="name">Pen Pal<small>replies by post, never by return</small></span><span class="sp"></span><span class="tok"><b id="tokN">0</b> tokens</span><button class="qm" id="help" aria-label="How it works">?</button></header>
+<main class="main">
+  <article class="page sheet" id="page">
+    <h1 id="ttl" contenteditable="true"></h1>
+    <div id="doc" contenteditable="true" aria-label="Your writing" data-ph="Dear reader… no, wait. Write the thing first."><p><br></p></div>
+    <div class="wc" id="wc">0 words</div>
+  </article>
+  <aside class="side">
+    <div class="box" id="box"><svg viewBox="0 0 150 160" aria-hidden="true">
+      <rect x="71" y="96" width="8" height="64" fill="#1d1d1f"/>
+      <path d="M20 100 L20 56 Q20 30 50 30 L110 30 L110 100 Z" fill="#fff" stroke="#1d1d1f" stroke-width="2"/>
+      <path d="M50 30 Q80 30 80 56 L80 100" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+      <rect x="32" y="62" width="34" height="4" fill="#1d1d1f"/>
+      <g id="flag"><rect x="116" y="40" width="4" height="34" fill="#2f6b47"/><rect x="116" y="40" width="18" height="12" fill="#2f6b47"/></g>
+    </svg></div>
+    <span class="eyebrow">Postage</span>
+    <div class="meter"><i id="pM"></i></div>
+    <div class="mlab"><span id="pL"></span><span id="pR"></span></div>
+    <div class="seg" role="group" aria-label="Delivery speed"><button data-v="20" class="on">Express</button><button data-v="120">Post</button><button data-v="600">Slow boat</button></div>
+    <button class="btn ac send" id="send" disabled>Seal and send</button>
+    <div class="transit" id="transit"></div>
+    <div class="mail" id="mail"></div>
+  </aside>
+</main>
+<div class="letter" id="letter" hidden><div class="paper" id="paper" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="intro" hidden><div class="card">
+  <span class="kick">Variation 4</span>
+  <h1>Pen Pal</h1>
+  <p>Your only agent lives far away. <b>Seal your draft and mail it.</b> The reply comes later: in seconds by express, minutes by slow boat. Keep writing while you wait.</p>
+  <p>Postage is fifty new words. No words, no stamp. The letter tells you what they took away, the line they lingered on, and one question. It never rewrites a thing.</p>
+  <div class="acts"><button class="lnk" id="iS">Use a sample draft</button><span class="sp"></span><button class="btn ac" id="iGo">Start writing</button></div>
+</div></div>
+<script>
+(()=>{
+/* ---------- shared editor kernel ---------- */
+const $=id=>document.getElementById(id);
+const doc=$('doc'),ttl=$('ttl');
+const words=s=>(String(s).match(/\S+/g)||[]).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let sample=null,TOK=0;
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
+let toastT;function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+function spend(p,o){const n=tk(p)+tk(o);TOK+=n;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();if(window.onSpend)window.onSpend(n);return n}
+async function ask(p){if(!sample)throw new Error('offline');const r=await sample(p,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(p,t);return t}
+async function askJ(p){const t=await ask(p);const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');return JSON.parse(m[0])}
+const filled=()=>[...doc.querySelectorAll('p')].filter(p=>p.textContent.trim());
+const allWords=()=>words(doc.innerText);
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+const allS=()=>{const o=[];filled().forEach((p,pi)=>sentences(p.textContent).forEach(x=>o.push({p,pi,x})));return o};
+const numbered=all=>all.map((it,i)=>(i+1)+'. '+it.x.s).join('\n');
+const draftText=()=>filled().map(p=>p.textContent.trim()).join('\n\n');
+function rangeAt(b,start,end){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;while((n=tw.nextNode())){const L=n.data.length;if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}pos+=L}return null}
+function findRange(ph){for(const p of filled()){const at=p.textContent.indexOf(ph);if(at>=0)return rangeAt(p,at,at+ph.length)}return null}
+function caretEnd(p){const r=document.createRange();r.selectNodeContents(p);r.collapse(false);doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function tidy(){if(!doc.querySelector('p'))doc.innerHTML='<p><br></p>';for(const n of [...doc.childNodes])if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.replaceWith(p);p.appendChild(n)}doc.classList.toggle('blank',!doc.textContent.trim());const w=allWords(),e=$('wc');if(e)e.textContent=w+(w===1?' word':' words')}
+document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-paste]'))return;e.preventDefault();toast('No pasting here. Write it in your own words.')},true);
+doc.addEventListener('drop',e=>e.preventDefault());
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. Everyone here is always in a hurry. Things are fine, basically.']};
+function loadSample(){ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy()}
+function store(key,extra){try{localStorage.setItem(key,JSON.stringify({t:ttl.textContent,html:doc.innerHTML,tok:TOK,x:extra}))}catch(e){}}
+function restore(key){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(!d)return null;ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';TOK=d.tok||0;const e=$('tokN');if(e)e.textContent=TOK.toLocaleString();tidy();return d.x||{}}catch(e){return null}}
+const HUB='<a class="hub" href="../index.html">← All five variations</a>';
+/* ---------- shared agent roles: they point, ask or read; they never write ---------- */
+const GEN=/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot|nice|interesting|things|stuff|fine)\b/gi;
+const AG={
+  q:{name:'One question',who:'The Interviewer',out:30,
+    prompt:t=>'You are a patient interviewer. Read this draft (fiction or non-fiction) and ask the writer ONE question, at most 14 words, about something the draft needs that only they know. Never suggest an answer or wording. JSON only: {"q":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.q)}),local:()=>({text:'What happened right before the moment you started with?'})},
+  lost:{name:'Where a reader gets lost',who:'The Reader',out:45,
+    prompt:t=>'You are a first-time reader. Read the numbered sentences. Pick the ONE sentence where you got lost or stopped caring. Say what happened in your head, first person, at most 16 words. Never suggest a fix or wording. JSON only: {"s":N,"note":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.note),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=all.map((it,i)=>[words(it.x.s)+(it.x.s.match(GEN)||[]).length*6,i]).sort((a,b)=>b[0]-a[0])[0][1];return{text:'I lost the picture here. Too many words, nothing to see.',at:all[i]}}},
+  cut:{name:'What could go',who:'The Cutter',out:45,
+    prompt:t=>'You are a cutter. Pick up to 3 short phrases, each 1 to 6 words, the draft would be better without: filler, hedges, repeats. Copy each exactly. Never rewrite. JSON only: {"cuts":["exact phrase"]}. No em dashes.\n\n'+t,
+    take:j=>({cuts:(Array.isArray(j.cuts)?j.cuts:[]).map(x=>String(x).trim()).filter(x=>x&&findRange(x)).slice(0,3)}),
+    local:all=>{const o=[];for(const it of all)for(const m of it.x.s.matchAll(/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot)\b/gi))if(o.length<3&&!o.includes(m[0]))o.push(m[0]);return{cuts:o}}},
+  about:{name:'What it’s really about',who:'The Mirror',out:35,
+    prompt:t=>'Read this draft. In one plain sentence, at most 20 words, say what it is really about underneath, as a reader would. Describe, never advise. JSON only: {"about":"..."}. No em dashes.\n\n'+t,
+    take:j=>({text:clean(j.about)}),local:()=>({text:'Someone naming what they lost, and not sure it is the thing they think.'})},
+  doubt:{name:'What a reader would doubt',who:'The Skeptic',out:40,
+    prompt:t=>'You are a fair skeptic. Read the numbered sentences. Pick the ONE a reader would most doubt. Say the doubt in first person, at most 16 words. Never suggest wording. JSON only: {"s":N,"doubt":"..."}. No em dashes.\n\n'+t,
+    take:(j,all)=>({text:clean(j.doubt),at:all[Math.max(0,Math.min(all.length-1,(parseInt(j.s,10)||1)-1))]}),
+    local:all=>{const i=Math.max(0,all.findIndex(it=>/\b(always|never|everyone|nobody|every|only)\b/i.test(it.x.s)));return{text:'Really? I’d want one example before I believe that.',at:all[i]}}}
+};
+async function runAgent(k,all,scopeText){
+  const a=AG[k],text=scopeText!=null?scopeText:numbered(all);
+  if(sample){try{const r=a.take(await askJ(a.prompt(text)),all);if((r.text&&r.text.length)||(r.cuts&&r.cuts.length))return r}catch(e){}}else await sleep(900);
+  return a.local(all);
+}
+function markRange(r,host,cls){const hr=host.getBoundingClientRect(),out=[];if(!r)return out;for(const q of r.getClientRects()){if(q.width<2)continue;const m=document.createElement('div');m.className='mk '+cls;m.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+(q.left-hr.left-2)+'px;top:'+(q.top-hr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';host.appendChild(m);out.push(m)}return out}
+function cutPhrase(ph){const r=findRange(ph);if(!r)return false;doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('delete');for(const p of filled()){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1')}tidy();return true}
+
+const KEY='ail-letters-v1',POST=50,FIRST=40;
+let paidAt=0,speed=20,letters=[],transit=null,sent=0;
+const X=restore(KEY);if(X){paidAt=X.paidAt||0;letters=X.letters||[];sent=X.sent||0;if(X.transit){transit=X.transit}}
+const save=()=>store(KEY,{paidAt,letters,sent,transit});
+const need=()=>sent?POST:FIRST;
+function postage(){const w=allWords(),have=Math.max(0,w-paidAt),n=need();$('pM').style.width=Math.min(100,have/n*100)+'%';$('pL').textContent=Math.min(have,n)+' of '+n+' words';$('pR').textContent=transit?'One letter at a time':have>=n?'Stamped':(n-have)+' to go';$('send').disabled=!!transit||have<n;$('send').textContent=transit?'In the post…':have>=n?'Seal and send':'Write '+(n-have)+' more words'}
+for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{speed=+b.dataset.v;for(const x of document.querySelectorAll('.seg button'))x.classList.toggle('on',x===b)};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+async function compose(text,all){
+  if(sample){try{const j=await askJ('You are a warm, honest pen pal who has just read a friend’s draft (fiction or non-fiction). Reply as a short letter. Never rewrite, never suggest wording, never praise vaguely. JSON only: {"took":"what you took away, one or two plain sentences, first person","linger":"a short phrase of at most 10 words copied exactly from the draft that you lingered on","why":"why it stayed with you, at most 16 words","q":"one question only the writer can answer, at most 16 words"}. No em dashes.\n\n'+text);
+    const L={took:clean(j.took),linger:String(j.linger||'').trim(),why:clean(j.why),q:clean(j.q)};if(!text.includes(L.linger))L.linger='';if(L.took&&L.q)return L}catch(e){}}
+  const conc=all.map(it=>it.x.s).sort((a,b)=>(b.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length-(a.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length)[0]||'';
+  return{took:'I came away thinking about what you left behind, and what you still carry.',linger:conc.split(/\s+/).slice(0,8).join(' '),why:'It’s the one moment I could actually see.',q:'What do you want me to feel at the very end?'};
+}
+async function send(){
+  const all=allS(),text=draftText();if(!all.length||transit)return;
+  const w=allWords();paidAt=w;sent++;
+  /* the envelope flies to the mailbox */
+  const pr=$('page').getBoundingClientRect(),br=$('box').getBoundingClientRect(),f=document.createElement('div');f.className='fly';document.body.appendChild(f);
+  f.animate([{left:(pr.left+pr.width/2-60)+'px',top:(pr.top+120)+'px',transform:'scale(1.4) rotate(0)'},{left:(br.left+br.width/2-60)+'px',top:(br.top+40)+'px',transform:'scale(.3) rotate(-12deg)',opacity:.2}],{duration:900,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>{f.remove();$('box').classList.add('up')};
+  const now=Date.now();transit={sentAt:now,due:now+speed*1000,speed,letter:null,words:w};save();postage();paintTransit();
+  toast(speed>100?'Sent. Slow boat. Go write something.':'Sealed and sent. Keep writing, the reply will find you.');
+  const L=await compose(text,all);if(transit&&transit.sentAt===now){transit.letter=L;save()}
+}
+$('send').onclick=send;
+function paintTransit(){
+  const t=$('transit');if(!transit){t.innerHTML='';return}
+  const left=Math.max(0,(transit.due-Date.now())/1000),pct=1-left/transit.speed;
+  t.innerHTML='<span class="eyebrow">In the post</span><div class="route"><span class="env" style="left:calc('+(pct*100)+'% - '+(pct*22)+'px)"></span></div><div class="mlab"><span>Sent '+clock(transit.sentAt)+'</span><span>'+(left>0?'Arrives in '+fmt(left):transit.letter?'Arriving…':'Still writing to you…')+'</span></div>';
+  if(left<=0&&transit.letter)deliver();
+}
+function deliver(){
+  const L={...transit.letter,sentAt:transit.sentAt,at:Date.now(),words:transit.words,n:letters.length+1,unread:true};letters.unshift(L);transit=null;$('box').classList.remove('up');save();paintMail(true);paintTransit();postage();
+  toast('You’ve got mail.');
+}
+function paintMail(arrive){
+  $('mail').innerHTML=letters.length?'<span class="eyebrow">Correspondence</span>':'';
+  letters.forEach((L,i)=>{const b=document.createElement('button');b.className='envl'+(L.unread?' new':'')+(arrive&&!i?' arrive':'');b.innerHTML='<span class="st">✉</span><span><b>Letter '+L.n+'</b><small>About your '+L.words+'-word draft, '+clock(L.at)+'</small></span>';b.onclick=()=>openLetter(L);$('mail').appendChild(b)});
+}
+function openLetter(L){
+  L.unread=false;save();paintMail();
+  const P=$('paper');P.innerHTML='<div class="meta"><span>Letter '+L.n+'</span><span>Re: the draft you sent at '+clock(L.sentAt)+'</span></div><p>Dear writer,</p><p id="lT"></p>'+(L.linger?'<p>I lingered on this:</p><q id="lQ"></q><p id="lW"></p>':'')+'<p class="q" id="lQ2"></p><p class="sig">Write back when you have fifty more words.<br>Yours, your pen pal</p><div class="acts"><button class="btn" id="lX">Fold it up</button>'+(L.linger?'<button class="lnk" id="lS">Show me the line</button>':'')+'</div>';
+  $('lT').textContent=L.took;if(L.linger){$('lQ').textContent=L.linger;$('lW').textContent=L.why}$('lQ2').textContent=L.q;
+  $('letter').hidden=false;$('lX').focus();
+  $('lX').onclick=()=>{$('letter').hidden=true};
+  if(L.linger)$('lS').onclick=()=>{$('letter').hidden=true;const r=findRange(L.linger);if(!r){toast('That line has changed since you sent it. Good sign.');return}const m=markRange(r,$('page'),'hl');r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>m.forEach(x=>x.remove()),3500)};
+}
+$('letter').onclick=e=>{if(e.target.id==='letter')$('letter').hidden=true};
+setInterval(()=>{if(transit)paintTransit()},500);
+
+doc.addEventListener('input',()=>{tidy();postage();save()});ttl.addEventListener('input',save);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('letter').hidden=true});
+const intro=$('intro');let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+const close=()=>{intro.hidden=true;try{localStorage.setItem(KEY+'-seen','1')}catch(e){}};
+$('iGo').onclick=()=>{close();doc.focus()};
+$('iS').onclick=()=>{close();loadSample();paidAt=0;sent=0;letters=[];transit=null;postage();paintMail();paintTransit();save();toast('Sample loaded. It’s already stamped.')};
+$('help').onclick=()=>{intro.hidden=false};
+if(!seen)intro.hidden=false;
+if(transit&&!transit.letter){transit=null}
+tidy();postage();paintMail();paintTransit();
+})();
+</script>
+</body>
+</html>
