@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <title>Your Own Words</title>
 <meta name="claude:search" content="A minimal writing tool built around the writing process: Gather, Draft, Revise, with two agents that never write. On a blank page the Interviewer asks three questions shaped to what you are writing, fiction or non-fiction, and leaves leads to look up; your answers become the first draft. You can only paste links, and they become numbered references. While you draft, both agents are locked. Then the Reader reads your draft cold: you say what you want a reader to take away, and it shows what it actually took away and where it was with you, lost or slowed down. You revise in your own words and send it again until it lands. Every agent token is counted.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +80,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #refL a:hover{color:var(--ac)}
 .rnote{grid-column:2;font:16.5px/1.45 var(--serif);outline:none;min-height:1.45em}
 .rnote:empty::before{content:attr(data-ph);color:var(--mute);opacity:.6}
+.rex{grid-column:2;margin:8px 0 2px;padding-left:12px;border-left:2px solid var(--ac)}
+.rex span{display:block;font:600 11px/1.3 var(--ui);letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
+.rex q{display:block;font:15px/1.5 var(--serif);color:var(--ink);margin:0 0 6px}.rex q::before,.rex q::after{content:none}
 .rx{grid-row:1/3;grid-column:3;align-self:start;border:0;background:none;color:var(--mute);padding:0 2px;font-size:16px;line-height:1.2}
 .rx:hover{color:var(--red)}
 .leads{margin-top:18px;padding:12px 14px;background:var(--acs)}
@@ -100,7 +104,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lpop b{display:block;margin-top:4px;font:500 19px/1.25 var(--serif)}
 .lpop>p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
 .lpop .hint{margin:10px 0 0;font-size:12px}
-.lpop a.pri{text-decoration:none;display:inline-block}
+.lpop a.pri,.lpop a.sec{text-decoration:none;display:inline-block}.lpop a.sec{color:var(--ink)}
+.lpop .src{margin:2px 0 12px;padding:12px 0 0;border-top:1px solid var(--line)}
+.lpop .src cite{display:block;font:600 11px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-style:normal}
+.lpop .src .tt{display:block;margin:3px 0 8px;font:500 16px/1.3 var(--serif)}
+.lpop .src a.tt{color:var(--ink);text-decoration:none}.lpop .src a.tt:hover{color:var(--ac)}.lpop .src .ps p{margin:0 0 8px}
+.lpop .src .ps{margin:0;font:16px/1.55 var(--serif);color:var(--ink);max-height:260px;overflow:auto}
+.lpop .src mark{background:color-mix(in srgb,var(--ac) 22%,transparent);color:inherit;padding:1px 0;box-shadow:0 2px 0 var(--ac)}
+.lpop .src .ld{font:13px/1.4 var(--ui);color:var(--mute)}
+.lpop .warn{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.lu.on{background-color:color-mix(in srgb,var(--ac) 22%,transparent)!important;box-shadow:0 2px 0 var(--ac)}
 
 /* the panel: the only place the agents speak */
 .panel{position:sticky;top:96px;align-self:start}
@@ -284,8 +297,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const UNLOCK=100,KEY='agent-is-locked-v7',ONB='agent-is-locked-onboarded-v7';
 const fresh=()=>({phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,reads:[],intent:'',refs:[],leads:[],leadsAsked:false,t0:Date.now()});
 const S=fresh();
-let sample=null,dl=null,lastKey=Date.now(),busy=false,onbAgain=false;
-if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s},()=>{});window.claude.use('downloads').then(d=>{dl=d},()=>{})}
+let sample=null,dl=null,desk=null,lastKey=Date.now(),busy=false,onbAgain=false;
+if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s},()=>{});window.claude.use('downloads').then(d=>{dl=d},()=>{});window.claude.use('desktop').then(d=>{desk=d},()=>{})}
 
 /* ---------- the agents: one per moment of the writing process ---------- */
 const LOCKP='<rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke-width="2.6" fill="none"/>';
@@ -350,6 +363,7 @@ function renderRefs(fresh){
     li.innerHTML='<a target="_blank" rel="noopener noreferrer"></a><button class="rx" aria-label="Remove reference '+(i+1)+'">×</button><span class="rnote" contenteditable="true" data-ph="Why it matters, in your own words"></span>';
     const a=li.querySelector('a');a.href=r.url;a.textContent=shortUrl(r.url);a.title=r.url;
     const n=li.querySelector('.rnote');n.textContent=r.note;n.oninput=()=>{r.note=n.textContent;saveSoon()};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();n.blur()}};
+    if(r.ex&&r.ex.length){const q=document.createElement('div');q.className='rex';q.innerHTML='<span>'+esc(r.title||'From the source')+'</span>'+r.ex.map(x=>'<q>'+esc(x)+'</q>').join('');li.appendChild(q)}
     li.querySelector('.rx').onclick=()=>removeRef(i);L.appendChild(li);
   });
   const ld=$('leads'),txt=doc.textContent,loose=S.leads.map((l,i)=>[l,i]).filter(([l])=>!l.anchor||!txt.includes(l.anchor));
@@ -622,14 +636,76 @@ function closeLead(){if(lpop){lpop.el.remove();lpop=null;drawLeads()}}
 function openLead(i,q,sr){
   closeLead();const l=S.leads[i];if(!l)return;
   const el=document.createElement('div');el.className='lpop';el.setAttribute('role','dialog');
-  el.innerHTML='<span class="eyebrow">Lead from the Interviewer</span><b></b><p></p><div class="row"><a class="pri ac" target="_blank" rel="noopener noreferrer">Look it up</a><button class="lnk" data-x>Dismiss lead</button></div><p class="hint">Found something? Paste its link here in your draft to cite it.</p>';
+  el.innerHTML='<span class="eyebrow">Lead from the Interviewer</span><b></b><p></p><div class="src" hidden></div><div class="row"><button class="pri ac" data-o>Open it here</button><a class="sec" target="_blank" rel="noopener noreferrer">Search the web</a><button class="lnk" data-x>Dismiss</button></div><p class="hint">Found a real source? Paste its link here in your draft to cite it.</p>';
   el.querySelector('b').textContent=l.q;el.querySelector('p').textContent=l.why;el.querySelector('a').href='https://www.google.com/search?q='+encodeURIComponent(l.q);
+  el.querySelector('[data-o]').onclick=()=>openSource(i,el);if(l.src)showSource(l,el);
   el.querySelector('[data-x]').onclick=()=>{S.leads.splice(i,1);closeLead();renderRefs();save()};
   el.onclick=e=>e.stopPropagation();
-  const w=Math.min(320,sheet.clientWidth-24);el.style.width=w+'px';el.style.left=Math.max(12,Math.min(q.left-sr.left,sheet.clientWidth-w-12))+'px';el.style.top=(q.bottom-sr.top+8)+'px';
+  const w=Math.min(420,sheet.clientWidth-24);el.style.width=w+'px';el.style.left=Math.max(12,Math.min(q.left-sr.left,sheet.clientWidth-w-12))+'px';el.style.top=(q.bottom-sr.top+8)+'px';
   sheet.appendChild(el);lpop={el,i};drawLeads();
 }
 document.addEventListener('click',()=>closeLead());
+/* The source opens in place: what the Interviewer knows about it, with the part that touches your sentence highlighted.
+   It is reading, not writing: paste stays links-only, so none of it can land in your draft. */
+function frag(t){const w=t.split(' ');return w.length<=10?encodeURIComponent(t):encodeURIComponent(w.slice(0,5).join(' '))+','+encodeURIComponent(w.slice(-5).join(' '))}
+function showSource(l,el){
+  const box=el.querySelector('.src'),o=el.querySelector('[data-o]');box.hidden=false;if(o)o.remove();
+  const s=l.src,a=el.querySelector('a.sec');
+  if(s.real){
+    const hl=s.ex[s.hl]||s.ex[0];
+    box.innerHTML='<cite>Wikipedia, fetched for you</cite><a class="tt" target="_blank" rel="noopener noreferrer"></a><div class="ps">'+s.ex.map((x,k)=>'<p>'+(k===s.hl?'<mark>'+esc(x)+'</mark>':esc(x))+'</p>').join('')+'</div><p class="warn">Quoted word for word. The highlight is the part closest to your sentence.</p>';
+    const c=document.createElement('button');c.className='pri ac';c.textContent='Cite it';c.dataset.c='';el.querySelector('.row').prepend(c);
+    const t=box.querySelector('a.tt');t.textContent=s.title+' ↗';t.href=s.url+'#:~:text='+frag(hl);
+    if(a)a.remove();
+    c.onclick=()=>citeLead(l);
+  }else{
+    const ps=esc(s.passage),h=s.hl&&s.passage.includes(s.hl)?esc(s.hl):'';
+    box.innerHTML='<cite>'+esc(s.kind||'Background')+'</cite><span class="tt">'+esc(s.title)+'</span><p class="ps">'+(h?ps.replace(h,'<mark>'+h+'</mark>'):ps)+'</p><p class="warn">From the Interviewer’s memory, not a fetched page. Check it before you cite it.'+(desk&&desk.install?' The desktop app fetches the real article.':'')+'</p>';
+    if(a)a.href='https://www.google.com/search?q='+encodeURIComponent(s.title);
+  }
+  const m=box.querySelector('mark');if(m)m.scrollIntoView({block:'nearest'});
+}
+function citeLead(l){
+  const s=l.src;let i=S.refs.findIndex(r=>r.url===s.url);
+  if(i<0){S.refs.push({url:s.url,note:'',title:s.title,ex:s.ex.slice(0,3)});i=S.refs.length-1}
+  const n=i+1,p=l.anchor&&filled().find(p=>p.textContent.includes(l.anchor));
+  if(p&&!p.textContent.includes(l.anchor+' ['+n+']')){const e=p.textContent.indexOf(l.anchor)+l.anchor.length,rg=rangeAt(p,e,e);if(rg){rg.insertNode(document.createTextNode(' ['+n+']'));p.normalize()}}
+  renderRefs(i);closeLead();save();toast('Cited as ['+n+']. The excerpts are under References.');
+}
+/* Real fetching needs the desktop app: a claude.ai page may not reach other sites, but the installed app can run curl. */
+function curl(url){return new Promise((res,rej)=>{let out='';const c=desk.childProcess.spawn('curl',['-sL','--max-time','15','-A','YourOwnWords/1.0 (writing tool)',url]);
+  c.stdout.on('data',d=>out+=d);c.on('error',rej);c.on('close',code=>code===0?res(out):rej(new Error('curl '+code)))})}
+async function fetchWiki(q){
+  const u='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&prop=extracts%7Cinfo&inprop=url&explaintext=1&exchars=8000&redirects=1&format=json&formatversion=2&gsrsearch='+encodeURIComponent(q);
+  const j=JSON.parse(await curl(u)),pg=j&&j.query&&j.query.pages&&j.query.pages[0];
+  if(!pg||!pg.extract)throw new Error('none');
+  const sents=(pg.extract.replace(/\n=+[^\n]*=+\n/g,'\n').match(/[^.!?\n]+[.!?]+(?=\s|$)/g)||[]).map(x=>x.trim()).filter(x=>x.split(' ').length>=6).slice(0,70);
+  if(!sents.length)throw new Error('empty');
+  return {title:pg.title,url:pg.fullurl||'https://en.wikipedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_')),sents};
+}
+function overlap(a,b){const w=t=>new Set(t.toLowerCase().match(/[a-z]{4,}/g)||[]),A=w(a);let n=0;for(const x of w(b))if(A.has(x))n++;return n}
+async function openSource(i,el){
+  const l=S.leads[i];if(!l)return;const box=el.querySelector('.src'),o=el.querySelector('[data-o]');
+  const at=l.anchor&&filled().find(p=>p.textContent.includes(l.anchor)),ctx=at?at.textContent.trim():'';
+  box.hidden=false;o.disabled=true;
+  if(desk&&desk.childProcess){
+    box.innerHTML='<p class="ld">Fetching from Wikipedia…</p>';
+    try{
+      const w=await fetchWiki(l.q);let pick=null;
+      if(sample){try{const j=await askJ('A writer wrote this sentence: "'+ctx+'"\nThey are looking up: '+l.q+'\nHere are numbered sentences from the Wikipedia article "'+w.title+'":\n'+w.sents.map((x,k)=>k+'. '+x).join('\n')+'\n\nPick the 2 or 3 sentences most useful to this writer, in article order, and say which one relates most closely to their sentence. Do not write anything else. JSON only: {"pick":[numbers],"best":number}');
+        const ks=(j.pick||[]).map(Number).filter(k=>w.sents[k]).slice(0,3);if(ks.length)pick={ks,best:Math.max(0,ks.indexOf(Number(j.best)))}}catch(e){}}
+      if(!pick){const ks=w.sents.map((x,k)=>[overlap(ctx+' '+l.q,x),k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);pick={ks,best:0}}
+      l.src={real:true,title:w.title,url:w.url,ex:pick.ks.map(k=>w.sents[k]),hl:pick.best};save();if(lpop&&lpop.el===el)showSource(l,el);return;
+    }catch(e){box.innerHTML='<p class="ld">Couldn’t reach Wikipedia. Trying the Interviewer’s memory…</p>'}
+  }
+  if(!sample){box.innerHTML='<p class="ld">The Interviewer is offline here. Search the web instead.</p>';return}
+  if(!desk||!desk.childProcess)box.innerHTML='<p class="ld">Opening it…</p>';
+  try{
+    const j=await askJ('A writer is researching for their own piece. Give them background to READ, not text to use.\nTopic to look up: '+l.q+'\nTheir sentence that raised it: "'+ctx+'"\n\nName one real, well known source on this topic (an encyclopedia entry, book, essay or study you are sure exists). Then write a factual passage of 3 to 5 sentences of background on the topic, as that kind of source would, plain and neutral. Only facts you are confident in; if unsure, say less. Do not mention the writer, do not suggest wording, do not write in their voice. "hl" must be one sentence copied exactly from your passage: the one most related to their sentence. JSON only: {"kind":"Encyclopedia|Book|Essay|Study","title":"source title and author if any","passage":"...","hl":"exact sentence from passage"}. No em dashes.');
+    const src={kind:clean(j.kind).slice(0,20),title:clean(j.title).slice(0,120),passage:String(j.passage||'').replace(/\s+/g,' ').trim().slice(0,900),hl:String(j.hl||'').replace(/\s+/g,' ').trim()};
+    if(!src.passage)throw 0;l.src=src;save();if(lpop&&lpop.el===el)showSource(l,el);
+  }catch(e){box.innerHTML='<p class="ld">Couldn’t open it. Search the web instead.</p>';if(o)o.disabled=false}
+}
 
 /* ---------- finish ---------- */
 function chatEstimate(){let d=0,h=0,e=0;for(const p of filled()){d+=tk(p.textContent);e+=2000+h+d+400;h+=d+400}return e}
@@ -646,7 +722,7 @@ function finish(){
 }
 function plain(md){
   const t=ttl.textContent.trim(),body=filled().map(p=>p.textContent.trim()).join('\n\n');
-  const refs=S.refs.length?'\n\n'+(md?'## References':'References')+'\n\n'+S.refs.map((r,i)=>(md?'['+(i+1)+'] <'+r.url+'>':'['+(i+1)+'] '+r.url)+(r.note.trim()?' '+r.note.trim():'')).join(md?'  \n':'\n'):'';
+  const refs=S.refs.length?'\n\n'+(md?'## References':'References')+'\n\n'+S.refs.map((r,i)=>(md?'['+(i+1)+'] <'+r.url+'>':'['+(i+1)+'] '+r.url)+(r.note.trim()?' '+r.note.trim():'')+(md&&r.ex&&r.ex.length?'\n'+r.ex.map(x=>'> '+x).join('\n')+'\n':'')).join(md?'  \n':'\n'):'';
   return (t?(md?'# ':'')+t+'\n\n':'')+body+refs+'\n';
 }
 async function exportMd(){
