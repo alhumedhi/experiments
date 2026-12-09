@@ -92,6 +92,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .leads a{font-size:12.5px;font-weight:600;color:var(--ac);text-decoration:none;padding:6px 4px}
 .leads button{border:0;background:none;color:var(--mute);font-size:15px;padding:4px}
 
+/* leads underlined inline */
+.lmarks{position:absolute;inset:0;pointer-events:none;z-index:3}
+.lu{position:absolute;border:0;padding:0;margin:0;background:none;pointer-events:auto;cursor:pointer;background-image:linear-gradient(90deg,var(--ac) 0 2px,transparent 2px 4px);background-size:4px 1.5px;background-repeat:repeat-x;background-position:0 calc(100% - 3px)}
+.lu:hover,.lu.on{background-color:color-mix(in srgb,var(--ac) 10%,transparent)}
+.lpop{position:absolute;z-index:6;background:var(--page);border:1px solid var(--line);border-top:2px solid var(--ac);padding:14px 16px;box-shadow:0 18px 40px rgba(20,10,40,.14);animation:rise .25s}
+.lpop b{display:block;margin-top:4px;font:500 19px/1.25 var(--serif)}
+.lpop>p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
+.lpop .hint{margin:10px 0 0;font-size:12px}
+.lpop a.pri{text-decoration:none;display:inline-block}
+
 /* the panel: the only place the agents speak */
 .panel{position:sticky;top:96px;align-self:start}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:22px}
@@ -342,9 +352,9 @@ function renderRefs(fresh){
     const n=li.querySelector('.rnote');n.textContent=r.note;n.oninput=()=>{r.note=n.textContent;saveSoon()};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();n.blur()}};
     li.querySelector('.rx').onclick=()=>removeRef(i);L.appendChild(li);
   });
-  const ld=$('leads');
-  if(!S.leads.length){ld.innerHTML='';ld.className=''}
-  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the Interviewer, to check yourself</span><ul>'+S.leads.map((l,i)=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
+  const ld=$('leads'),txt=doc.textContent,loose=S.leads.map((l,i)=>[l,i]).filter(([l])=>!l.anchor||!txt.includes(l.anchor));
+  if(!loose.length){ld.innerHTML='';ld.className=''}
+  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the Interviewer, to check yourself</span><ul>'+loose.map(([l,i])=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
     for(const b of ld.querySelectorAll('[data-d]'))b.onclick=()=>{S.leads.splice(+b.dataset.d,1);renderRefs();save()}}
   $('refHint').textContent=S.refs.length?'Paste another link anywhere on the page to cite it there.':'You can’t paste text here, only links. Paste one anywhere on the page and it’s cited at that spot.';
 }
@@ -401,17 +411,18 @@ function gatherPanel(){
   const n=S.qs.length,ok=words(gq?gq.textContent:'')>=3;
   const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the Interviewer which questions to ask next.':'Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.';
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say">Question '+n+' of 3</p><div class="meter" style="margin-top:10px"><i style="width:'+(n/3*100)+'%"></i></div></div><p class="hint">'+hint+'</p>'+
-    (S.leads.length?'<p class="hint" id="gL">The Interviewer left '+S.leads.length+' leads under References. Look them up if you want. Paste any link you use and it becomes a reference.</p>':'')+
     '<div class="row"><button class="pri ac" id="gNext"'+(ok?'':' disabled')+'>'+(n>=3?'Start drafting':'Next question')+'</button><button class="lnk" id="gSkip">Skip to drafting</button></div><p class="hint">Or press Return.</p>';
   $('gNext').onclick=nextQ;$('gSkip').onclick=()=>toDraft();
 }
-async function fetchLeads(first){
-  if(S.leadsAsked||!sample)return;S.leadsAsked=true;
+async function fetchLeads(){
+  if(S.leadsAsked||!sample)return;const text=filled().map(p=>p.textContent.trim()).join('\n');if(words(text)<12)return;S.leadsAsked=true;
   try{
-    const j=await askJ('A writer is about to draft this piece: "'+first+'"\nSuggest 3 real things they could look up before drafting: a well known book, essay, study, person, event or idea connected to their subject. Only suggest things you are sure exist. Do not write anything for their piece and do not state facts. JSON only: {"leads":[{"q":"what to search for, max 8 words","why":"max 12 words, what it could give them"}]}. No em dashes.');
-    const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({q:clean(l&&l.q).slice(0,90),why:clean(l&&l.why).slice(0,120)})).filter(l=>l.q).slice(0,3);
-    if(!L.length)return;S.leads=L;renderRefs();save();
-    if(S.phase==='gather'){gatherPanel();toast('The Interviewer left '+L.length+' leads under References. Check them yourself.')}
+    const j=await askJ('A writer has just written these notes for a piece:\n'+text+'\n\nFind 3 things in their notes worth looking up: a place, person, event, idea or kind of thing they mention. For each, suggest one real, well known source or topic to search for: a book, essay, study, person, event or idea. Only suggest things you are sure exist. Do not write anything for their piece and do not state facts. "anchor" must be 1 to 5 words copied exactly, letter for letter, from their notes. JSON only: {"leads":[{"anchor":"exact words from the notes","q":"what to search for, max 8 words","why":"max 12 words, what it could give them"}]}. No em dashes.');
+    const all=doc.textContent;
+    const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({anchor:String(l&&l.anchor||'').trim(),q:clean(l&&l.q).slice(0,90),why:clean(l&&l.why).slice(0,120)})).filter(l=>l.q).map(l=>({...l,anchor:l.anchor&&all.includes(l.anchor)?l.anchor:''})).slice(0,3);
+    if(!L.length)return;S.leads=L;renderRefs();repaint();save();
+    const n=L.filter(l=>l.anchor).length;
+    toast(n?'The Interviewer underlined '+n+' things in your draft you could look up. Click one.':'The Interviewer left '+L.length+' leads under References.');
   }catch(e){}
 }
 async function nextQ(){
@@ -421,7 +432,6 @@ async function nextQ(){
   busy=true;think(true);status('Reading your answer');
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say" style="color:var(--mute)">Thinking of a question about what you wrote…</p></div>';
   const notes=filled().map(p=>p.textContent.trim()).join('\n');let q='';
-  if(S.qs.length===1)fetchLeads(filled()[0]?filled()[0].textContent.trim():notes);
   try{q=await ask('You are a patient editor helping a writer think before they draft. Their first answer says what they are writing: fiction, an essay, memoir, a talk, a letter, a poem, anything. Ask ONE short question, at most 14 words, that a good editor of THAT kind of writing would ask next, building on what they said. For fiction: who wants what, what stands in the way, a scene. For an argument: the claim, the evidence, who would disagree. For personal writing: a concrete moment, what it meant. Never suggest an answer, an image or any wording. No praise. Reply with the question only.\nQuestions already asked: '+S.qs.join(' | ')+'\n\nTheir answers so far:\n'+notes)}catch(e){await sleep(700)}
   busy=false;think(false);
   if(S.phase!=='gather')return;
@@ -433,6 +443,7 @@ function toDraft(){
   setTimeout(()=>{for(const p of doc.querySelectorAll('p[data-q]')){delete p.dataset.q;delete p.dataset.ph;p.classList.remove('fold','empty')}tidy();save()},650);
   if(filled().length)toast('Your answers are now your draft. Both agents are locked while you write.');
   go('draft');const last=paras().pop();if(last)caret(last);
+  setTimeout(fetchLeads,700);
 }
 
 /* ---------- 2. Draft: both agents are locked ---------- */
@@ -589,8 +600,36 @@ function drawMarks(){
   });
 }
 function clearMarks(){if(marks){marks.remove();marks=null}}
-function repaintSoon(){if(S.phase!=='revise'||paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;paintNotes();drawMarks()})}
-addEventListener('resize',()=>{if(S.phase==='revise')drawMarks()});
+function repaintSoon(){if(paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;repaint()})}
+function repaint(){if(S.phase==='revise'){paintNotes();drawMarks()}drawLeads()}
+addEventListener('resize',repaint);
+
+/* ---------- leads, inline: the Interviewer underlines your own words ---------- */
+let lmarks=null,lpop=null,loose0=-1;
+function drawLeads(){
+  if(lmarks){lmarks.remove();lmarks=null}
+  const txt=doc.textContent,cnt=S.leads.filter(l=>!l.anchor||!txt.includes(l.anchor)).length;if(cnt!==loose0){loose0=cnt;renderRefs()}
+  if(S.phase==='gather'||!S.leads.some(l=>l.anchor))return;
+  const layer=document.createElement('div');layer.className='lmarks';sheet.appendChild(layer);lmarks=layer;const sr=sheet.getBoundingClientRect();
+  S.leads.forEach((l,i)=>{if(!l.anchor)return;
+    for(const p of filled()){const at=p.textContent.indexOf(l.anchor);if(at<0)continue;const rg=rangeAt(p,at,at+l.anchor.length);if(!rg)break;
+      [...rg.getClientRects()].filter(q=>q.width>2).forEach(q=>{const u=document.createElement('button');u.type='button';u.className='lu'+(lpop&&lpop.i===i?' on':'');u.title=l.q;u.setAttribute('aria-label','Lead: '+l.q);
+        u.style.cssText='left:'+(q.left-sr.left)+'px;top:'+(q.top-sr.top)+'px;width:'+q.width+'px;height:'+q.height+'px';u.onclick=e=>{e.stopPropagation();layer.style.visibility='hidden';const c=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);layer.style.visibility='';if(c&&doc.contains(c.startContainer)&&doc.isContentEditable)select(c);openLead(i,q,sr)};layer.appendChild(u)});
+      break}
+  });
+}
+function closeLead(){if(lpop){lpop.el.remove();lpop=null;drawLeads()}}
+function openLead(i,q,sr){
+  closeLead();const l=S.leads[i];if(!l)return;
+  const el=document.createElement('div');el.className='lpop';el.setAttribute('role','dialog');
+  el.innerHTML='<span class="eyebrow">Lead from the Interviewer</span><b></b><p></p><div class="row"><a class="pri ac" target="_blank" rel="noopener noreferrer">Look it up</a><button class="lnk" data-x>Dismiss lead</button></div><p class="hint">Found something? Paste its link here in your draft to cite it.</p>';
+  el.querySelector('b').textContent=l.q;el.querySelector('p').textContent=l.why;el.querySelector('a').href='https://www.google.com/search?q='+encodeURIComponent(l.q);
+  el.querySelector('[data-x]').onclick=()=>{S.leads.splice(i,1);closeLead();renderRefs();save()};
+  el.onclick=e=>e.stopPropagation();
+  const w=Math.min(320,sheet.clientWidth-24);el.style.width=w+'px';el.style.left=Math.max(12,Math.min(q.left-sr.left,sheet.clientWidth-w-12))+'px';el.style.top=(q.bottom-sr.top+8)+'px';
+  sheet.appendChild(el);lpop={el,i};drawLeads();
+}
+document.addEventListener('click',()=>closeLead());
 
 /* ---------- finish ---------- */
 function chatEstimate(){let d=0,h=0,e=0;for(const p of filled()){d+=tk(p.textContent);e+=2000+h+d+400;h+=d+400}return e}
@@ -661,7 +700,7 @@ doc.addEventListener('keydown',e=>{if(S.phase==='gather'&&e.key==='Enter'&&!e.sh
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();
     if(S.phase==='gather')nextQ();else if(S.phase==='draft'){if(!S.unlocked)unlock();else go('revise')}}
-  if(e.key==='Escape'){if(!$('fin').hidden)$('fin').hidden=true;else if(!$('onb').hidden)closeOnb(onbAgain)}
+  if(e.key==='Escape'){closeLead();if(!$('fin').hidden)$('fin').hidden=true;else if(!$('onb').hidden)closeOnb(onbAgain)}
 });
 setInterval(()=>{if(S.phase==='draft'&&!stuck&&allWords()>15&&Date.now()-lastKey>20000&&$('fin').hidden&&$('onb').hidden)offerStuck()},1000);
 
