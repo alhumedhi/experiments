@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A minimal writing tool built around the writing process: Gather, Draft, Revise. On a blank page a frog asks three questions shaped to what you are writing, fiction or non-fiction, and leaves leads to look up. Your answers become the first draft. You can only paste links, and they become numbered references. While you draft, the AI is locked and silent. Revision runs top down, the way editors revise: the whole piece, then a paragraph, then a sentence. In each pass you answer first, then see what the frog saw. Every match is a rep; three reps at a level and the frog stops doing that pass for you. It never writes a word, and every AI token is counted.">
+<meta name="claude:search" content="A minimal writing tool built around the writing process: Gather, Draft, Revise, with two agents that never write. On a blank page the Interviewer asks three questions shaped to what you are writing, fiction or non-fiction, and leaves leads to look up; your answers become the first draft. You can only paste links, and they become numbered references. While you draft, both agents are locked. Then the Reader reads your draft cold: you say what you want a reader to take away, and it shows what it actually took away and where it was with you, lost or slowed down. You revise in your own words and send it again until it lands. Every agent token is counted.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, plain, a little warm. The tool explains itself one line at a time.
-   MODEL three phases from writing research: Gather (the frog asks), Draft (the frog is locked), Revise (top down; you answer first, then compare)
-   COLOUR paper greys, ink, one purple for the frog and anything it touches; green only for "yours"
+   MODEL three phases from writing research, one agent per open moment: Gather (the Interviewer asks), Draft (both agents locked), Revise (the Reader reacts as a cold reader; you revise)
+   COLOUR paper greys, ink, one purple for the agents and anything they touch; green only for "yours"
    TYPE Inter Tight for the interface, EB Garamond for the writing
    SHAPE square corners everywhere
-   LAYOUT top bar with the three phases; the page with its references; one panel beside it where the frog speaks (a bottom sheet on phones) */
+   LAYOUT top bar with the three phases; the page with its references; one panel beside it where the agents speak (a bottom sheet on phones) */
 :root{color-scheme:light dark;--ui:"Inter Tight",system-ui,-apple-system,sans-serif;--serif:"EB Garamond",Georgia,serif;
 --bg:light-dark(#f4f3f0,#151417);--page:light-dark(#ffffff,#1e1d21);--ink:light-dark(#1d1c21,#ecebf0);--mute:light-dark(#6f6c77,#9d9aa7);--line:light-dark(#e6e3e9,#2e2c33);
 --ac:light-dark(#6a46dc,#a68cfa);--acs:light-dark(#f2edfd,#29223d);--ok:light-dark(#1d7a4c,#6fd3a0);--red:light-dark(#c8402c,#f08a78)}
@@ -92,12 +92,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .leads a{font-size:12.5px;font-weight:600;color:var(--ac);text-decoration:none;padding:6px 4px}
 .leads button{border:0;background:none;color:var(--mute);font-size:15px;padding:4px}
 
-/* the panel: the only place the frog speaks */
+/* the panel: the only place the agents speak */
 .panel{position:sticky;top:96px;align-self:start}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.av{width:48px;height:48px;flex:none;background:var(--acs);display:grid;place-items:center;overflow:visible}
-.av svg{width:44px;height:44px}
-.av.hop svg{animation:hop .75s cubic-bezier(.3,.7,.4,1)}
+.av{width:40px;height:40px;flex:none;display:block}
+.av svg{display:block;width:40px;height:40px}
+.av.think svg{animation:breathe .9s ease-in-out infinite}
+.av.pulse svg{animation:pop .6s}
+@keyframes breathe{50%{opacity:.5}}
 .who b{display:block;font-size:15px}
 .who small{display:block;font-size:12.5px;color:var(--mute)}
 #pb>*+*{margin-top:16px}
@@ -111,64 +113,48 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mlab{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lockart{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}
 .lockart svg{flex:none;color:var(--ink)}
-.passes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.passes li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--mute)}
-.passes .pn{width:24px;height:24px;flex:none;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
-.passes b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
-.passes small{display:block;font-size:12px}
-.passes li.on .pn{background:var(--ac);border-color:var(--ac);color:#fff}
-.passes li.done .pn{background:var(--ink);border-color:var(--ink);color:var(--page)}
-.passes li.yours .pn{background:var(--ok);border-color:var(--ok);color:#fff}
-.passes .end{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.chip{font:600 11px/1 var(--ui);padding:5px 8px;background:var(--line);color:var(--mute)}
-.chip.on{background:var(--acs);color:var(--ac)}
-.chip.yours{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
-.reps{display:inline-flex;gap:3px;vertical-align:middle}
-.reps i{width:9px;height:9px;border:1.5px solid color-mix(in srgb,var(--ok) 55%,var(--line))}
-.reps i.f{background:var(--ok);border-color:var(--ok)}
-.reps i.nw{animation:pop .6s .2s both}
 textarea.ans{display:block;width:100%;margin-top:8px;border:0;border-bottom:1.5px solid var(--line);background:none;padding:6px 0;font:19px/1.4 var(--serif);color:var(--ink);resize:none;outline:none}
 textarea.ans:focus{border-bottom-color:var(--ac)}
 .sealed{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
-.sealed svg{flex:none;width:30px;height:30px}
+.sealed svg{flex:none;width:22px;height:22px}
 .cmp{display:grid;gap:14px}
 .cmp p{margin:3px 0 0;font:18.5px/1.38 var(--serif)}
 .them .eyebrow{color:var(--ac)}
 .verdict{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45}
 .verdict svg{flex:none;margin-top:1px}
 .verdict.yours{color:var(--ok);animation:pop .5s}
-.verdict.yours b{font-weight:600}
-.verdict.yours .reps{margin:6px 0 0}
+.verdict b{font-weight:600}
 .verdict.gap{color:var(--ink)}
 .verdict.gap svg{color:var(--ac)}
-.why{border-left:2px solid var(--line);padding-left:12px}
 @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}}
-@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(2px)}}
 
-/* pointing at sentences and paragraphs */
-.picks{position:absolute;inset:0;pointer-events:none;z-index:5}
-.hit{position:absolute;border:0;padding:0;margin:0;background:none;pointer-events:none}
-.hit.can{pointer-events:auto;cursor:pointer;box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--ac) 45%,transparent);transition:background .12s}
-.hit.can.box{box-shadow:inset 2px 0 0 color-mix(in srgb,var(--ac) 40%,transparent)}
-.hit.can.hov,.hit.can:focus-visible{background:color-mix(in srgb,var(--ac) 11%,transparent);box-shadow:inset 0 -2px 0 var(--ac)}
-.hit.can.box.hov,.hit.can.box:focus-visible{box-shadow:inset 3px 0 0 var(--ac)}
-.hit.mine{background:color-mix(in srgb,var(--ac) 12%,transparent)}
-.hit.its{box-shadow:inset 0 -2.5px 0 var(--ink)}
-.hit.box.its{box-shadow:inset 3px 0 0 var(--ink),inset 0 -2.5px 0 var(--ink)}
-.hit .tag{position:absolute;left:0;bottom:100%;margin-bottom:3px;display:flex;align-items:center;gap:3px;height:19px;padding:0 8px;background:var(--ac);color:#fff;font:600 11px/19px var(--ui);white-space:nowrap}
-.hit.its:not(.mine) .tag{background:var(--ink);color:var(--page)}
-.hit.its .tag svg{width:17px;height:17px;margin-right:-4px}
-.sheet.picking #doc{cursor:default}
-
-/* frog */
-.cr .throat{transform-box:fill-box;transform-origin:center;animation:throat 1.8s ease-in-out infinite}
-@keyframes throat{50%{transform:scale(1.06,1.1)}}
-.think .cr .throat{animation-duration:.45s}
+/* the Reader's notes: on the page as margin marks, in the panel as a list */
+.marks{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ul{position:absolute;height:2px;background:var(--ac)}
+.ul.slowed{background:repeating-linear-gradient(90deg,var(--ac) 0 5px,transparent 5px 8px)}
+.ul.with{background:var(--ok)}
+.hl{position:absolute;background:color-mix(in srgb,var(--ac) 11%,transparent)}
+.mk{position:absolute;width:20px;height:20px;border:0;padding:0;display:grid;place-items:center;font:600 11px/1 var(--ui);color:#fff;background:var(--ac);pointer-events:auto;cursor:pointer}
+.mk.with{background:var(--ok)}
+.mk.on{outline:2px solid var(--ink);outline-offset:1px}
+.notes{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.notes li{display:grid;grid-template-columns:20px 1fr;gap:3px 12px;padding:11px 6px 11px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.notes li:hover,.notes li.on{background:var(--acs)}
+.notes .k{grid-row:1/4;width:20px;height:20px;display:grid;place-items:center;font:600 11px/1 var(--ui);color:#fff;background:var(--ac)}
+.notes li.with .k{background:var(--ok)}
+.notes b{font:600 11px/1.3 var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--ac)}
+.notes li.with b{color:var(--ok)}
+.notes b em{font-style:normal;color:var(--ok);margin-left:8px}
+.notes p{margin:0;font:17px/1.35 var(--serif)}
+.notes q{font-size:12.5px;color:var(--mute)}
+.notes li.rev p,.notes li.rev q{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent);color:var(--mute)}
+.notes li.rev .k{background:var(--ok)}
+.delta{padding:8px 10px;background:var(--acs);color:var(--ink)}
 
 /* loading screen */
 .load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:var(--bg);transition:opacity .6s,visibility .6s}
 .load.out{opacity:0;visibility:hidden}
-.load svg.cr{width:110px;height:110px;animation:hop 1.1s cubic-bezier(.3,.7,.4,1) infinite}
+.load svg.gl{width:72px;height:72px;animation:breathe 1.4s ease-in-out infinite}
 .load h1{margin:10px 0 4px;font:500 34px/1.1 var(--serif)}
 .load p{margin:0 0 22px;color:var(--mute);font-size:14.5px}
 .load .bar2{width:150px;height:3px;margin:0 auto;background:var(--line);overflow:hidden}
@@ -210,12 +196,11 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 
 @media(max-width:1020px){
   .main{grid-template-columns:minmax(0,1fr);padding:14px 10px 56vh}
-  .sheet{padding:34px 24px 40px;min-height:0}
+  .sheet{padding:34px 22px 40px 36px;min-height:0}
   #ttl{font-size:32px}
   #doc{font-size:19px}
   .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:46vh;overflow:auto;padding:16px 18px 22px;background:var(--page);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(20,10,40,.08)}
   .who{margin-bottom:12px}
-  .passes li{padding:7px 0}.passes small{display:none}
   .toast{top:70px;bottom:auto;transform:translate(-50%,-16px)}
   .wc{top:12px;right:14px}
 }
@@ -233,18 +218,9 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-<filter id="fz" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-<feGaussianBlur in="SourceGraphic" stdDeviation="5" result="h"/><feComponentTransfer in="h" result="h2"><feFuncA type="linear" slope=".45"/></feComponentTransfer>
-<feGaussianBlur in="SourceGraphic" stdDeviation=".9" result="s"/>
-<feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
-<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35" result="sp"/>
-<feComposite in="sp" in2="s" operator="in" result="sp2"/><feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope=".45"/></feComponentTransfer>
-<feMerge><feMergeNode in="h2"/><feMergeNode in="s"/><feMergeNode in="sp3"/></feMerge></filter>
-<radialGradient id="gFrog" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fdfbff"/><stop offset=".6" stop-color="#e4d8fb"/><stop offset="1" stop-color="#b9a0f0"/></radialGradient>
-<radialGradient id="gToe" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe66e"/><stop offset=".6" stop-color="#f6a51e"/><stop offset="1" stop-color="#e8721a"/></radialGradient>
 </defs></svg>
 
-<div class="load" id="load" aria-hidden="true"><div><span id="loadFrog"></span><h1>Agent is locked</h1><p>You write. It only asks.</p><div class="bar2"><i></i></div></div></div>
+<div class="load" id="load" aria-hidden="true"><div><span id="loadG"></span><h1>Agent is locked</h1><p>You write. The agents only ask and read.</p><div class="bar2"><i></i></div></div></div>
 
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="obT">
   <div class="ob" id="ob">
@@ -263,7 +239,7 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
     <button data-p="draft"><span class="n">2</span><span class="lbl">Draft</span></button><i></i>
     <button data-p="revise"><span class="n" id="rvN"></span><span class="lbl">Revise</span></button>
   </nav>
-  <div class="right"><span class="tok" id="tok" title="Every AI call is counted"><b id="tokN">0</b><span class="w"> AI tokens</span><em id="tokE"></em></span><button class="icon" id="help" aria-label="How it works">?</button><button class="pri" id="finish">Finish</button></div>
+  <div class="right"><span class="tok" id="tok" title="Every agent call is counted"><b id="tokN">0</b><span class="w"> agent tokens</span><em id="tokE"></em></span><button class="icon" id="help" aria-label="How it works">?</button><button class="pri" id="finish">Finish</button></div>
 </header>
 
 <main class="main">
@@ -279,14 +255,13 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
     <div class="wc" id="wc">0 words</div>
   </article>
   <aside class="panel" id="panel" aria-live="polite">
-    <div class="who"><span class="av" id="av"></span><div><b>Frog</b><small id="st"></small></div></div>
+    <div class="who"><span class="av" id="av"></span><div><b id="whoN"></b><small id="st"></small></div></div>
     <div id="pb"></div>
   </aside>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="fin" id="fin" hidden role="dialog" aria-modal="true"><div class="ob" id="finB"></div></div>
-
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -296,31 +271,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
 const tk=s=>Math.ceil(String(s||'').length/4);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const UNLOCK=100,GRAD=3,KEY='agent-is-locked-v6',ONB='agent-is-locked-onboarded-v6',REPS='agent-is-locked-reps';
-const fresh=()=>({phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,round:0,passes:{whole:'new',para:'new',sent:'new'},point:'',refs:[],leads:[],leadsAsked:false,t0:Date.now()});
+const UNLOCK=100,KEY='agent-is-locked-v7',ONB='agent-is-locked-onboarded-v7';
+const fresh=()=>({phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,reads:[],intent:'',refs:[],leads:[],leadsAsked:false,t0:Date.now()});
 const S=fresh();
-let R={whole:0,para:0,sent:0};try{Object.assign(R,JSON.parse(localStorage.getItem(REPS)||'{}'))}catch(e){}
-const saveR=()=>{try{localStorage.setItem(REPS,JSON.stringify(R))}catch(e){}};
 let sample=null,dl=null,lastKey=Date.now(),busy=false,onbAgain=false;
 if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s},()=>{});window.claude.use('downloads').then(d=>{dl=d},()=>{})}
 
-/* ---------- the frog ---------- */
-const MIRX=d=>d.replace(/cx="(-?[\d.]+)"/g,(m,x)=>'cx="'+(100-x).toFixed(1)+'"').replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>(100-x).toFixed(1)+' '+y);
-const FROG=(()=>{
-  const leg='<path d="M40 66C26 70 18 80 24 88C28 93 35 91 34 85" stroke="#c7b0f3" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="25" cy="95" r="2.8" fill="url(#gToe)"/><circle cx="31" cy="97.5" r="2.8" fill="url(#gToe)"/><circle cx="37" cy="94" r="2.6" fill="url(#gToe)"/><path d="M41 41C31 37 25 31 23 23" stroke="#c7b0f3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="url(#gToe)"/><circle cx="22.5" cy="15" r="2.6" fill="url(#gToe)"/><circle cx="27.5" cy="16.5" r="2.4" fill="url(#gToe)"/><circle cx="28" cy="78" r="1.8" fill="#8f6fe0"/><circle cx="30" cy="32" r="1.6" fill="#8f6fe0"/>';
-  return '<g filter="url(#fz)"><g>'+leg+'</g><g>'+MIRX(leg)+'</g><ellipse cx="50" cy="57" rx="19" ry="24" fill="url(#gFrog)"/><g class="throat"><ellipse cx="50" cy="35" rx="17" ry="13" fill="url(#gFrog)"/></g><circle cx="50" cy="63" r="6" fill="#f28bb8" opacity=".7"/><circle cx="56" cy="74" r="2.4" fill="#8f6fe0" opacity=".7"/><circle cx="43" cy="49" r="1.4" fill="#fff" opacity=".8"/><circle cx="58" cy="52" r="1" fill="#fff" opacity=".8"/><circle cx="46" cy="70" r="1.1" fill="#fff" opacity=".7"/><circle cx="39" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="37.6" cy="25.8" r="3.4" fill="#151515"/><circle cx="61" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="62.4" cy="25.8" r="3.4" fill="#151515"/></g>'})();
-const frog=()=>'<svg class="cr" viewBox="0 0 100 100" aria-hidden="true">'+FROG+'</svg>';
-$('loadFrog').innerHTML=frog();$('av').innerHTML=frog();
-const LOCK='<svg width="18" height="20" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>';
-const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>';
+/* ---------- the agents: one per moment of the writing process ---------- */
+const LOCKP='<rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke-width="2.6" fill="none"/>';
+const GI={interviewer:'<text x="50" y="69" text-anchor="middle" font-family="EB Garamond,serif" font-size="58" fill="#fff">?</text>',
+  reader:'<path d="M20 50q30-32 60 0q-30 32-60 0z" fill="none" stroke="#fff" stroke-width="6"/><rect x="42" y="42" width="16" height="16" fill="#fff"/>',
+  locked:'<g transform="translate(32 25) scale(2)" fill="#fff" stroke="#fff">'+LOCKP+'</g>'};
+const glyphInner=k=>'<rect width="100" height="100" fill="'+(k==='locked'?'var(--ink)':'var(--ac)')+'"/>'+GI[k];
+const glyph=k=>'<svg class="gl" viewBox="0 0 100 100" aria-hidden="true">'+glyphInner(k)+'</svg>';
+const NAMES={interviewer:'Interviewer',reader:'Reader',locked:'Agents'};
+$('loadG').innerHTML=glyph('locked');
+const LOCK='<svg width="18" height="20" viewBox="0 0 18 22" aria-hidden="true"><g fill="currentColor" stroke="currentColor">'+LOCKP+'</g></svg>';
+const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none"/></svg>';
 const DOT='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" fill="currentColor"/></svg>';
 
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600)}
 const think=on=>$('av').classList.toggle('think',on);
 const status=t=>{$('st').textContent=t};
-function hop(){const a=$('av');a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
+let whoK='';function setWho(k,st){if(k!==whoK){whoK=k;$('av').innerHTML=glyph(k);$('whoN').textContent=NAMES[k]}status(st)}
+function pulse(){const a=$('av');a.classList.remove('pulse');void a.offsetWidth;a.classList.add('pulse')}
 
-/* ---------- tokens: every AI call is counted ---------- */
+/* ---------- tokens: every agent call is counted ---------- */
 let tokT;
 function spend(prompt,out){const n=tk(prompt)+tk(out);S.tokens+=n;$('tokN').textContent=S.tokens.toLocaleString();$('tokE').textContent='+'+n;const t=$('tok');t.classList.add('bump');clearTimeout(tokT);tokT=setTimeout(()=>t.classList.remove('bump'),1600);save()}
 async function ask(prompt){if(!sample)throw new Error('offline');const r=await sample(prompt,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(prompt,t);return t}
@@ -368,7 +344,7 @@ function renderRefs(fresh){
   });
   const ld=$('leads');
   if(!S.leads.length){ld.innerHTML='';ld.className=''}
-  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the frog, to check yourself</span><ul>'+S.leads.map((l,i)=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
+  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the Interviewer, to check yourself</span><ul>'+S.leads.map((l,i)=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
     for(const b of ld.querySelectorAll('[data-d]'))b.onclick=()=>{S.leads.splice(+b.dataset.d,1);renderRefs();save()}}
   $('refHint').textContent=S.refs.length?'Paste another link anywhere on the page to cite it there.':'You can’t paste text here, only links. Paste one anywhere on the page and it’s cited at that spot.';
 }
@@ -406,7 +382,7 @@ function go(p){
   save();
 }
 
-/* ---------- 1. Gather: the frog asks about what you're writing, any kind of writing ---------- */
+/* ---------- 1. Gather: the Interviewer asks about what you're writing, any kind of writing ---------- */
 const Q1='What are you writing, and what’s it about?',Q1PH='A short story about…, an essay arguing…, a talk on…';
 const QFB=['What should a reader understand or feel by the end?','Which part are you least sure about yet?'];
 let gq=null;
@@ -421,11 +397,11 @@ function addQ(q,ph){
   gatherPanel();save();
 }
 function gatherPanel(){
-  status('Asking, never telling');
+  setWho('interviewer','Asking, never telling');
   const n=S.qs.length,ok=words(gq?gq.textContent:'')>=3;
-  const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the frog which questions to ask next.':'Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.';
+  const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the Interviewer which questions to ask next.':'Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.';
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say">Question '+n+' of 3</p><div class="meter" style="margin-top:10px"><i style="width:'+(n/3*100)+'%"></i></div></div><p class="hint">'+hint+'</p>'+
-    (S.leads.length?'<p class="hint" id="gL">The frog left '+S.leads.length+' leads under References. Look them up if you want. Paste any link you use and it becomes a reference.</p>':'')+
+    (S.leads.length?'<p class="hint" id="gL">The Interviewer left '+S.leads.length+' leads under References. Look them up if you want. Paste any link you use and it becomes a reference.</p>':'')+
     '<div class="row"><button class="pri ac" id="gNext"'+(ok?'':' disabled')+'>'+(n>=3?'Start drafting':'Next question')+'</button><button class="lnk" id="gSkip">Skip to drafting</button></div><p class="hint">Or press Return.</p>';
   $('gNext').onclick=nextQ;$('gSkip').onclick=()=>toDraft();
 }
@@ -435,12 +411,12 @@ async function fetchLeads(first){
     const j=await askJ('A writer is about to draft this piece: "'+first+'"\nSuggest 3 real things they could look up before drafting: a well known book, essay, study, person, event or idea connected to their subject. Only suggest things you are sure exist. Do not write anything for their piece and do not state facts. JSON only: {"leads":[{"q":"what to search for, max 8 words","why":"max 12 words, what it could give them"}]}. No em dashes.');
     const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({q:clean(l&&l.q).slice(0,90),why:clean(l&&l.why).slice(0,120)})).filter(l=>l.q).slice(0,3);
     if(!L.length)return;S.leads=L;renderRefs();save();
-    if(S.phase==='gather'){gatherPanel();toast('The frog left '+L.length+' leads under References. Check them yourself.')}
+    if(S.phase==='gather'){gatherPanel();toast('The Interviewer left '+L.length+' leads under References. Check them yourself.')}
   }catch(e){}
 }
 async function nextQ(){
   if(busy||!gq)return;
-  if(words(gq.textContent)<3){toast('Answer in a few words first. The frog is listening.');return}
+  if(words(gq.textContent)<3){toast('Answer in a few words first. The Interviewer is listening.');return}
   if(S.qs.length>=3)return toDraft();
   busy=true;think(true);status('Reading your answer');
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say" style="color:var(--mute)">Thinking of a question about what you wrote…</p></div>';
@@ -455,14 +431,14 @@ async function nextQ(){
 function toDraft(){
   for(const p of [...doc.querySelectorAll('p[data-q]')]){if(!p.textContent.trim()&&doc.querySelectorAll('p').length>1)p.remove();else p.classList.add('fold')}
   setTimeout(()=>{for(const p of doc.querySelectorAll('p[data-q]')){delete p.dataset.q;delete p.dataset.ph;p.classList.remove('fold','empty')}tidy();save()},650);
-  if(filled().length)toast('Your answers are now your draft. The frog is locked while you write.');
+  if(filled().length)toast('Your answers are now your draft. Both agents are locked while you write.');
   go('draft');const last=paras().pop();if(last)caret(last);
 }
 
-/* ---------- 2. Draft: the AI is locked ---------- */
+/* ---------- 2. Draft: both agents are locked ---------- */
 let stuck=null;
 function draft(){
-  status(S.unlocked?'Locked while you draft. Revise is open.':'Locked while you draft');
+  setWho('locked',S.unlocked?'Locked while you draft. The Reader is open.':'Locked while you draft');
   stuck=null;
   pb.innerHTML='<div class="lockart">'+LOCK+'<span>No suggestions, no autocomplete, no pasting text. Just get it down. Messy is fine.</span></div>'+
     '<div><span class="eyebrow" id="dEy"></span><div class="meter" style="margin-top:8px"><i id="dM"></i></div><div class="mlab"><span id="dL"></span><span id="dR"></span></div></div><div id="dGo"></div><div id="dStuck"></div>';
@@ -471,22 +447,22 @@ function draft(){
 function draftMeter(){
   if(S.phase!=='draft'||!$('dM'))return;
   const w=allWords();
-  $('dEy').textContent=S.unlocked?'Revise is open':'Revise opens at '+UNLOCK+' words';
+  $('dEy').textContent=S.unlocked?'The Reader is open':'The Reader opens at '+UNLOCK+' words';
   $('dM').style.width=Math.min(100,w/UNLOCK*100)+'%';
   $('dL').textContent=Math.min(w,UNLOCK)+' of '+UNLOCK+' words';$('dR').textContent=S.unlocked?'Open':(UNLOCK-Math.min(w,UNLOCK))+' to go';
   const g=$('dGo');
-  if(S.unlocked&&!g.firstChild){g.innerHTML='<p class="hint" style="margin-bottom:10px">The frog reads your whole draft and asks you to look again, from the whole piece down to one sentence. You always answer first.</p><div class="row"><button class="pri ac" id="dRev">Start revising</button><span class="hint">or keep writing</span></div>';$('dRev').onclick=()=>go('revise')}
+  if(S.unlocked&&!g.firstChild){g.innerHTML='<p class="hint" style="margin-bottom:10px">The Reader reads your draft cold, like someone who has never seen it, and tells you what it took away and where it got lost. It never suggests words.</p><div class="row"><button class="pri ac" id="dRev">Send to the Reader</button><span class="hint">or keep writing</span></div>';$('dRev').onclick=()=>go('revise')}
 }
 function unlock(){
   if(S.unlocked)return;S.unlocked=true;paintSteps();
   const b=$('steps').querySelector('[data-p=revise]');b.classList.add('open');setTimeout(()=>b.classList.remove('open'),700);
-  toast('Revise is open. Keep writing, or start revising when you’re ready.');hop();
-  status('Locked while you draft. Revise is open.');draftMeter();save();
+  toast('The Reader is open. Keep writing, or send it your draft when you’re ready.');pulse();
+  status('Locked while you draft. The Reader is open.');draftMeter();save();
 }
 function offerStuck(){
   if(stuck||S.phase!=='draft'||!$('dStuck'))return;stuck=1;
   const d=$('dStuck');
-  d.innerHTML='<div style="border-top:1px solid var(--line);padding-top:16px"><span class="eyebrow">Stuck?</span><p class="hint" style="margin:6px 0 10px">The frog can ask you one question about where this is going. It won’t suggest words.</p><button class="sec" id="sAsk">Ask me one question</button></div>';
+  d.innerHTML='<div style="border-top:1px solid var(--line);padding-top:16px"><span class="eyebrow">Stuck?</span><p class="hint" style="margin:6px 0 10px">The Interviewer can ask you one question about where this is going. It won’t suggest words.</p><button class="sec" id="sAsk">Ask me one question</button></div>';
   $('sAsk').onclick=async()=>{
     think(true);d.querySelector('.hint').textContent='Reading your last paragraphs…';$('sAsk').remove();
     const tail=filled().slice(-2).map(p=>p.textContent.trim()).join('\n');let q='';
@@ -497,172 +473,136 @@ function offerStuck(){
   };
 }
 
-/* ---------- 3. Revise: top down, the way editors revise. You always answer first. ---------- */
-const PASS={whole:{t:'The whole',d:'Does it say what you mean?',lv:'whole piece'},para:{t:'A paragraph',d:'Which one isn’t pulling its weight?',lv:'paragraph'},sent:{t:'A sentence',d:'Which one is weakest?',lv:'sentence'}};
-const PK=['whole','para','sent'];
-const grad=k=>R[k]>=GRAD;
-const skip=k=>S.passes[k]==='yours'||grad(k);
-const repsHtml=(k,nw)=>'<span class="reps" aria-label="'+Math.min(R[k],GRAD)+' of '+GRAD+' reps">'+[0,1,2].map(i=>'<i class="'+(i<R[k]?'f':'')+(nw&&i===R[k]-1?' nw':'')+'"></i>').join('')+'</span>';
-let rv=null;
-function passList(cur){
-  return '<ol class="passes">'+PK.map((k,i)=>{const st=S.passes[k],on=k===cur,g=grad(k);
-    const chip=on?'<span class="chip on">Now</span>':g?'<span class="chip yours">Yours for good</span>':st==='yours'?'<span class="chip yours">Yours</span>':st==='done'?'<span class="chip">Done</span>':'';
-    const cls=on?'on':(g||st==='yours')?'yours':st==='done'?'done':'';
-    return '<li class="'+cls+'"><span class="pn">'+((g||st==='yours')&&!on?'✓':i+1)+'</span><div><b>'+PASS[k].t+'</b><small>'+(g&&!on?'You do this yourself now. The frog skips it.':st==='yours'&&!on?'Yours on this draft. The frog skips it.':PASS[k].d)+'</small></div><span class="end">'+chip+repsHtml(k)+'</span></li>'}).join('')+'</ol>';
-}
-function revise(){
-  status('Reads your whole draft');
-  const left=PK.filter(k=>!skip(k));
-  if(!left.length){pb.innerHTML=passList()+'<div><p class="say">You do every pass yourself now. The frog has nothing left to check on this draft.</p></div><div class="row"><button class="pri" id="rFin">Finish</button><button class="lnk" id="rBack">Back to drafting</button></div>';$('rFin').onclick=finish;$('rBack').onclick=()=>go('draft');return}
-  pb.innerHTML=passList()+(S.round?'<p class="hint">Round '+(S.round+1)+'. Passes that are yours are skipped.</p>':'<p class="hint">Biggest to smallest, the order editors revise in. There’s no point polishing a sentence in a paragraph you might cut.</p><p class="hint">In each pass you answer first, then see what the frog saw. Every match is a rep. After '+GRAD+' reps at a level, on any draft, the frog stops doing that pass for you.</p>')+'<div class="row"><button class="pri ac" id="rGo">'+(S.round?'Start round '+(S.round+1):'Start')+'</button></div>';
-  $('rGo').onclick=runRound;
-}
-async function runRound(){
-  const me={};rv=me;S.round++;
-  for(const k of PK){if(skip(k))continue;if(rv!==me)return;await (k==='whole'?passWhole(me):passPick(me,k));if(rv!==me)return}
-  rv=null;const y=PK.filter(skip).length;
-  status('Done reading');
-  pb.innerHTML=passList()+'<div><span class="eyebrow">Round '+S.round+' done</span><p class="say">'+(y===3?'Every pass is yours. You don’t need the frog for this draft.':'You’ve taken over '+y+' of 3 passes.')+'</p></div><p class="hint">'+(y===3?'Finish to see your receipt.':'Rewrite what you want, then run another round. The frog only repeats the passes that aren’t yours yet.')+'</p><div class="row"><button class="pri" id="rAgain">'+(y===3?'Finish':'Another round')+'</button><button class="lnk" id="rBack">Back to drafting</button></div>';
-  $('rAgain').onclick=y===3?finish:()=>revise();$('rBack').onclick=()=>go('draft');save();
-}
-function endPass(){rv=null;clearPick();sheet.classList.remove('picking');doc.contentEditable='true';ttl.contentEditable='true';for(const p of doc.querySelectorAll('.flag'))p.classList.remove('flag');think(false)}
-function passShell(k,inner){pb.innerHTML=passList(k)+'<div id="ps">'+inner+'</div>';const pn=$('panel');if(getComputedStyle(pn).position==='fixed')pn.scrollTop=$('ps').offsetTop-12}
-const sealedRow=t=>'<div class="sealed" id="seal">'+frog()+'<span>'+t+'</span></div>';
-function waitNext(me){return new Promise(res=>{const b=$('pN');if(!b)return res();b.onclick=()=>{endPass();rv=me;res()}})}
-const eyebrow=k=>'Pass '+(PK.indexOf(k)+1)+' of 3, '+PASS[k].t.toLowerCase();
-function won(k){
-  S.passes[k]='yours';const before=grad(k);R[k]=Math.min(GRAD,R[k]+1);saveR();hop();
-  const g=!before&&grad(k);
-  return '<div class="verdict yours">'+CHECK+'<span><b>Yours. +1 '+PASS[k].lv+' rep.</b> '+(g?'That’s '+GRAD+'. You do this pass yourself from now on, on every draft.':'The frog skips this pass for the rest of this draft. '+(GRAD-R[k])+' more '+(GRAD-R[k]===1?'rep':'reps')+' and it’s yours for good.')+'<br>'+repsHtml(k,true)+'</span></div>';
-}
 
-/* pass 1: say the point first, then see what the draft actually says */
+/* ---------- 3. Revise: the Reader reads your draft cold and reacts. You revise. ---------- */
+const KIND={with:'With you',lost:'Lost',slowed:'Slowed down'};
+let rd=null,marks=null,focusN=-1,paintQ=0;
+const lastRead=()=>S.reads[S.reads.length-1];
+const snip=s=>{const w=s.replace(/\s*\[\d+\]/g,'').split(/\s+/);return w.slice(0,9).join(' ')+(w.length>9?'…':'')};
+const rough=r=>r.notes.filter(n=>n.kind!=='with').length;
+const said=l=>l==='yes'?'landed':l==='partly'?'partly landed':'didn’t land';
+function endPass(){rd=null;focusN=-1;clearMarks();think(false)}
+function revise(){if(lastRead())readView();else intentView()}
+
 const STOP=new Set('the a an and or but of to in on at for with is was are were be been it its this that these those i me my we our you your he she they them his her their as by from about into than then so if not no just very really what when where who why how there here have has had do did does can could would should will one all some more most'.split(' '));
 const cw=s=>new Set((s.toLowerCase().match(/[a-z’']{4,}/g)||[]).filter(w=>!STOP.has(w)));
+const GEN=/\b(nice|good|interesting|things|stuff|something|really|very|basically|kind of|sort of|fine|a lot|in a way)\b/gi;
 function localSay(){const ps=filled();const p=ps.slice().sort((a,b)=>words(b.textContent)-words(a.textContent))[0];const s=sentences(p?p.textContent:'')[0];return s?s.s.replace(/\s*\[\d+\]/g,'').split(/\s+/).slice(0,22).join(' '):'A piece still finding its subject.'}
-function overlapScores(point){const m=cw(point);return filled().map(p=>{const w=cw(p.textContent);let n=0;for(const x of m)if(w.has(x))n++;return m.size?n/m.size:0})}
-function localVerdict(mine){
-  const m=cw(mine);if(!m.size)return{match:'partly',para:1,why:'Your sentence is too general to check against the draft'};
-  const score=overlapScores(mine);const all=cw(doc.textContent);let hit=0;for(const x of m)if(all.has(x))hit++;const r=hit/m.size;
-  const low=score.indexOf(Math.min(...score))+1;
-  return r>=.6?{match:'yes',para:0,why:''}:{match:r>=.3?'partly':'no',para:low,why:'Paragraph '+low+' never touches what you say the piece is about'};
+function localRead(all){
+  const sc=all.map((it,i)=>({i,g:(it.x.s.match(GEN)||[]).length,c:(it.x.s.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length,w:words(it.x.s)}));
+  const used=new Set(),pick=f=>{const x=sc.filter(o=>!used.has(o.i)).sort(f)[0];if(x)used.add(x.i);return x},notes=[];
+  const s=pick((a,b)=>b.g-a.g||b.w-a.w);if(s&&s.g){const g=all[s.i].x.s.match(GEN)[0];notes.push({i:s.i,kind:'slowed',note:'“'+g.toLowerCase()+'” doesn’t give me anything to see, so I started skimming.'})}else if(s)used.delete(s.i);
+  const l=pick((a,b)=>b.w-a.w);if(l&&l.w>20)notes.push({i:l.i,kind:'lost',note:'This one runs long. I lost the thread halfway through.'});else if(l)used.delete(l.i);
+  const w=pick((a,b)=>(b.c-b.g)-(a.c-a.g)||a.i-b.i);if(w)notes.push({i:w.i,kind:'with',note:'I can see this. I’m with you here.'});
+  notes.sort((a,b)=>a.i-b.i);
+  return{took:localSay(),notes:notes.map(n=>({...n,s:all[n.i].x.s}))};
 }
-async function passWhole(me){
-  status('Pass 1 of 3');
-  const draftNow=numParas();
-  const sealed=(sample?ask('Read this draft. It may be fiction or non-fiction. In one plain sentence of at most 22 words, say what it is actually about, as a reader would. Describe, do not judge or advise. Reply with the sentence only.\n\n'+draftNow).then(t=>{t=clean(t);if(!t)throw 0;return t}):sleep(900).then(()=>{throw 0})).catch(()=>localSay());
-  passShell('whole','<div><span class="eyebrow">'+eyebrow('whole')+'</span><p class="q">In one sentence, what is this piece about?</p><textarea class="ans" id="pA" rows="2" placeholder="It’s about…"></textarea></div>'+sealedRow('The frog is reading your draft too. Its answer stays hidden until you commit yours.')+'<div class="row"><button class="pri ac" id="pC" disabled>Compare</button></div>');
-  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&$('pC'))s.querySelector('span').textContent='The frog has its answer. It’s hidden until you commit yours.'});
-  const ta=$('pA');ta.value=S.point||'';ta.focus();const okA=()=>{$('pC').disabled=words(ta.value)<4};okA();ta.oninput=okA;
-  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!$('pC').disabled)$('pC').click()}};
-  const mine=await new Promise(res=>{$('pC').onclick=()=>res(ta.value.trim())});
-  if(rv!==me)return;S.point=mine;think(true);
-  $('pC').parentNode.remove();ta.disabled=true;$('seal').querySelector('span').textContent='Opening the frog’s answer…';
-  const says=await sealed;let v=null;
-  if(sample){try{const j=await askJ('A writer says their piece is about: "'+mine+'"\nA reader summarised the draft as: "'+says+'"\n\nDraft paragraphs:\n'+numParas()+'\n\nDoes the draft deliver the writer’s point? JSON only: {"match":"yes" or "partly" or "no","para":the number of the paragraph that drifts furthest from their point, or 0,"why":"max 20 words, plain, specific to their draft"}. No em dashes.');v={match:/^(yes|partly|no)$/.test(j.match)?j.match:'partly',para:Math.max(0,Math.min(filled().length,parseInt(j.para,10)||0)),why:clean(j.why)}}catch(e){}}
-  if(!v)v=localVerdict(mine);
-  think(false);if(rv!==me)return;
-  const yours=v.match==='yes';if(!yours)S.passes.whole='done';
-  passShell('whole','<div class="cmp"><div><span class="eyebrow">You meant</span><p id="cM"></p></div><div class="them"><span class="eyebrow">Your draft says</span><p id="cT"></p></div></div>'+
-    (yours?won('whole'):'<div class="verdict gap">'+DOT+'<span id="cW"></span></div>')+
-    '<div class="row">'+(!yours&&v.para?'<button class="sec" id="cR">Rewrite paragraph '+v.para+'</button>':'')+'<button class="pri" id="pN">Next pass</button></div>');
-  $('cM').textContent=mine;$('cT').textContent=says.replace(/\.?$/,'.');if(!yours)$('cW').textContent=(v.why||'There is a gap between the two').replace(/\.?$/,'.')+(v.para?' It’s marked on the page.':'');
-  if(!yours&&v.para){const p=filled()[v.para-1];if(p){p.classList.add('flag');p.scrollIntoView({block:'center',behavior:'smooth'})}
-    $('cR').onclick=()=>{const p=filled()[v.para-1];if(!p)return;const r=document.createRange();r.selectNodeContents(p);select(r);toast('Paragraph '+v.para+' is selected. Rewrite it so it carries your point, then press Next pass.')}}
-  status(yours?'You got this one':'Pass 1 of 3');save();
-  await waitNext(me);
+async function readCold(all){
+  if(sample){try{
+    const j=await askJ('You are a first-time reader of a draft. It may be fiction or non-fiction. Read it as a reader, not an editor. The sentences are numbered.\nReport two things. First, what you took away, in one plain sentence of at most 22 words. Second, 3 or 4 moments from your reading, each tied to one sentence: where you were "with" the writer, where you got "lost", or where you "slowed" down (bored, skimming). Each note is your honest reaction in the first person, at most 14 words. Never suggest a fix, a rewrite or any wording. Include at least one "with".\nJSON only: {"took":"...","notes":[{"s":N,"kind":"with" or "lost" or "slowed","note":"..."}]}. No em dashes.\n\n'+numbered(all));
+    const took=clean(j.took),seen=new Set();
+    const notes=(Array.isArray(j.notes)?j.notes:[]).map(x=>({i:(parseInt(x&&x.s,10)||0)-1,kind:KIND[x&&x.kind]?x.kind:'lost',note:clean(x&&x.note)})).filter(x=>x.i>=0&&x.i<all.length&&x.note&&!seen.has(x.i)&&seen.add(x.i)).slice(0,4).sort((a,b)=>a.i-b.i).map(x=>({...x,s:all[x.i].x.s}));
+    if(took&&notes.length)return{took,notes};
+  }catch(e){}}else await sleep(1300);
+  return localRead(all);
+}
+async function compare(intent,took){
+  if(sample){try{const j=await askJ('A writer wanted readers to take away: "'+intent+'"\nA first-time reader of the draft took away: "'+took+'"\nDid the writer’s point land? Judge meaning, not wording. JSON only: {"landed":"yes" or "partly" or "no","why":"max 18 words, plain, name the gap if there is one, never suggest wording"}. No em dashes.');if(/^(yes|partly|no)$/.test(j.landed))return{landed:j.landed,why:clean(j.why)}}catch(e){}}
+  const m=cw(intent),t=cw(took+' '+doc.textContent);let h=0;for(const x of m)if(t.has(x))h++;const r=m.size?h/m.size:0;
+  return r>=.6?{landed:'yes',why:''}:r>=.3?{landed:'partly',why:'Some of your point comes through, but the Reader came away with something nearby'}:{landed:'no',why:'The Reader came away with a different piece than the one you meant'};
 }
 
-/* passes 2 and 3: tap first, then see what the frog tapped */
-const GEN=/\b(nice|good|interesting|things|stuff|something|really|very|basically|kind of|sort of|fine|a lot|in a way)\b/gi;
-function localPick(k,items){
-  if(k==='para'){
-    const sc=S.point?overlapScores(S.point):items.map(()=>0);
-    const best=items.map((it,i)=>({i,s:sc[i]*3-(it.x.s.match(GEN)||[]).length/2})).sort((a,b)=>a.s-b.s)[0].i;
-    const g=(items[best].x.s.match(GEN)||[])[0];
-    return{idx:best,why:S.point?'It does the least for what you said the piece is about':g?'It leans on “'+g.toLowerCase()+'” and tells rather than shows':'It repeats what the paragraphs around it already do'};
-  }
-  const sc=items.map((it,i)=>({i,g:(it.x.s.match(GEN)||[]).length,c:(it.x.s.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length,w:words(it.x.s)}));
-  const w=sc.slice().sort((a,b)=>(b.g-b.c)-(a.g-a.c)||b.w-a.w)[0],g=(items[w.i].x.s.match(GEN)||[])[0];
-  return{idx:w.i,why:g?'It leans on “'+g.toLowerCase()+'” where the rest of the draft is concrete':'It is the longest sentence and the least specific one'};
-}
-let pk=null;
-function overlay(items,spec){
-  clearPick();const layer=document.createElement('div');layer.className='picks';sheet.appendChild(layer);
-  const draw=()=>{
-    layer.innerHTML='';const sr=sheet.getBoundingClientRect();
-    items.forEach((it,i)=>{
-      const o=spec(i);if(!o)return;
-      let rects;if(it.box){const b=it.p.getBoundingClientRect();rects=[{left:b.left-10,top:b.top-4,width:b.width+20,height:b.height+6}]}
-      else{const r=rangeAt(it.p,it.x.start,it.x.end);if(!r)return;rects=[...r.getClientRects()].filter(q=>q.width>2)}
-      rects.forEach((q,j)=>{
-        const d=document.createElement(o.click?'button':'div');d.className='hit '+(it.box?'box ':'')+o.cls;d.dataset.i=i;
-        d.style.cssText='left:'+(q.left-sr.left-3)+'px;top:'+(q.top-sr.top-1)+'px;width:'+(q.width+6)+'px;height:'+(q.height+2)+'px';
-        if(!j&&o.tag){const t=document.createElement('span');t.className='tag';t.innerHTML=o.tag;d.appendChild(t)}
-        if(o.click){d.type='button';d.setAttribute('aria-label',(it.box?'Paragraph ':'Sentence ')+(i+1)+': '+it.x.s.slice(0,120));if(j)d.tabIndex=-1;d.onclick=e=>{e.stopPropagation();o.click(i)};
-          d.onmouseenter=()=>{for(const e of layer.querySelectorAll('[data-i="'+i+'"]'))e.classList.add('hov')};
-          d.onmouseleave=()=>{for(const e of layer.querySelectorAll('.hov'))e.classList.remove('hov')}}
-        layer.appendChild(d);
-      });
-    });
+/* before the Reader's take is shown, you say what you meant */
+function intentView(){
+  endPass();setWho('reader','Reading your draft');
+  const all=allS();
+  if(all.length<3){pb.innerHTML='<p class="say">Write a few more sentences first. The Reader needs something to read.</p><div class="row"><button class="pri" id="iBack">Back to drafting</button></div>';$('iBack').onclick=()=>go('draft');return}
+  const me={};rd=me;think(true);const n=S.reads.length+1;
+  const cold=readCold(all).then(r=>{if(rd===me){think(false);status('Finished reading');const s=$('seal');if(s&&$('iGo'))s.querySelector('span').textContent='The Reader has finished. Its take stays hidden until you write yours.'}return r});
+  pb.innerHTML='<div><span class="eyebrow">Read '+n+'</span><p class="q">What should a reader take away?</p><textarea class="ans" id="iA" rows="2" placeholder="One sentence, in your own words."></textarea></div>'+
+    '<div class="sealed" id="seal">'+glyph('reader')+'<span>The Reader is reading now, cold, like someone who has never seen it. It won’t see your sentence until it’s done.</span></div>'+
+    '<div class="row"><button class="pri ac" id="iGo" disabled>See what it took away</button><button class="lnk" id="iBack">Back to drafting</button></div>';
+  const ta=$('iA');ta.value=S.intent||'';ta.focus();const ok=()=>{$('iGo').disabled=words(ta.value)<4};ok();ta.oninput=ok;
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!$('iGo').disabled)$('iGo').click()}};
+  $('iBack').onclick=()=>go('draft');
+  $('iGo').onclick=async()=>{
+    const intent=ta.value.trim();S.intent=intent;ta.disabled=true;$('iGo').parentNode.remove();
+    $('seal').querySelector('span').textContent='Comparing what you meant with what it took away…';think(true);
+    const r=await cold;if(rd!==me)return;think(true);
+    const v=await compare(intent,r.took);if(rd!==me)return;think(false);
+    S.reads.push({intent,took:r.took,landed:v.landed,why:v.why,notes:r.notes});save();
+    readView(true);
   };
-  draw();pk={layer,draw};
 }
-function clearPick(){if(pk){pk.layer.remove();pk=null}}
-addEventListener('resize',()=>{if(pk)pk.draw()});
-async function passPick(me,k){
-  const isP=k==='para';
-  const items=isP?filled().map((p,pi)=>({p,pi,box:true,x:{s:p.textContent.trim(),start:0,end:p.textContent.length}})):allS();
-  if(items.length<(isP?2:3)){S.passes[k]='done';return}
-  const n=PK.indexOf(k)+1,unit=isP?'paragraph':'sentence';
-  status('Pass '+n+' of 3');
-  const P=isP
-    ?'You are a blunt but fair editor. It may be fiction or non-fiction. The writer says the piece is about: "'+(S.point||'not stated')+'". Below are its paragraphs, numbered. Pick the ONE paragraph doing the least work for the piece: off its point, repeating another, or telling what the rest already shows. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words, plain, specific to that paragraph"}. No em dashes.\n\n'+numParas()
-    :'You are a blunt but fair editor. Below is a draft split into numbered sentences. Pick the single weakest sentence: vague, repeated, or doing no work. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words, plain, quote a few of its words, say what is missing"}. No em dashes.\n\n'+numbered(items);
-  const sealed=(sample?askJ(P):sleep(1100).then(()=>{throw 0})).then(j=>{const i=(parseInt(j.pick,10)||0)-1;if(i<0||i>=items.length||!j.why)throw 0;return{idx:i,why:clean(j.why)}}).catch(()=>localPick(k,items));
-  let sealedOpen=false;
-  passShell(k,'<div><span class="eyebrow">'+eyebrow(k)+'</span><p class="q">'+(isP?'Tap the paragraph that isn’t pulling its weight.':'Tap the weakest sentence in your draft.')+'</p></div>'+sealedRow('The frog is choosing too. Its pick stays hidden until you tap.'));
-  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&!sealedOpen)s.querySelector('span').textContent='The frog has chosen. Your turn: tap a '+unit+' on the page.'});
-  doc.contentEditable='false';ttl.contentEditable='false';sheet.classList.add('picking');getSelection().removeAllRanges();
-  const mine=await new Promise(res=>overlay(items,()=>({cls:'can',click:res})));
-  if(rv!==me)return;sealedOpen=true;
-  overlay(items,i=>i===mine?{cls:'mine',tag:'You'}:null);
-  $('seal').querySelector('span').textContent='Opening the frog’s pick…';think(true);
-  const o=await sealed;think(false);if(rv!==me)return;
-  const its=o.idx,same=its===mine,near=!isP&&!same&&items[its].p===items[mine].p&&Math.abs(its-mine)===1,yours=same||near;
-  if(!yours)S.passes[k]='done';
-  overlay(items,i=>i===mine&&same?{cls:'mine its',tag:'You and the frog'}:i===mine?{cls:'mine',tag:'You'}:i===its?{cls:'its',tag:'Frog'+frog()}:null);
-  items[its].p.scrollIntoView({block:'center',behavior:'smooth'});
-  const head=same?'You both picked the same '+unit+'.':near?'You were one sentence away. Close enough.':'You picked '+unit+' '+(mine+1)+'. The frog picked '+unit+' '+(its+1)+'.';
-  passShell(k,'<div><span class="eyebrow">'+eyebrow(k)+'</span><p class="say" id="tH"></p></div><div class="them why"><span class="eyebrow">Why the frog picked '+(same?'it':'its '+unit)+'</span><p class="say" id="tW"></p></div>'+
-    (yours?won(k):'<div class="verdict gap">'+DOT+'<span>Both are marked on the page. You decide what changes.</span></div>')+'<div class="row" id="tA"></div>');
-  $('tH').textContent=head;$('tW').textContent=o.why.replace(/\.?$/,'.');
-  const A=$('tA');const add=(label,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;A.appendChild(b);return b};
-  const rng=i=>{const it=items[i];if(isP){const r=document.createRange();r.selectNodeContents(it.p);return r}return rangeAt(it.p,it.x.start,it.x.end)};
-  const rewrite=i=>()=>{endPass();rv=me;const r=rng(i);if(r){select(r);toast('Selected. Rewrite it in your own words, then press Next pass.')}};
-  const cut=i=>()=>{const p=items[i].p;endPass();rv=me;const r=rng(i);if(r){select(r);document.execCommand('delete');fixSpaces(p)}for(const b of [...A.querySelectorAll('.sec')])b.remove();toast('Cut. Press '+(/Mac|iP/.test(navigator.platform)?'⌘':'Ctrl')+'Z to undo.');save()};
-  if(same){add('Rewrite it','sec',rewrite(mine));add('Cut it','sec',cut(mine))}
-  else{add('Rewrite mine','sec',rewrite(mine));add('Rewrite the frog’s','sec',rewrite(its));add('Cut the frog’s','sec',cut(its))}
-  add('Next pass','pri',()=>{}).id='pN';
-  status(yours?'You got this one':'Pass '+n+' of 3');save();
-  await waitNext(me);
+
+/* what the Reader took away, and where it was while reading */
+function readView(justNow){
+  endPass();
+  const r=lastRead(),n=S.reads.length,prev=S.reads[n-2],yes=r.landed==='yes';
+  setWho('reader',yes?'It landed':'Read '+n+' done');
+  pb.innerHTML='<div class="cmp"><div><span class="eyebrow">Read '+n+'. You meant</span><p id="cM"></p></div><div class="them"><span class="eyebrow">The Reader took away</span><p id="cT"></p></div></div>'+
+    '<div class="verdict '+(yes?'yours':'gap')+'">'+(yes?CHECK:DOT)+'<span id="cW"></span></div>'+
+    (prev?'<p class="hint delta">Read '+(n-1)+': '+said(prev.landed)+', '+rough(prev)+' rough '+(rough(prev)===1?'spot':'spots')+'. Read '+n+': '+said(r.landed)+', '+rough(r)+' rough '+(rough(r)===1?'spot':'spots')+'.</p>':'')+
+    '<div><span class="eyebrow">Where the Reader was</span><ol class="notes" id="nL"></ol><p class="hint" style="margin-top:8px">Click a note to go there. Change that sentence and the note is checked off. The Reader never says how to fix it.</p></div>'+
+    '<div class="row"><button class="pri ac" id="rAgain">Send it again</button><button class="lnk" id="rBack">Keep drafting</button></div>';
+  $('cM').textContent=r.intent;$('cT').textContent=r.took.replace(/\.?$/,'.');
+  $('cW').innerHTML=yes?'<b>It landed.</b> The Reader took away what you meant.':'<b>'+(r.landed==='partly'?'Partly.':'Not yet.')+'</b> ';
+  if(!yes)$('cW').append((r.why||'There is a gap between the two').replace(/\.?$/,'.'));
+  $('rAgain').onclick=()=>intentView();$('rBack').onclick=()=>go('draft');
+  rd={};paintNotes();drawMarks();
+  if(justNow){if(yes){pulse();toast(n>1?'It landed on read '+n+'. That’s revision working.':'It landed on the first read.')}const f=r.notes[0];if(f)goNote(0,false)}
 }
-function fixSpaces(p){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n,first=true;while((n=tw.nextNode())){n.data=n.data.replace(/ {2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/,([.!?])/g,'$1');if(first){n.data=n.data.replace(/^\s+/,'');if(n.data)first=false}}if(!p.textContent.trim()&&paras().length>1)p.remove();tidy()}
+function paintNotes(){
+  const L=$('nL'),r=lastRead();if(!L||!r)return;
+  const cur=new Set(allS().map(x=>x.x.s));L.innerHTML='';
+  r.notes.forEach((nt,j)=>{
+    const rev=!cur.has(nt.s),li=document.createElement('li');li.className=nt.kind+(rev?' rev':'')+(focusN===j?' on':'');
+    li.innerHTML='<span class="k">'+(rev?'✓':j+1)+'</span><b>'+KIND[nt.kind]+(rev?'<em>'+(nt.kind==='with'?'changed':'revised')+'</em>':'')+'</b><p></p><q></q>';
+    li.querySelector('p').textContent=nt.note;li.querySelector('q').textContent=snip(nt.s);
+    li.onclick=()=>goNote(j,true);li.onmouseenter=()=>{focusN=j;drawMarks()};li.onmouseleave=()=>{focusN=-1;drawMarks()};
+    L.appendChild(li);
+  });
+  const open=r.notes.filter(x=>x.kind!=='with'&&cur.has(x.s)).length;
+  if(rough(r)&&!open&&!r.allDone){r.allDone=true;pulse();toast('You’ve revised every spot the Reader flagged. Send it again to see if it lands now.');save()}
+}
+function goNote(j,caretTo){
+  const r=lastRead(),nt=r&&r.notes[j];if(!nt)return;
+  const it=allS().find(x=>x.x.s===nt.s);focusN=j;drawMarks();
+  for(const li of document.querySelectorAll('#nL li'))li.classList.toggle('on',li===$('nL').children[j]);
+  if(it){it.p.scrollIntoView({block:'center',behavior:'smooth'});if(caretTo){const rg=rangeAt(it.p,it.x.start,it.x.end);if(rg){rg.collapse(false);select(rg)}}}
+  else if(caretTo)toast('You already changed that sentence.');
+}
+function drawMarks(){
+  clearMarks();const r=lastRead();if(S.phase!=='revise'||!r||!$('nL'))return;
+  const layer=document.createElement('div');layer.className='marks';sheet.appendChild(layer);marks=layer;
+  const sr=sheet.getBoundingClientRect(),gx=Math.max(2,doc.getBoundingClientRect().left-sr.left-34),all=allS();let lastTop=-99,shift=0;
+  r.notes.forEach((nt,j)=>{
+    const it=all.find(x=>x.x.s===nt.s);if(!it)return;const rg=rangeAt(it.p,it.x.start,it.x.end);if(!rg)return;
+    const rects=[...rg.getClientRects()].filter(q=>q.width>2);
+    rects.forEach(q=>{
+      if(focusN===j){const h=document.createElement('div');h.className='hl';h.style.cssText='left:'+(q.left-sr.left-2)+'px;top:'+(q.top-sr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';layer.appendChild(h)}
+      const u=document.createElement('div');u.className='ul '+nt.kind;u.style.cssText='left:'+(q.left-sr.left)+'px;top:'+(q.bottom-sr.top-2)+'px;width:'+q.width+'px';layer.appendChild(u);
+    });
+    if(rects[0]){const top=rects[0].top-sr.top+(rects[0].height-20)/2;shift=Math.abs(top-lastTop)<22?shift+1:0;lastTop=top;
+      const m=document.createElement('button');m.type='button';m.className='mk '+nt.kind+(focusN===j?' on':'');m.textContent=j+1;m.setAttribute('aria-label','Reader note '+(j+1)+': '+nt.note);
+      m.style.cssText='left:'+Math.max(0,gx-shift*22)+'px;top:'+top+'px';m.onclick=()=>{goNote(j,false);const li=$('nL')&&$('nL').children[j];if(li)li.scrollIntoView({block:'nearest',behavior:'smooth'})};layer.appendChild(m)}
+  });
+}
+function clearMarks(){if(marks){marks.remove();marks=null}}
+function repaintSoon(){if(S.phase!=='revise'||paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;paintNotes();drawMarks()})}
+addEventListener('resize',()=>{if(S.phase==='revise')drawMarks()});
 
 /* ---------- finish ---------- */
 function chatEstimate(){let d=0,h=0,e=0;for(const p of filled()){d+=tk(p.textContent);e+=2000+h+d+400;h+=d+400}return e}
 function finish(){
-  const w=allWords(),mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),y=PK.filter(skip).length;
+  const w=allWords(),mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),li=S.reads.findIndex(r=>r.landed==='yes');
   const L=(a,b,c)=>'<div'+(c?' class="note"':'')+'><span>'+a+'</span><span>'+b+'</span></div>';
-  const eye=PK.map(k=>L(PASS[k].lv[0].toUpperCase()+PASS[k].lv.slice(1),'<small>'+(grad(k)?'yours for good':R[k]+' of '+GRAD+' reps')+'</small>'+repsHtml(k))).join('');
-  $('finB').innerHTML='<h2 id="fT"></h2><div class="big"><b>100%</b><span>of these words are yours. The frog wrote none.</span></div><div class="rl">'+
-    L('Words',w.toLocaleString())+L('Minutes',mins)+L('References',S.refs.length)+L('Questions the frog asked',S.asked)+L('Revision passes you took over',y+' of 3')+L('AI tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
-    '</div><div class="eye"><span class="eyebrow">Your editing eye, across drafts</span><div class="rl">'+eye+'</div></div>'+
-    '<div class="oba"><button class="pri" id="fX">Export Markdown</button><button class="sec" id="fC">Copy text</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div><div class="oba" style="margin-top:4px"><button class="lnk" id="fN">Start a new draft</button><span class="sp"></span><button class="lnk" id="fR">Reset my reps</button></div>';
+  $('finB').innerHTML='<h2 id="fT"></h2><div class="big"><b>100%</b><span>of these words are yours. The agents wrote none.</span></div><div class="rl">'+
+    L('Words',w.toLocaleString())+L('Minutes',mins)+L('References',S.refs.length)+L('Questions the Interviewer asked',S.asked)+L('Times the Reader read it',S.reads.length)+L('Your point landed',li>=0?'on read '+(li+1):S.reads.length?'not yet':'not sent')+L('Agent tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
+    '</div><div class="oba"><button class="pri" id="fX">Export Markdown</button><button class="sec" id="fC">Copy text</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div><div class="oba" style="margin-top:4px"><button class="lnk" id="fN">Start a new draft</button></div>';
   $('fT').textContent=ttl.textContent.trim()||'Untitled';
   $('fX').onclick=exportMd;$('fC').onclick=async()=>{try{await navigator.clipboard.writeText(plain(false));$('fC').textContent='Copied'}catch(e){$('fC').textContent='Copy blocked here'}};
   $('fB').onclick=()=>{$('fin').hidden=true};$('fN').onclick=()=>{$('fin').hidden=true;newDraft()};
-  $('fR').onclick=()=>{R={whole:0,para:0,sent:0};saveR();finish();toast('Reps reset. The frog runs every pass again.')};
   $('fin').hidden=false;$('fX').focus();
 }
 function plain(md){
@@ -678,21 +618,23 @@ async function exportMd(){
 function newDraft(){endPass();Object.assign(S,fresh());$('tokN').textContent='0';ttl.textContent='';doc.innerHTML='';renderRefs();tidy();go('gather')}
 $('finish').onclick=finish;
 
+
 /* ---------- a sample draft for demos ---------- */
 const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. I have a good job and a small apartment with a view of the train. Things are fine, basically.','I wonder if I will ever go back, or if going back is even possible anymore. Maybe the town I miss is just the jar of buttons.']};
 function loadSample(){endPass();Object.assign(S,fresh(),{phase:'draft'});$('tokN').textContent='0';ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');renderRefs();tidy();S.unlocked=allWords()>=UNLOCK;go('draft')}
 
 /* ---------- onboarding ---------- */
 const FT='font-family="Inter Tight,sans-serif"';
+const sq=(x,k)=>'<g transform="translate('+x+' 38) scale(.48)">'+glyphInner(k)+'</g>';
 const ILL=[
- '<svg width="300" height="150" viewBox="0 0 300 150" aria-hidden="true"><rect x="95" y="14" width="110" height="128" fill="var(--page)" stroke="var(--line)"/><g stroke="var(--ink)" stroke-width="3" opacity=".75"><path d="M112 40h76M112 54h70M112 68h76M112 82h48"/></g><rect x="163" y="76" width="2" height="13" fill="var(--ac)"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect><g '+FT+' font-size="11" font-weight="600"><text x="112" y="122" fill="var(--ac)">[1] nytimes.com/…</text></g><g transform="translate(206 104)"><rect x="-22" y="-22" width="44" height="44" fill="var(--ac)"/><g transform="translate(-9 -11)" fill="#fff"><rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="#fff" stroke-width="2.6" fill="none"/></g></g></svg>',
- '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><path d="M60 62H260" stroke="var(--line)" stroke-width="2"/><g '+FT+' font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)"><rect x="36" y="38" width="48" height="48" fill="var(--ac)"/><text x="60" y="70" fill="#fff" font-size="24" font-family="EB Garamond,serif">?</text><text x="60" y="112">Gather</text><text x="60" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it asks</text><rect x="136" y="38" width="48" height="48" fill="var(--ink)"/><g transform="translate(151 51)" fill="var(--page)"><rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="var(--page)" stroke-width="2.6" fill="none"/></g><text x="160" y="112">Draft</text><text x="160" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it’s locked</text><rect x="236" y="38" width="48" height="48" fill="var(--ac)"/><path d="M248 62q12-13 24 0q-12 13-24 0z" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="257" y="59" width="6" height="6" fill="#fff"/><text x="260" y="112">Revise</text><text x="260" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">you go first</text></g></svg>',
- '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><g '+FT+' font-size="11" font-weight="600"><rect x="24" y="22" width="150" height="28" fill="var(--page)" stroke="var(--line)"/><text x="34" y="40" fill="var(--ink)">1  The whole</text><rect x="44" y="58" width="130" height="28" fill="var(--page)" stroke="var(--line)"/><text x="54" y="76" fill="var(--ink)">2  A paragraph</text><rect x="64" y="94" width="110" height="28" fill="var(--page)" stroke="var(--ac)" stroke-width="2"/><text x="74" y="112" fill="var(--ac)">3  A sentence</text></g><g transform="translate(206 56)"><rect width="30" height="30" fill="var(--ok)"/><path d="M8 15l5 5 10-10" stroke="#fff" stroke-width="3" fill="none"/></g><g fill="var(--ok)"><rect x="248" y="64" width="12" height="12"/><rect x="264" y="64" width="12" height="12"/><rect x="280" y="64" width="12" height="12" fill="none" stroke="var(--ok)" stroke-width="2"/></g><text x="248" y="100" '+FT+' font-size="12" font-weight="600" fill="var(--ok)">2 of 3 reps</text></svg>'
+ '<svg width="300" height="150" viewBox="0 0 300 150" aria-hidden="true"><rect x="95" y="14" width="110" height="128" fill="var(--page)" stroke="var(--line)"/><g stroke="var(--ink)" stroke-width="3" opacity=".75"><path d="M112 40h76M112 54h70M112 68h76M112 82h48"/></g><rect x="163" y="76" width="2" height="13" fill="var(--ac)"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect><g '+FT+' font-size="11" font-weight="600"><text x="112" y="122" fill="var(--ac)">[1] nytimes.com/…</text></g><g transform="translate(184 82) scale(.44)">'+glyphInner('locked')+'</g></svg>',
+ '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><path d="M60 62H260" stroke="var(--line)" stroke-width="2"/>'+sq(36,'interviewer')+sq(136,'locked')+sq(236,'reader')+'<g '+FT+' font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)"><text x="60" y="112">Interviewer</text><text x="60" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">asks, on a blank page</text><text x="160" y="112">Draft</text><text x="160" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">both locked</text><text x="260" y="112">Reader</text><text x="260" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">reacts to your draft</text></g></svg>',
+ '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><g font-family="EB Garamond,serif" font-size="17" fill="var(--ink)"><text x="46" y="42">It was nice and interesting,</text><text x="46" y="64">and I really liked it.</text></g><rect x="46" y="45" width="168" height="2" fill="var(--ac)"/><rect x="46" y="67" width="128" height="2" fill="var(--ac)"/><rect x="18" y="28" width="18" height="18" fill="var(--ac)"/><text x="27" y="41" fill="#fff" '+FT+' font-size="11" font-weight="600" text-anchor="middle">1</text><text x="46" y="98" '+FT+' font-size="10.5" font-weight="600" letter-spacing=".06em" fill="var(--ac)">SLOWED DOWN</text><text x="46" y="117" font-family="EB Garamond,serif" font-size="15" fill="var(--ink)">I can’t picture any of this.</text><g transform="translate(250 50)"><rect width="30" height="30" fill="var(--ok)"/><path d="M8 15l5 5 10-10" stroke="#fff" stroke-width="3" fill="none"/></g><text x="265" y="100" text-anchor="middle" '+FT+' font-size="12" font-weight="600" fill="var(--ok)">It landed</text></svg>'
 ];
 const OB=[
- {t:'The AI is locked while you write.',p:'No autocomplete, no rewrite button, and no pasting text. You can paste links, and each one becomes a numbered reference. Every AI token is counted.'},
- {t:'It opens at two moments.',p:'On a blank page, the frog asks about what you’re writing, a story, an essay, anything, and leaves leads you could look up. After you draft, it helps you look again. While you draft, it stays silent.'},
- {t:'You always go first.',p:'Revision runs from big to small: the whole piece, a paragraph, a sentence. You mark the spot, then see what the frog saw. Every match is a rep. Three reps at a level and that pass is yours for good.'}
+ {t:'The agents are locked while you write.',p:'No autocomplete, no rewrite button, and no pasting text. You can paste links, and each one becomes a numbered reference. Every agent token is counted.'},
+ {t:'Two agents, two moments.',p:'On a blank page, the Interviewer asks about what you’re writing, a story, an essay, anything, and leaves leads to look up. When your draft is down, the Reader reads it. Neither writes a word.'},
+ {t:'The Reader reacts. You revise.',p:'Say what you want a reader to take away. The Reader reads cold, then shows what it actually took away and where it was with you, lost or slowed down. You fix it your way and send it again until it lands.'}
 ];
 function showOnb(i,again){
   onbAgain=!!again;
@@ -708,7 +650,7 @@ function closeOnb(done){$('onb').hidden=true;try{localStorage.setItem(ONB,'1')}c
 $('help').onclick=()=>showOnb(0,true);
 
 /* ---------- typing ---------- */
-doc.addEventListener('input',()=>{lastKey=Date.now();tidy();
+doc.addEventListener('input',()=>{lastKey=Date.now();tidy();repaintSoon();
   if(S.phase==='gather'){const b=$('gNext');if(b)b.disabled=words(gq?gq.textContent:'')<3;if(!doc.querySelector('[data-q]')&&!isBlank()){S.phase='draft';paintSteps();draft()}}
   if(S.phase==='draft'){draftMeter();if(allWords()>=UNLOCK)unlock()}
   paintSteps();saveSoon();
