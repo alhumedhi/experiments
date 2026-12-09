@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A word processor styled like a 2019 Mac app on a desert wallpaper, with a menu bar, a toolbar, a format bar, an inspector and a dock of blocked AI apps that refuse to open with a joke. The AI agent starts locked. Each paragraph you write that says something specific charges it; after three charges a small line-drawn agent character knocks in the margin at a moment you don't choose. Let it in and it suggests tracked edits or leaves one note. It can be installed as a desktop app.">
+<meta name="claude:search" content="A word processor styled like a 2019 Mac app on a desert wallpaper, with a menu bar, a toolbar, a format bar, an inspector and a dock of blocked AI apps that refuse to open with a joke. The AI agent starts locked. Each paragraph you write that says something specific charges it; after three charges a soft, grainy creature (a caterpillar copy editor, a frog cutter, a butterfly narrative writer or a salamander critic) crawls, hops, flutters or scurries onto the page at a moment you don't choose. Let it in and it reads only that paragraph through a keyhole, seals its answer in an envelope until you answer first, suggests tracked edits, or argues with another creature while you decide. Every AI token is counted. It can be installed as a desktop app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -194,7 +194,7 @@ body.nofmt .fmtbar{display:none}
 .toc .l2{padding-left:16px}.toc .l3{padding-left:28px;color:var(--mute);font-size:12px}
 .pane .sub{color:var(--mute)}
 .pane h3+.cast{margin-bottom:16px}
-@container (max-width:760px){.cmt.knock{position:fixed!important;left:12px;right:12px;bottom:12px;top:auto!important;z-index:20}}
+@container (max-width:760px){.bub{left:auto;right:0;top:92%}}
 @media print{.wallpaper,.menubar,.dock,.chrome,.fmtbar,.insp,.margin,.wc,#toast,.boot{display:none!important}html,body{overflow:visible;height:auto;background:#fff}.window,.main,.desk{position:static;display:block;overflow:visible;box-shadow:none;background:#fff}.wrap{display:block;padding:0}.page{box-shadow:none;padding:0;min-height:0}#doc [data-ch]::before,#doc [data-note]::after{display:none}}
 /* margin notes, like comments */
 .margin{position:relative}
@@ -260,6 +260,78 @@ body.nofmt .fmtbar{display:none}
 .rcpt .q b{font:600 12px var(--ui);font-style:normal;display:block;color:var(--mute)}
 .rcpt .big{font:500 72px/1 var(--serif);margin:4px 0 0}
 .rcpt .acts{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+/* creatures: soft, grainy, alive */
+.cr{display:block;overflow:visible}
+.cr .seg{animation:inch 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.2s);transform-box:fill-box;transform-origin:center}
+.moving .cr .seg,.working .cr .seg{animation-duration:.6s}
+@keyframes inch{50%{transform:translateY(-2.6px)}}
+.cr-story .wl,.cr-story .wr{transform-box:view-box;transform-origin:50px 50px;animation:flap 2.6s ease-in-out infinite}
+.moving .cr-story .wl,.moving .cr-story .wr{animation-duration:.24s}
+.working .cr-story .wl,.working .cr-story .wr{animation-duration:.9s}
+@keyframes flap{50%{transform:scaleX(.28)}}
+.cr-cut .throat{transform-box:fill-box;transform-origin:center;animation:throat 1.6s ease-in-out infinite}
+@keyframes throat{50%{transform:scale(1.05,1.08)}}
+.cr-critic .tail{transform-box:view-box;transform-origin:50px 62px;animation:wag 2.8s ease-in-out infinite}
+.moving .cr-critic .tail,.working .cr-critic .tail{animation-duration:.3s}
+@keyframes wag{50%{transform:rotate(16deg)}}
+.cr-critic .eyes{transform-box:fill-box;transform-origin:center;animation:blink2 5s infinite}
+@keyframes blink2{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.cast div{gap:2px}.cast .cr{width:58px;height:58px;margin:-2px 0 2px}
+/* visitors on the page */
+.page{position:relative}
+.visitor{position:absolute;z-index:6;width:var(--s);height:var(--s);cursor:pointer;will-change:transform}
+.visitor .vb{width:100%;height:100%;transition:transform .4s}
+.visitor .cr{width:100%;height:100%}
+.v-copy .vb{transform:rotate(-40deg) scaleX(-1)}
+.v-critic .vb{transform:rotate(76deg)}
+.v-story .vb{transform:rotate(-12deg)}
+.visitor:not(.moving):hover .vb{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--blue) 45%,transparent))}
+.v-cut.working .vb{animation:bob .5s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -4px}}
+.bub{position:absolute;left:86%;top:-2px;width:min(232px,62vw);background:var(--page);border-radius:4px 16px 16px 16px;padding:12px 14px 12px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.1);opacity:0;transform:translateY(8px) scale(.94);transform-origin:top left;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;cursor:default;z-index:2}
+.bub.on{opacity:1;transform:none;pointer-events:auto}
+.bub b{display:block;font:600 13px/1.2 var(--ui)}.bub small{display:block;font-size:11.5px;color:var(--mute)}
+.bub p{margin:6px 0 10px;font:17px/1.35 var(--serif)}
+.bub .ba{display:flex;gap:4px;align-items:center}
+/* margin cards, softer */
+.cmt{border-left:0;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06);padding:12px 16px 14px;margin-top:32px}
+.cmt .h{display:flex;align-items:flex-end;gap:8px;margin:-46px 0 8px -6px}
+.cmt .h .who{display:flex;flex:none}
+.cmt .h .cr{width:64px;height:64px}
+.cmt.two .h .cr+.cr{margin-left:-18px}
+.cmt .h>div{padding-bottom:3px}
+.cmt .h b{font-size:13.5px}
+.cmt .msg{font:17.5px/1.4 var(--serif)}
+.cmt.reading .h .who{animation:hop .7s ease-in-out infinite}
+.cmt.done{opacity:.6;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
+.cmt .acts{margin-top:10px}
+.cmt .acts button,.bub button,.env .open{border-radius:999px;min-height:28px;padding:0 14px;font-size:12.5px}
+.cmt .acts .ok,.bub .ok,.env .open{background:var(--ink);border-color:var(--ink);color:var(--page);box-shadow:none}
+.cmt .acts .ghost,.bub .ghost{background:none;border-color:transparent;box-shadow:none;color:var(--mute);padding:0 8px}
+.cmt .acts .ghost:hover,.bub .ghost:hover{color:var(--ink)}
+.sgi{border-radius:10px}
+/* the sealed envelope */
+.env{margin-top:12px}
+.envl{position:relative;height:86px;border-radius:8px;background:linear-gradient(#fbf6e8,#f0e4c6);box-shadow:inset 0 0 0 1px rgba(90,70,20,.14);perspective:500px}
+.envl .flap{position:absolute;left:0;right:0;top:0;height:64%;background:linear-gradient(#f7eed8,#e9dab4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease-in-out;border-radius:8px 8px 0 0}
+.envl .wax{position:absolute;left:50%;top:64%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#f07a6b,#b2261c 62%,#8e1a13);box-shadow:0 1px 3px rgba(0,0,0,.3),inset 0 0 0 3px rgba(0,0,0,.08);transition:opacity .3s,transform .3s}
+.envl .lbl{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:600 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#8a7650}
+.env.typing .wax{animation:wob .45s}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
+.env.open .flap{transform:rotateX(180deg)}.env.open .wax{opacity:0;transform:scale(1.4)}
+.env textarea{display:block;margin-top:10px;width:100%;border:0;border-radius:10px;background:var(--soft);padding:10px 12px;font:17px/1.4 var(--serif);color:var(--ink);resize:none;box-shadow:none}
+.env textarea:focus{outline:2px solid color-mix(in srgb,var(--blue) 50%,transparent)}
+.env .open{margin-top:8px}
+.pick{display:grid;gap:8px;margin-top:10px}
+.pick button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 12px 10px;border-radius:12px;background:var(--soft);cursor:pointer;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.pick button:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.pick button:focus-visible{outline:2px solid var(--blue)}
+.pick button.won{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--page))}
+.pick button:disabled:not(.won){opacity:.5;cursor:default}
+.pick small{display:flex;align-items:center;gap:6px;font:600 11px var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.pick small .cr{width:24px;height:24px}
+.pick p{margin:3px 0 0;font:16.5px/1.35 var(--serif)}
+@media(prefers-reduced-motion:reduce){.cr *,.cmt.reading .h .who,.visitor .vb{animation:none!important}}
 /* installed app: the real window, menu bar and Dock take over */
 html.native .wallpaper,html.native .menubar,html.native .dock,html.native .lights{display:none}
 html.native .window{inset:0;border-radius:0;box-shadow:none}
@@ -270,6 +342,20 @@ html.native #toast{top:12px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="fz" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="5" result="h"/><feComponentTransfer in="h" result="h2"><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+<feGaussianBlur in="SourceGraphic" stdDeviation=".9" result="s"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35" result="sp"/>
+<feComposite in="sp" in2="s" operator="in" result="sp2"/><feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+<feMerge><feMergeNode in="h2"/><feMergeNode in="s"/><feMergeNode in="sp3"/></feMerge></filter>
+<radialGradient id="gCat" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3f6fb"/><stop offset="1" stop-color="#8fd0e3"/></radialGradient>
+<radialGradient id="gFrog" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fffaf6"/><stop offset=".6" stop-color="#fbe2d6"/><stop offset="1" stop-color="#efbfa9"/></radialGradient>
+<radialGradient id="gToe" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe66e"/><stop offset=".6" stop-color="#f6a51e"/><stop offset="1" stop-color="#e8721a"/></radialGradient>
+<radialGradient id="gWing" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#3f7dff"/><stop offset=".5" stop-color="#1f3fb8"/><stop offset="1" stop-color="#0d1560"/></radialGradient>
+<radialGradient id="gSpot" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe24f"/><stop offset="1" stop-color="#ff8a1d"/></radialGradient>
+</defs></svg>
 <svg class="wallpaper" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
   <linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
@@ -343,11 +429,11 @@ html.native #toast{top:12px}
         <h3>How it works</h3>
         <ol class="how">
           <li><b>Write as normal.</b> When you pause, Claude reads each paragraph. A blue mark in the left margin means it <b>charged</b> the agent: it says something specific, in your own words. A grey note says why when it doesn’t.</li>
-          <li><b>Three charges unlock one agent.</b> It <b>knocks</b> in the margin the next time you pause. You don’t choose when. Which agents knock depends on your stage.</li>
-          <li><b>Let it in.</b> It sees one paragraph through a <b>keyhole</b>, never the whole draft. It never writes for you. It seals its answer in an <b>envelope</b> you open only after answering yourself, or suggests edits you accept one by one. Sometimes <b>two agents disagree</b>, and you decide.</li>
+          <li><b>Three charges unlock one agent.</b> The next time you pause, a creature comes onto the page: the caterpillar crawls, the frog hops, the butterfly flutters, the salamander scurries. You don’t choose when. Which one depends on your stage.</li>
+          <li><b>Click it to let it in, or shoo it.</b> It sees one paragraph through a <b>keyhole</b>, never the whole draft. It never writes for you. It seals its answer in an <b>envelope</b> you open only after answering yourself, or suggests edits you accept one by one. Sometimes <b>two agents disagree</b>, and you decide.</li>
           <li><b>Every AI call is counted</b> in tokens, in the toolbar.</li>
         </ol>
-        <h3>Who might knock</h3>
+        <h3>Who might visit</h3>
         <div class="cast" id="cast"></div>
         <h3>Activity</h3>
         <div class="log" id="log"><div>Nothing yet. Start writing.</div></div>
@@ -389,25 +475,32 @@ const NEED=3,MIN_WORDS=12;
 const PLAIN=' Write like a sharp human editor, in plain words. Point at something specific in their text. No em dashes, no lists, no praise, no filler, no quotation marks around your answer.';
 let sample=null,desk=null,lastBadge=null;
 
-/* ---------- the cast ---------- */
-const LEGS='<path class="ln" d="M24 63v7h-4M36 63v7h4"/>';
-const BODY='<path class="bd" d="M30 12C43 12 47 23 47 35V53C47 60 42 64 35 64H25C18 64 13 60 13 53V35C13 23 17 12 30 12Z"/>';
-const EYES=(r=2.3)=>'<g class="eyes"><circle class="f" cx="24" cy="32" r="'+r+'"/><circle class="f" cx="36" cy="32" r="'+r+'"/></g>';
+/* ---------- the cast: four soft, grainy creatures ---------- */
+const STAR=(cx,cy,R)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'};
+const MIRX=d=>d.replace(/cx="(-?[\d.]+)"/g,(m,x)=>'cx="'+(100-x).toFixed(1)+'"').replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>(100-x).toFixed(1)+' '+y);
+const CAT_SEG=[[16,86,9],[23,76,10],[30,66,10.5],[38,57,11],[47,49,11],[57,43,11],[68,39,10.5]];
+const ART={
+  copy:'<g filter="url(#fz)">'+CAT_SEG.map(([x,y,r],i)=>'<g class="seg" style="--i:'+i+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#gCat)"/><circle cx="'+(x-r*.3).toFixed(1)+'" cy="'+(y-r*.78).toFixed(1)+'" r="2.8" fill="#ff6b2c"/><circle cx="'+(x+r*.55).toFixed(1)+'" cy="'+(y+r*.45).toFixed(1)+'" r="2" fill="#ff8a3d" opacity=".85"/></g>').join('')+
+    '<g class="head"><path d="M79 22Q76 13 70 10M87 22Q91 13 97 11" stroke="#e3f6fb" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="70" cy="10" r="3.2" fill="#ff5a1f"/><circle cx="97" cy="11" r="3.2" fill="#ff5a1f"/><circle cx="82" cy="32" r="13" fill="url(#gCat)"/><circle cx="77" cy="31" r="4.4" fill="#ffb03a"/><circle cx="77" cy="31.5" r="2.6" fill="#a8241b"/><circle cx="87.5" cy="29.5" r="4.4" fill="#ffb03a"/><circle cx="87.5" cy="30" r="2.6" fill="#a8241b"/><circle cx="74" cy="38" r="2.4" fill="#ff7a45" opacity=".8"/><circle cx="80" cy="39.5" r="1.8" fill="#ff7a45" opacity=".8"/></g></g>',
+  cut:(()=>{const leg='<path d="M40 66C26 70 18 80 24 88C28 93 35 91 34 85" stroke="#f3c7a9" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="25" cy="95" r="2.8" fill="url(#gToe)"/><circle cx="31" cy="97.5" r="2.8" fill="url(#gToe)"/><circle cx="37" cy="94" r="2.6" fill="url(#gToe)"/><path d="M41 41C31 37 25 31 23 23" stroke="#f3c7a9" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="url(#gToe)"/><circle cx="22.5" cy="15" r="2.6" fill="url(#gToe)"/><circle cx="27.5" cy="16.5" r="2.4" fill="url(#gToe)"/><circle cx="28" cy="78" r="1.8" fill="#f59a2b"/><circle cx="30" cy="32" r="1.6" fill="#f59a2b"/>';
+    return '<g filter="url(#fz)"><g>'+leg+'</g><g>'+MIRX(leg)+'</g><ellipse cx="50" cy="57" rx="19" ry="24" fill="url(#gFrog)"/><g class="throat"><ellipse cx="50" cy="35" rx="17" ry="13" fill="url(#gFrog)"/></g><circle cx="50" cy="63" r="6" fill="#ff6f6f" opacity=".75"/><circle cx="56" cy="74" r="2.4" fill="#f6a43a" opacity=".8"/><circle cx="43" cy="49" r="1.4" fill="#fff" opacity=".8"/><circle cx="58" cy="52" r="1" fill="#fff" opacity=".8"/><circle cx="46" cy="70" r="1.1" fill="#fff" opacity=".7"/><circle cx="39" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="37.6" cy="25.8" r="3.4" fill="#151515"/><circle cx="61" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="62.4" cy="25.8" r="3.4" fill="#151515"/></g>'})(),
+  story:(()=>{const up='M48 46C34 18 9 13 7 30C5 45 23 53 47 52Z',lo='M47 55C30 56 15 66 19 80C23 93 40 85 48 60Z';
+    const wing=(u,l,s1,s2)=>'<path d="'+u+'" fill="url(#gWing)" stroke="#f3b6ec" stroke-width="2.6"/><path d="'+l+'" fill="url(#gWing)" stroke="#f3b6ec" stroke-width="2.6"/><path d="'+s1+'" fill="#a9c8ff"/><path d="'+s2+'" fill="#a9c8ff"/>';
+    return '<g filter="url(#fz)"><g class="wl">'+wing(up,lo,STAR(25,33,6.5),STAR(31,72,4.6))+'</g><g class="wr">'+wing(MIRX(up),MIRX(lo),STAR(75,33,6.5),STAR(69,72,4.6))+'</g><path d="M49 31Q44 20 39 15M51 31Q56 20 61 15" stroke="#f6c3ee" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="39" cy="15" r="1.9" fill="#f6c3ee"/><circle cx="61" cy="15" r="1.9" fill="#f6c3ee"/><ellipse cx="50" cy="55" rx="4.6" ry="18" fill="#f6c3ee"/><circle cx="50" cy="34" r="4.6" fill="#f6c3ee"/><circle cx="49" cy="50" r="1.2" fill="#a2579f"/><circle cx="51.5" cy="58" r="1.3" fill="#a2579f"/><circle cx="49.2" cy="65" r="1" fill="#a2579f"/></g>'})(),
+  critic:(()=>{const legs='<path d="M46 34C38 32 32 28 28 22" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24.5" cy="21" r="2.4" fill="#161616"/><circle cx="27" cy="17.5" r="2.4" fill="#161616"/><circle cx="31" cy="18" r="2.2" fill="#161616"/><path d="M48 59C40 61 34 65 31 71" stroke="#161616" stroke-width="5.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="72.5" r="2.5" fill="#161616"/><circle cx="29" cy="76.5" r="2.5" fill="#161616"/><circle cx="33.5" cy="76" r="2.3" fill="#161616"/>';
+    return '<g filter="url(#fz)">'+legs+MIRX(legs)+'<g class="tail"><path d="M50 62C54 74 60 80 56 88" stroke="#161616" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M56 88C52 95 42 95 40 89" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="57" cy="80" r="2.2" fill="url(#gSpot)"/></g><path d="M50 22C52 36 47 48 50 62" stroke="#161616" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="19" rx="11" ry="10" fill="#161616"/><circle cx="47" cy="31" r="3" fill="url(#gSpot)"/><circle cx="53" cy="42" r="3.4" fill="url(#gSpot)"/><circle cx="47.5" cy="52" r="2.8" fill="url(#gSpot)"/><circle cx="52.5" cy="62" r="2.4" fill="url(#gSpot)"/><g class="eyes"><ellipse cx="45" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="55" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="45.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/><ellipse cx="55.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/></g></g>'})()
+};
 const A={
-  copy:{name:'Copy editor',job:'Suggests fixes for typos and grammar',knock:'I think I see a typo or two in here.',art:'<path class="ln" d="M41 18l11-12" style="stroke-width:4"/>'+LEGS+BODY+EYES()+'<circle class="ln" cx="24" cy="32" r="5.5"/><circle class="ln" cx="36" cy="32" r="5.5"/><path class="ln" d="M29.5 32h1M26 42h7"/>'},
-  cut:{name:'Cutter',job:'Suggests one thing to delete',knock:'Some of this paragraph could go.',art:LEGS+BODY+EYES()+'<path class="ln" d="M20 25l7 2M40 25l-7 2M26 42h8"/><path class="ln" d="M47 46l9-9M47 37l9 9"/><circle class="bd" cx="45" cy="35" r="2.8"/><circle class="bd" cx="45" cy="48" r="2.8"/>'},
-  story:{name:'Narrative writer',job:'Suggests one story move',knock:'I have an idea about the order here.',art:LEGS+BODY+EYES()+'<path class="ln" d="M26 40q4 3 8 0"/><path class="bd" d="M14 44c10 4 22 4 32 0v5c-10 4-22 4-32 0z"/><path class="bd" d="M37 48l4 12h-7z"/><path class="ln" d="M47 47l6-5"/><path class="bd" d="M53 42c1-8 5-12 6-19-5 4-8 10-6 19z"/>',
+  copy:{name:'Caterpillar',role:'Copy editor',job:'Nibbles typos and grammar',knock:'I nibbled a typo or two in here.'},
+  cut:{name:'Frog',role:'Cutter',job:'Snaps off one thing to delete',knock:'I could snap a few words off this.'},
+  story:{name:'Butterfly',role:'Narrative writer',job:'Suggests one story move',knock:'I have an idea about the order here.',
     p:'You are the Narrative writer. Suggest ONE story move for the paragraph below: what to reveal, hold back, reorder, or where the tension should sit. Do not write any prose for them. At most 24 words.'},
-  ask:{name:'Questioner',job:'Asks one hard question',knock:'I have one question about this.',art:'<text x="30" y="9" text-anchor="middle" class="f" style="font:700 14px Inter Tight,sans-serif">?</text>'+LEGS+BODY+EYES()+'<circle class="ln" cx="30" cy="42" r="2.6"/><path class="ln" d="M13 50c6 0 10-3 12-6"/>',
-    p:'You are the Questioner. Ask ONE short, pointed question about the paragraph below that makes the writer think harder about what they mean. Do not suggest wording. At most 18 words. Output only the question.'},
-  mirror:{name:'Mirror',job:'Says back what you seem to mean',knock:'I want to check what you mean here.',art:LEGS+BODY+'<g class="eyes"><circle class="f" cx="22" cy="32" r="2.3"/><circle class="f" cx="34" cy="32" r="2.3"/></g><path class="ln" d="M25 41q3 2 6 0M13 50l-5 8"/><ellipse class="bd" cx="7" cy="44" rx="5" ry="7"/><path class="ln" d="M5 41v4"/>',
-    p:'You are the Mirror. In at most 16 words, say back what the paragraph below seems to really be about, so the writer can check it is what they meant. Start with Sounds like.'},
-  reader:{name:'First reader',job:'Reacts like a stranger would',knock:'I read this cold. Want to know how it landed?',art:LEGS+BODY+EYES(3.2)+'<path class="ln" d="M28 41h4"/><path class="bd" d="M17 46l13 3 13-3v12l-13 3-13-3z"/><path class="ln" d="M30 49v12"/>',
-    p:'You are the First reader, seeing this for the first time with no context. Say where you got lost, bored or hooked in the paragraph below. First person. At most 22 words.'}
+  critic:{name:'Salamander',role:'Critic',job:'Names the weakest spot',knock:'I found the weak spot. Want to hear it?',
+    p:'You are the Critic. Name the weakest spot in the paragraph below and say why, bluntly but fairly. Never rewrite it. At most 22 words.'}
 };
 const POOL=Object.keys(A);
-const svg=k=>'<svg class="ch" viewBox="0 0 60 74" aria-hidden="true">'+A[k].art+'</svg>';
-$('cast').innerHTML=POOL.map(k=>'<div>'+svg(k).replace('class="ch"','class="ch" width="40" height="49"')+'<b>'+A[k].name+'</b><span>'+A[k].job+'</span></div>').join('');
+const svg=k=>'<svg class="cr cr-'+k+'" viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg>';
+$('cast').innerHTML=POOL.map(k=>'<div>'+svg(k)+'<b>'+A[k].name+'</b><span>'+A[k].role+'. '+A[k].job+'.</span></div>').join('');
 
 const S={charge:0,state:'locked',charged:0,knocks:0,letIn:0,turned:0,accepted:0,rejected:0,aiWords:0,escapes:0,t0:Date.now(),knockAt:0,cur:null,target:null,lastAgent:null,log:[],ks:[],tokens:0,tokCheck:0,tokAgent:0,revised:0,envOpened:0,envMine:0,envTheirs:0,duels:0,neither:0,stage:null};
 const doc=$('doc'),margin=$('margin');
@@ -495,7 +588,7 @@ function localCheck(t){
   const caps=(t.match(/(?<=[a-z,] )[A-Z][a-z]+/g)||[]).length,nums=(t.match(/\d/g)||[]).length,longw=(t.match(/[a-zA-Z]{8,}/g)||[]).length,gen=(t.match(GENERIC)||[]).length;
   const c=caps+Math.min(nums,2)+longw*.5-gen*1.2,ch=c>=2.5;
   const sl=words(t)/Math.max(1,(t.match(/[.!?]+/g)||[]).length);
-  const agent=localEdits('copy',t).edits.length?'copy':sl>24?'cut':['ask','mirror','reader','story'][Math.floor(Math.random()*4)];
+  const agent=localEdits('copy',t).edits.length?'copy':sl>24?'cut':['critic','story'][Math.floor(Math.random()*2)];
   return{ch,why:ch?'concrete detail':'too general',tip:ch?'':'Swap one general line for a real moment: a place, a name, a day, a thing you saw.',agent,reason:A[agent].knock};
 }
 /* ---------- tokens: every AI call is counted, out loud ---------- */
@@ -511,9 +604,9 @@ function chatEstimate(){let draft=0,hist=0,est=0;for(const b of blocks()){const 
 
 /* ---------- stages: the reward follows the writing process ---------- */
 const STAGES={
-  draft:{name:'Drafting',pool:['ask','mirror'],rule:'New paragraphs that say something specific charge the agent. Thinking agents knock: the Questioner and the Mirror.'},
-  shape:{name:'Shaping',pool:['story','cut','reader'],rule:'Headings that name a part charge too. Structure agents knock: the Narrative writer, the Cutter and the First reader.'},
-  polish:{name:'Polishing',pool:['copy','cut'],rule:'Rewriting a weak paragraph until it charges counts. Line agents knock: the Copy editor and the Cutter.'}
+  draft:{name:'Drafting',pool:['critic','story'],rule:'New paragraphs that say something specific charge the agent. The Salamander (critic) and the Butterfly (narrative writer) visit.'},
+  shape:{name:'Shaping',pool:['story','cut','critic'],rule:'Headings that name a part charge too. The Butterfly, the Frog (cutter) and the Salamander visit.'},
+  polish:{name:'Polishing',pool:['copy','cut'],rule:'Rewriting a weak paragraph until it charges counts. The Caterpillar (copy editor) and the Frog visit.'}
 };
 const stage=()=>S.charged>=7||S.revised>=2?'polish':S.charged>=3?'shape':'draft';
 function addCharge(msg){
@@ -542,7 +635,7 @@ async function checkOne(){
   else{
     try{
       const j=await askJ('Does this paragraph say something specific in the writer\'s own words (a concrete detail, image, name, moment or clear claim)? Vague, generic or random text fails. Ignore spelling and length.\nParagraph: '+text+
-      '\nPick the helper it needs most: copy, cut, story, ask, mirror or reader.\nJSON only: {"charges":true,"why":"max 6 words","tip":"if false, max 14 words on what to change, citing their words","agent":"ask","agent_reason":"max 9 words, first person, as that helper"}. No em dashes.','check','to read paragraph '+paraNo(b));
+      '\nPick the helper it needs most: copy (typos), cut (padding), story (structure) or critic (a weak spot).\nJSON only: {"charges":true,"why":"max 6 words","tip":"if false, max 14 words on what to change, citing their words","agent":"critic","agent_reason":"max 9 words, first person, as that helper"}. No em dashes.','check','to read paragraph '+paraNo(b));
       r={ch:!!j.charges,why:j.why||'',tip:j.tip||'',agent:A[j.agent]?j.agent:'',reason:j.agent_reason||''};
     }catch(e){r=localCheck(text)}
   }
@@ -566,13 +659,57 @@ async function checkOne(){
 /* ---------- the agent: charged, it knocks; let in, it helps once ---------- */
 function ready(quiet){
   S.state='ready';S.knockAt=Date.now()+(quiet?20000:6000)+Math.random()*16000;paint();
-  if(!quiet){toast('Agent unlocked. It will knock the next time you pause. You don’t pick when.');log('<b>Three charges. An agent is unlocked.</b>')}
+  if(!quiet){toast('Agent unlocked. Something will come onto the page the next time you pause.');log('<b>Three charges. An agent is unlocked.</b>')}
 }
-const PAIRS=[['cut','story'],['mirror','ask'],['reader','cut'],['copy','story']];
+const PAIRS=[['cut','story'],['critic','story'],['critic','cut']];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const names=ks=>ks.map(k=>A[k].name).join(' and ');
-let knockCard=null,knockTimer=null;
-function knock(forced){
+const roles=ks=>ks.map(k=>A[k].role).join(' and ');
+
+/* ---------- visits: creatures come onto the page in their own way ---------- */
+const page=$('page'),VS={copy:116,cut:100,story:108,critic:116};
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let visit=null,knockTimer=null;
+function restAt(b,k,i){
+  const pr=page.getBoundingClientRect(),r=b.getBoundingClientRect(),s=VS[k];
+  return{x:Math.max(10,Math.min(r.right,pr.right-24)-pr.left-s+6-i*(s-6)),y:r.top-pr.top-s*.62,pw:pr.width};
+}
+function path(k,p,dir){
+  /* keyframes that end (arrive) or start (leave) at the resting spot */
+  const T=(x,y,extra)=>({transform:'translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px)'+(extra||'')});
+  let f,ms;
+  if(k==='copy'){const d=p.pw-p.x+40;f=[];for(let i=0;i<=12;i++){f.push(T(d*(1-i/12),i%2?-3:0))}ms=Math.max(2600,Math.min(5200,d*9))}
+  else if(k==='cut'){const P=[[150,400],[100,250],[48,110],[0,0]];f=[];P.forEach(([x,y],i)=>{if(i){const[a,b]=P[i-1];f.push(T((a+x)/2,(b+y)/2-80,' scale(.95,1.08)'))}f.push(T(x,y,i?' scale(1.14,.86)':''))});f.push(T(0,0));ms=1900}
+  else if(k==='story'){f=[];const sx=-300,sy=-300;for(let i=0;i<=9;i++){const t=i/9,w=Math.sin(t*Math.PI*3)*(1-t)*50;f.push(T(sx*(1-t)+w,sy*(1-t)-w*.6,' rotate('+(i%2?10:-10)*(1-t)+'deg)'))}ms=3200}
+  else{const d=-(p.x+140);f=[];for(let i=0;i<=8;i++){const t=i/8;f.push(T(d*(1-t),30*(1-t)+(i%2?-6:6)*(1-t),' rotate('+(i%2?9:-9)*(1-t)+'deg)'))}ms=1500}
+  if(dir==='leave'){
+    if(k==='copy'){f=[];const d=-(p.x+130);for(let i=0;i<=8;i++)f.push(T(d*i/8,i%2?-3:0));ms=3000}
+    else if(k==='cut'){f=[T(0,0),T(50,-90,' scale(.95,1.08)'),T(110,10,' scale(1.12,.88)'),T(170,-60),T(240,120)];ms=1100}
+    else if(k==='story'){f=[];for(let i=0;i<=6;i++){const t=i/6;f.push(T(260*t+Math.sin(t*9)*24,-340*t,' rotate('+(i%2?8:-8)+'deg)'))}ms=2000}
+    else{f=[];const d=p.pw-p.x+60;for(let i=0;i<=6;i++)f.push(T(d*i/6,(i%2?-5:5),' rotate('+(i%2?8:-8)+'deg)'));ms=900}
+    f[f.length-1].opacity=0;
+  }
+  return{f,ms};
+}
+function bring(k,b,i){
+  const el=document.createElement('div');el.className='visitor v-'+k+' moving';el.style.setProperty('--s',VS[k]+'px');
+  el.innerHTML='<div class="vb">'+svg(k)+'</div>';el.title=A[k].name+', '+A[k].role.toLowerCase();
+  const p=restAt(b,k,i);el.style.left=p.x+'px';el.style.top=p.y+'px';page.appendChild(el);
+  const {f,ms}=path(k,p,'arrive');
+  const an=reduce()?null:el.animate(f,{duration:ms,easing:k==='cut'?'ease-in-out':'linear',delay:i*450,fill:'backwards'});
+  return{el,done:an?an.finished.then(()=>el.classList.remove('moving')).catch(()=>{}):Promise.resolve(el.classList.remove('moving'))};
+}
+function leave(v){
+  if(!v)return;
+  v.list.forEach(({el,k},i)=>{
+    el.classList.add('moving');if(v.bub)v.bub.remove();
+    const p={x:parseFloat(el.style.left),pw:page.getBoundingClientRect().width};
+    const {f,ms}=path(k,p,'leave');
+    if(reduce()){el.remove();return}
+    el.animate(f,{duration:ms,easing:'ease-in',delay:i*200,fill:'forwards'}).finished.then(()=>el.remove(),()=>el.remove());
+  });
+}
+async function knock(forced){
   const bs=blocks().filter(b=>{const r=SC.get(b);return r&&r.ch});
   const target=bs.filter(b=>!visited.has(b)).pop()||bs.pop();
   if(!target){S.knockAt=Date.now()+15000;return}
@@ -583,25 +720,33 @@ function knock(forced){
   let ks=[k];
   if((st!=='draft'||forced)&&(S.knocks%3===1||(st!=='draft'&&Math.random()<.2))){const p=PAIRS.filter(p=>p.includes(k));ks=(p.length?pickOne(p):PAIRS[0]).slice()}
   S.state='knock';S.ks=ks;S.cur=ks[0];S.target=target;S.knocks++;target.classList.add('hl');
-  const c=card(ks,target);c.el.classList.add('knock');knockCard=c;
-  c.small.innerHTML='<span class="kk"><span>Knock</span> <span>knock</span></span>';
-  c.msg.textContent=ks.length>1?'“We both want this paragraph, and we disagree about it.”':'“'+reason+'”';
-  c.acts.innerHTML='<button class="ok">'+(ks.length>1?'Let them in':'Let it in')+'</button><button class="ghost no">Not now</button>';
-  c.acts.querySelector('.ok').onclick=()=>letIn(c);
-  c.acts.querySelector('.no').onclick=()=>sendAway(c,ks.length>1?'Fine. We’ll argue somewhere else.':'Fine. I’ll come back later.',true);
-  layout();paint();
-  toast(names(ks)+(ks.length>1?' are':' is')+' knocking on p'+paraLabel(target).slice(1)+'.');
-  log('<b>'+names(ks)+' knocked</b> on paragraph '+paraNo(target)+'.');
-  clearTimeout(knockTimer);knockTimer=setTimeout(()=>sendAway(c,'Got bored and left. It’ll be back.',false),35000);
+  target.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
+  await sleep(reduce()?0:350);
+  const list=ks.map((k,i)=>({k,...bring(k,target,i)}));
+  const v={list,bub:null};visit=v;paint();
+  toast('The '+names(ks).toLowerCase()+(ks.length>1?' are':' is')+' on p'+paraLabel(target).slice(1)+'.');
+  log('<b>The '+names(ks).toLowerCase()+(ks.length>1?' came':' came')+'</b> onto paragraph '+paraNo(target)+'.');
+  for(const x of list)x.el.onclick=()=>{if(visit===v&&v.bub&&v.bub.querySelector('.ok'))letIn()};
+  await Promise.all(list.map(x=>x.done));
+  if(visit!==v)return;
+  const bub=document.createElement('div');bub.className='bub';
+  bub.innerHTML='<b></b><small></small><p></p><div class="ba"><button class="ok"></button><button class="ghost no">Shoo</button></div>';
+  bub.querySelector('b').textContent=names(ks);bub.querySelector('small').textContent=roles(ks);
+  bub.querySelector('p').textContent=ks.length>1?'“We both want this paragraph, and we disagree about it.”':'“'+reason+'”';
+  bub.querySelector('.ok').textContent=ks.length>1?'Let them in':'Let it in';
+  bub.querySelector('.ok').onclick=e=>{e.stopPropagation();letIn()};
+  bub.querySelector('.no').onclick=e=>{e.stopPropagation();sendAway(ks.length>1?'Fine. We’ll argue somewhere else.':'Fine. I’ll come back later.',true)};
+  list[0].el.appendChild(bub);v.bub=bub;requestAnimationFrame(()=>bub.classList.add('on'));
+  clearTimeout(knockTimer);knockTimer=setTimeout(()=>sendAway('Got bored. I’ll be back.',false),40000);
 }
-function sendAway(c,line,byYou){
-  clearTimeout(knockTimer);if(S.state!=='knock')return;
-  const who=names(S.ks).toLowerCase();
-  if(byYou){S.turned++;log('You sent the '+who+' away. Charge kept.')}else log('The '+who+' left. Charge kept.');
-  c.msg.textContent=line;c.acts.innerHTML='';c.el.classList.remove('knock');
-  setTimeout(()=>{c.el.classList.add('leaving');setTimeout(()=>{c.el.remove();layout()},500)},1100);
+function sendAway(line,byYou){
+  clearTimeout(knockTimer);if(S.state!=='knock'||!visit)return;
+  const who=names(S.ks).toLowerCase(),v=visit;visit=null;
+  if(byYou){S.turned++;log('You shooed the '+who+' away. Charge kept.')}else log('The '+who+' wandered off. Charge kept.');
+  if(v.bub){v.bub.querySelector('p').textContent=line;v.bub.querySelector('.ba').remove()}
+  setTimeout(()=>leave(v),900);
   if(S.target)S.target.classList.remove('hl');
-  S.lastAgent=S.cur;S.state='ready';S.target=null;S.knockAt=Date.now()+40000+Math.random()*30000;knockCard=null;paint();save();
+  S.lastAgent=S.cur;S.state='ready';S.target=null;S.knockAt=Date.now()+40000+Math.random()*30000;paint();save();
 }
 /* keyhole: while an agent reads, it sees one paragraph and nothing else */
 function keyhole(b,n){
@@ -611,20 +756,21 @@ function keyhole(b,n){
 }
 function unkeyhole(b){doc.classList.remove('keyhole');b.classList.remove('peek');delete b.dataset.peek}
 async function peek(b,promise){const [v]=await Promise.all([promise.catch(()=>null),sleep(2600)]);unkeyhole(b);return v}
-async function letIn(c){
-  clearTimeout(knockTimer);const ks=S.ks,k=ks[0],b=S.target;knockCard=null;
+async function letIn(){
+  if(!visit||S.state!=='knock')return;
+  clearTimeout(knockTimer);const ks=S.ks,k=ks[0],b=S.target,v=visit;visit=null;if(v.bub)v.bub.remove();
   S.state='in';S.letIn++;S.charge=0;visited.add(b);paint();
-  c.el.classList.remove('knock');c.el.classList.add('reading');c.small.textContent=paraLabel(b);c.acts.innerHTML='';
+  const c=card(ks,b);c.el.classList.add('reading');c.small.textContent=paraLabel(b);c.acts.innerHTML='';
   c.msg.textContent='Reading paragraph '+paraNo(b)+'. Only that one.';
-  log('<b>You let the '+names(ks).toLowerCase()+' in.</b>');
+  log('<b>You let the '+names(ks).toLowerCase()+' in.</b>');for(const x of v.list)x.el.classList.add('working');
   const ctx='\n\nParagraph:\n'+b.textContent.trim();
   keyhole(b,tk(b.textContent));
   if(ks.length>1)await duel(c,ks,b,ctx);
   else if(k==='copy'||k==='cut')await edits(c,k,b,ctx);
   else await envelope(c,k,b,ctx);
-  S.state='locked';S.lastAgent=k;b.classList.remove('hl');S.target=null;
+  S.state='locked';S.lastAgent=k;b.classList.remove('hl');S.target=null;setTimeout(()=>leave(v),700);
   paint();layout();save();
-  toast((ks.length>1?'They’ve':'The '+A[k].name.toLowerCase()+' has')+' gone. The agent is locked again. Write to charge it.');
+  toast((ks.length>1?'They’re':'The '+A[k].name.toLowerCase()+' is')+' heading off. The agent is locked again. Write to charge it.');
 }
 
 /* tracked edits: the copy editor and the cutter */
@@ -655,61 +801,59 @@ async function edits(c,k,b,ctx){
 
 /* sealed envelope: the agent answers first, but you have to answer before you can read it */
 const ENV={
-  story:'I wrote down one story move for this paragraph. Before you open it: what would you move, reveal or hold back?',
-  ask:'I wrote down the hard question this paragraph raises. Before you open it: what question are you avoiding?',
-  mirror:'I wrote down what I think this paragraph is really about. Before you open it: say it yourself, in one line.',
-  reader:'I wrote down where a stranger gets lost here. Before you open it: where do you think they lose you?'
+  story:'I’ve sealed one story move for this paragraph. Your turn first: what would you move, reveal or hold back?',
+  critic:'I’ve sealed the weakest spot in this paragraph. Your turn first: where do you think it is?'
 };
-const NOTE_FB={story:'Try moving your strongest line to the start.',ask:'What is the one thing this paragraph has to do?',mirror:'Sounds like this is about more than it says. Is it?',reader:'I lost the thread halfway through. What should I hold on to?'};
-const ENVSVG='<svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><rect x="1" y="1" width="32" height="22" rx="2" fill="var(--page)" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 2l15.5 12L32.5 2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="14" r="4" fill="#c62d1f"/></svg>';
+const NOTE_FB={story:'Move your strongest line to the very start.',critic:'The middle sentence restates the first. It’s doing nothing.'};
+function choices(c,opts,onPick){
+  const P=document.createElement('div');P.className='pick';
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.innerHTML='<small>'+(o.k?svg(o.k):'')+'<span></span></small><p></p>';b.querySelector('span').textContent=o.label;b.querySelector('p').textContent=o.text;
+    b.onclick=()=>{for(const x of P.children)x.disabled=true;b.classList.add('won');onPick(i);layout();save()};P.appendChild(b)});
+  return P;
+}
 async function envelope(c,k,b,ctx){
   let text=await peek(b,sample?ask(A[k].p+PLAIN+ctx,'agent','for the '+A[k].name.toLowerCase()):Promise.reject());
   text=(text||NOTE_FB[k]).trim().replace(/\s*[—–]\s*/g,', ').split(/\s+/).slice(0,32).join(' ');
   c.el.classList.remove('reading');c.msg.textContent=ENV[k];
   const env=document.createElement('div');env.className='env';
-  env.innerHTML='<div class="seal">'+ENVSVG+'<span><b>Sealed</b><small></small></span></div><textarea rows="3" placeholder="Your answer first. One sentence is enough." aria-label="Your answer"></textarea><button class="open" disabled>Open the envelope</button>';
-  env.querySelector('small').textContent=A[k].name+'’s answer, '+tk(text)+' tokens';
+  env.innerHTML='<div class="envl"><div class="flap"></div><div class="wax"></div><div class="lbl"></div></div><textarea rows="2" placeholder="Your answer. One sentence is enough." aria-label="Your answer"></textarea><button class="open" disabled>Open the envelope</button>';
+  env.querySelector('.lbl').textContent='Sealed, '+tk(text)+' tokens';
   c.msg.after(env);layout();
   const ta=env.querySelector('textarea'),op=env.querySelector('.open');
-  ta.addEventListener('input',()=>{op.disabled=words(ta.value)<4||junk(ta.value);layout()});
+  ta.addEventListener('input',()=>{op.disabled=words(ta.value)<4||junk(ta.value);env.classList.remove('typing');void env.offsetWidth;env.classList.add('typing')});
   setTimeout(()=>ta.focus({preventScroll:true}),300);
   op.onclick=()=>{
-    const mine=ta.value.trim();
-    env.innerHTML='<div class="vs"><div><small>You</small><p></p></div><div class="them"><small></small><p></p></div></div>';
-    env.querySelector('.vs p').textContent=mine;env.querySelector('.them small').textContent=A[k].name;env.querySelector('.them p').textContent=text;
-    c.msg.textContent='Envelope open. Which is closer to what this paragraph needs?';
-    c.acts.innerHTML='<button class="ok">Mine</button><button class="ghost">Theirs</button>';
-    const pick=me=>{
-      if(me)S.envMine++;else{S.envTheirs++;S.aiWords+=words(text)}
-      env.querySelector(me?'.vs>div':'.them').classList.add('won');
-      c.small.textContent=me?'You kept your own answer':'You took theirs';c.acts.innerHTML='';c.el.classList.add('done');
-      log(me?'<b>Envelope:</b> you kept your own answer.':'<b>Envelope:</b> you took the '+A[k].name.toLowerCase()+'’s answer.');layout();save();
-    };
-    c.acts.querySelector('.ok').onclick=()=>pick(true);c.acts.querySelector('.ghost').onclick=()=>pick(false);
-    S.envOpened++;layout();
+    const mine=ta.value.trim();S.envOpened++;env.classList.add('open');ta.remove();op.remove();
+    setTimeout(()=>{
+      env.querySelector('.envl').remove();
+      c.msg.textContent='Envelope open. Tap the one closer to what this paragraph needs.';
+      env.appendChild(choices(c,[{label:'You',text:mine},{k,label:A[k].name,text}],i=>{
+        if(i===0)S.envMine++;else{S.envTheirs++;S.aiWords+=words(text)}
+        c.small.textContent=i===0?'You kept your own answer':'You took the '+A[k].name.toLowerCase()+'’s';c.el.classList.add('done');
+        log(i===0?'<b>Envelope:</b> you kept your own answer.':'<b>Envelope:</b> you took the '+A[k].name.toLowerCase()+'’s answer.');
+      }));layout();
+    },650);
   };
 }
 
 /* two agents disagree: you decide */
-const DUO_FB={'cut,story':['Cut the last sentence. The image already says it.','Keep the last sentence, but move it to the very start.'],'mirror,ask':['Sounds like this is about what you gave up.','What did you actually gain here? Write that instead.'],'reader,cut':['I wanted more. Slow down and stay in this moment longer.','This is already too long. Get it down to two sentences.'],'copy,story':['Fix the sentences first. The rhythm gets in the way.','Ignore the sentences. The order is the problem. Start later.']};
+const DUO_FB={'cut,story':['Cut the last sentence. The image already says it.','Keep the last sentence, but move it to the very start.'],'critic,story':['The ending is the weakest part. Drop it.','The ending is the best part. Build the whole paragraph toward it.'],'critic,cut':['It’s too thin. It needs one more real detail.','It’s already too long. Lose a sentence.']};
 async function duel(c,ks,b,ctx){
   const [a,z]=ks;
-  const prompt='Two editors read one paragraph and disagree. '+A[a].name+' ('+A[a].job.toLowerCase()+') and '+A[z].name+' ('+A[z].job.toLowerCase()+'). Give each one piece of advice about this exact paragraph. The two must directly conflict, so the writer has to choose. Never rewrite the paragraph. JSON only: {"a":"max 18 words","b":"max 18 words"}. No em dashes.'+ctx;
+  const prompt='Two editors read one paragraph and disagree. '+A[a].role+' ('+A[a].job.toLowerCase()+') and '+A[z].role+' ('+A[z].job.toLowerCase()+'). Give each one piece of advice about this exact paragraph. The two must directly conflict, so the writer has to choose. Never rewrite the paragraph. JSON only: {"a":"max 18 words","b":"max 18 words"}. No em dashes.'+ctx;
   let j=await peek(b,sample?askJ(prompt,'agent','for two agents'):Promise.reject());
   if(!j||!j.a||!j.b){const f=DUO_FB[a+','+z]||[A[a].knock,A[z].knock];j={a:f[0],b:f[1]}}
-  c.el.classList.remove('reading');c.msg.textContent='We disagree. You decide.';
-  const D=document.createElement('div');D.className='duo';
-  [[a,j.a],[z,j.b]].forEach(([k,t])=>{const d=document.createElement('div');d.innerHTML=svg(k)+'<div><b></b><p></p></div>';d.querySelector('b').textContent=A[k].name;d.querySelector('p').textContent=clean(t)+'.';D.appendChild(d)});
-  c.msg.after(D);
-  c.acts.innerHTML='<button class="ghost sa"></button><button class="ghost sz"></button><button class="ok nn">Neither</button>';
-  c.acts.querySelector('.sa').textContent='Side with '+A[a].name;c.acts.querySelector('.sz').textContent='Side with '+A[z].name;
-  const pick=w=>{
+  c.el.classList.remove('reading');c.msg.textContent='We disagree. Tap the one you side with.';
+  const P=choices(c,[{k:a,label:A[a].name,text:clean(j.a)+'.'},{k:z,label:A[z].name,text:clean(j.b)+'.'}],i=>fin(i));
+  c.msg.after(P);
+  c.acts.innerHTML='<button class="ghost nn">Neither. I know better.</button>';
+  const fin=w=>{
     S.duels++;if(w<0)S.neither++;else S.aiWords+=words([j.a,j.b][w]);
-    D.children[0].classList.toggle('won',w===0);D.children[1].classList.toggle('won',w===1);
-    c.small.textContent=w<0?'You sided with neither. You know better.':'You sided with the '+A[ks[w]].name.toLowerCase();
+    for(const x of P.children)x.disabled=true;
+    c.small.textContent=w<0?'You sided with neither':'You sided with the '+A[ks[w]].name.toLowerCase();
     c.acts.innerHTML='';c.el.classList.add('done');log(w<0?'<b>Disagreement:</b> you sided with neither.':'<b>Disagreement:</b> you sided with the '+A[ks[w]].name.toLowerCase()+'.');layout();save();
   };
-  c.acts.querySelector('.sa').onclick=()=>pick(0);c.acts.querySelector('.sz').onclick=()=>pick(1);c.acts.querySelector('.nn').onclick=()=>pick(-1);
+  c.acts.querySelector('.nn').onclick=()=>fin(-1);
   layout();
 }
 function doneActs(c){
@@ -742,7 +886,7 @@ function layout(){
   if($('desk').clientWidth<=760){margin.style.minHeight='';return}
   const mTop=margin.getBoundingClientRect().top;let y=0;
   const list=comments.filter(c=>c.el.isConnected).map(c=>({c,a:c.anchor&&c.anchor.isConnected?c.anchor.getBoundingClientRect().top-mTop:0})).sort((p,q)=>p.a-q.a);
-  for(const{c,a}of list){const top=Math.max(a,y);c.el.style.top=top+'px';y=top+c.el.offsetHeight+12}
+  for(const{c,a}of list){const top=Math.max(a,y);c.el.style.top=top+'px';y=top+c.el.offsetHeight+44}
   margin.style.minHeight=y+'px';
 }
 new ResizeObserver(layout).observe(doc);addEventListener('resize',layout);
@@ -782,18 +926,18 @@ function paint(){
   const pill=$('pill');pill.className='tb pill '+st;
   $('shackle').setAttribute('d',st==='locked'?'M4.5 9V6a4.5 4.5 0 0 1 9 0v3':'M4.5 9V6a4.5 4.5 0 0 1 9 0');
   const nm=S.cur?A[S.cur].name:'Agent',left=NEED-S.charge;
-  $('pillT').textContent=st==='locked'?'Agent locked':st==='ready'?'Agent unlocked':st==='knock'?nm+' knocking':nm+' is in';
+  $('pillT').textContent=st==='locked'?'Agent locked':st==='ready'?'Agent unlocked':st==='knock'?'The '+nm.toLowerCase()+' is here':'The '+nm.toLowerCase()+' is in';
   const sg=stage();if(S.stage!==sg){if(S.stage){toast('New stage: '+STAGES[sg].name+'. '+STAGES[sg].rule);log('<b>Stage: '+STAGES[sg].name+'.</b> '+STAGES[sg].rule)}S.stage=sg}
   const order=['draft','shape','polish'];for(const e of $('stages').children){const i=order.indexOf(e.dataset.s),c=order.indexOf(sg);e.className=i===c?'on':i<c?'past':''}
   $('stRule').textContent=STAGES[sg].rule;
   $('tokN').textContent=S.tokens.toLocaleString();$('tkC').textContent=S.tokCheck.toLocaleString();$('tkA').textContent=S.tokAgent.toLocaleString();$('tkE').textContent='~'+chatEstimate().toLocaleString();
-  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged, '+STAGES[sg].name.toLowerCase():st==='ready'?'It will knock when you pause':st==='knock'?'See the margin':'Reading one paragraph';
-  $('agH').textContent=st==='locked'?'Locked, '+S.charge+' of 3 charged':st==='ready'?'Unlocked':st==='knock'?nm+' is knocking':nm+' is in';
-  $('agP').textContent=st==='locked'?(left===1?'One more paragraph that says something specific unlocks an agent.':left+' more paragraphs that say something specific unlock an agent.'):st==='ready'?'An agent will knock the next time you pause. You don’t choose when, or which one.':st==='knock'?'It’s waiting in the margin next to paragraph '+(S.target?paraNo(S.target):'')+'. Let it in or send it away.':'It’s reading paragraph '+(S.target?paraNo(S.target):'')+'. It won’t write for you.';
+  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged, '+STAGES[sg].name.toLowerCase():st==='ready'?'Something will visit when you pause':st==='knock'?'Click it on the page':'Reading one paragraph';
+  $('agH').textContent=st==='locked'?'Locked, '+S.charge+' of 3 charged':st==='ready'?'Unlocked':st==='knock'?'The '+nm.toLowerCase()+' is here':'The '+nm.toLowerCase()+' is in';
+  $('agP').textContent=st==='locked'?(left===1?'One more paragraph that says something specific unlocks an agent.':left+' more paragraphs that say something specific unlock an agent.'):st==='ready'?'A creature will come onto the page the next time you pause. You don’t choose when, or which one.':st==='knock'?'It’s sitting on paragraph '+(S.target?paraNo(S.target):'')+'. Click it to let it in, or shoo it.':'It’s reading paragraph '+(S.target?paraNo(S.target):'')+'. It won’t write for you.';
   stats();
   if(desk&&desk.window&&S.charge!==lastBadge){lastBadge=S.charge;desk.app.dock.setBadge(S.charge?String(S.charge):'').catch(()=>{})}
 }
-$('pill').onclick=()=>{showTab('agent');if(knockCard)knockCard.el.scrollIntoView({block:'center',behavior:'smooth'})};
+$('pill').onclick=()=>{showTab('agent');if(visit)visit.list[0].el.scrollIntoView({block:'center',behavior:'smooth'})};
 function stats(){const w=words(doc.innerText);$('wc').textContent=w+(w===1?' word':' words');$('wN').textContent=w;$('spN').textContent=S.charged;$('liN').textContent=S.letIn}
 function toc(){
   const hs=[...doc.querySelectorAll('h1,h2,h3')].filter(h=>h.textContent.trim());
@@ -895,7 +1039,7 @@ const MENUS=[
   {l:'Edit',items:[{l:'Undo',k:'⌘Z',f:()=>cmd('undo')},{l:'Redo',k:'⇧⌘Z',f:()=>cmd('redo')},'-',{l:'Cut',k:'⌘X',f:()=>cmd('cut')},{l:'Copy',k:'⌘C',f:()=>cmd('copy')},{l:'Paste',k:'⌘V',f:()=>toast('Use ⌘V. Pasted text won’t charge the agent.')},{l:'Paste from Another AI',dis:1},'-',{l:'Select All',k:'⌘A',f:()=>cmd('selectAll')}]},
   {l:'Insert',items:[blk('Heading','h2'),blk('Subheading','h3'),{l:'Bulleted List',f:()=>cmd('insertUnorderedList')},{l:'Numbered List',f:()=>cmd('insertOrderedList')},{l:'Horizontal Line',f:()=>cmd('insertHorizontalRule')},{l:'Date and Time',f:()=>cmd('insertText',new Date().toLocaleString(undefined,{dateStyle:'long',timeStyle:'short'}))},'-',{l:'AI-Generated Paragraph',dis:1},{l:'Inspirational Quote',dis:1},{l:'Stock Photo of a Lightbulb',dis:1}]},
   {l:'Format',items:[fmtI('Bold','bold','⌘B'),fmtI('Italic','italic','⌘I'),fmtI('Underline','underline','⌘U'),fmtI('Strikethrough','strikeThrough'),'-',blk('Title','h1'),blk('Heading','h2'),blk('Subheading','h3'),blk('Body','p'),blk('Quote','blockquote'),'-',fmtI('Align Left','justifyLeft'),fmtI('Centre','justifyCenter'),fmtI('Align Right','justifyRight'),fmtI('Justify','justifyFull'),'-',fmtI('Clear Formatting','removeFormat'),{l:'Show or Hide Format Bar',f:toggleFmt},'-',{l:'Make It Sound Smarter',dis:1},{l:'Add More Em Dashes',dis:1},{l:'Remove Your Voice',dis:1}]},
-  {l:'Agent',items:[{l:'How the Agent Works',f:()=>showTab('agent')},{l:'Summon an Agent',dis:1},{l:'Why Can’t I Summon One?',f:()=>sys('Agents can’t be summoned.','They knock when your writing has earned it, at a moment you don’t choose.','That’s the point. You keep writing; help shows up when it’s due.')},'-',{l:'Knock Now (for demos)',k:'⌘.',f:knockNow}]},
+  {l:'Agent',items:[{l:'How the Agent Works',f:()=>showTab('agent')},{l:'Summon an Agent',dis:1},{l:'Why Can’t I Summon One?',f:()=>sys('Agents can’t be summoned.','They come onto the page when your writing has earned it, at a moment you don’t choose.','That’s the point. You keep writing; help shows up when it’s due.')},'-',{l:'Visit Now (for demos)',k:'⌘.',f:knockNow}]},
   {l:'View',items:[{l:'Show or Hide Inspector',k:'⌥⌘I',f:toggleInsp},{l:'Show or Hide Format Bar',f:toggleFmt},{l:'Agent',f:()=>showTab('agent')},{l:'Outline',f:()=>showTab('out')},{l:'Session',f:()=>showTab('sess')},'-',{l:'Zoom In',k:'⌘+',f:()=>zoomBy(1)},{l:'Zoom Out',k:'⌘−',f:()=>zoomBy(-1)},'-',{l:'Enter Full Screen',k:'⌃⌘F',f:full}]},
   {l:'Window',items:[{l:'Minimize',k:'⌘M',f:mini},{l:'Zoom',f:full},'-',{l:'Bring All to Front',f:()=>toast('Everything is already in front of you.')}]},
   {l:'Help',items:[{l:'Ask an AI for Help',f:()=>{escaped();sys('Help from AI can’t be opened.','This Mac is in a locked writing session.','Try the Agent tab in the inspector. A person wrote it.')}},{l:'How It Works',f:()=>showTab('agent')}]}
@@ -945,7 +1089,7 @@ function bootUp(){
 }
 function bootDone(){clearTimeout(bootT);const boot=$('boot');if(boot.classList.contains('out'))return;boot.classList.add('out');setTimeout(()=>{boot.hidden=true;
   doc.focus();const f=doc.firstElementChild;if(f&&!doc.textContent.trim()){const r=document.createRange();r.setStart(f,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r)}
-  toast(S.state==='locked'?'Locked writing session started. Your own words charge the agent.':'Welcome back. An agent is unlocked and will knock soon.')},600)}
+  toast(S.state==='locked'?'Locked writing session started. Your own words charge the agent.':'Welcome back. An agent is unlocked and will visit soon.')},600)}
 $('boot').addEventListener('click',bootDone);
 document.addEventListener('keydown',e=>{if(!$('boot').hidden&&!$('boot').classList.contains('out')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bootDone()}});
 bootUp();
