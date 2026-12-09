@@ -85,15 +85,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rex q{display:block;font:15px/1.5 var(--serif);color:var(--ink);margin:0 0 6px}.rex q::before,.rex q::after{content:none}
 .rx{grid-row:1/3;grid-column:3;align-self:start;border:0;background:none;color:var(--mute);padding:0 2px;font-size:16px;line-height:1.2}
 .rx:hover{color:var(--red)}
-.leads{margin-top:18px;padding:12px 14px;background:var(--acs)}
+.leads{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .leads .eyebrow{color:var(--ac)}
-.leads ul{list-style:none;margin:6px 0 0;padding:0}
-.leads li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ac) 18%,transparent)}
+.leads .about{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+.leads ul{list-style:none;margin:8px 0 0;padding:0}
+.leads li{padding:14px 0;border-top:1px solid var(--line)}
 .leads li:first-child{border-top:0}
-.leads b{font-weight:600;font-size:13.5px}
-.leads span{grid-column:1;font-size:12.5px;color:var(--mute)}
-.leads .la{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:2px}
-.leads a{font-size:12.5px;font-weight:600;color:var(--ac);text-decoration:none;padding:6px 4px}
+.leads li>b{display:block;font:500 18px/1.3 var(--serif)}
+.leads .why{display:block;margin:3px 0 10px;font-size:13px;color:var(--mute)}
+.leads .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.leads .row .pri,.leads .row .sec{padding:9px 14px;font-size:13px}
+.leads a.sec{text-decoration:none;color:var(--ink)}
+.leads .src{margin:0 0 12px;padding:12px 0 0 14px;border-left:2px solid var(--ac)}
+.leads .src cite{display:block;font:600 11px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-style:normal}
+.leads .src .tt{display:block;margin:3px 0 8px;font:500 16px/1.3 var(--serif);color:var(--ink);text-decoration:none}
+.leads .src .ps{margin:0;font:16px/1.55 var(--serif)}.leads .src .ps p{margin:0 0 8px}
+.leads .src mark{background:color-mix(in srgb,var(--ac) 22%,transparent);color:inherit;box-shadow:0 2px 0 var(--ac)}
+.leads .src .ld,.leads .warn{font:12.5px/1.4 var(--ui);color:var(--mute);margin:6px 0 0}
 .leads button{border:0;background:none;color:var(--mute);font-size:15px;padding:4px}
 
 /* leads underlined inline */
@@ -353,7 +360,7 @@ function tidy(){
 /* ---------- references: you can only paste links ---------- */
 function asUrl(s){try{const u=new URL(/^www\./i.test(s)?'https://'+s:s);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:null}catch(e){return null}}
 function shortUrl(h){try{const u=new URL(h);let p=(u.pathname+u.search).replace(/\/$/,'');if(p.length>38)p=p.slice(0,37)+'…';return u.hostname.replace(/^www\./,'')+p}catch(e){return h}}
-function addRef(url){let i=S.refs.findIndex(r=>r.url===url);if(i<0){S.refs.push({url,note:''});i=S.refs.length-1;renderRefs(i)}return i+1}
+function addRef(url){let i=S.refs.findIndex(r=>r.url===url);if(i<0){S.refs.push({url,note:''});i=S.refs.length-1;renderRefs(i);if(desk&&desk.childProcess)pullRef(S.refs[i])}return i+1}
 function renum(fn){const tw=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/\s?\[(\d+)\]/g,(m,d)=>{const r=fn(+d);return r?m.replace(d,r):''})}
 function removeRef(i){S.refs.splice(i,1);const k=i+1;renum(d=>d===k?0:d>k?d-1:d);renderRefs();tidy();save()}
 function renderRefs(fresh){
@@ -366,10 +373,17 @@ function renderRefs(fresh){
     if(r.ex&&r.ex.length){const q=document.createElement('div');q.className='rex';q.innerHTML='<span>'+esc(r.title||'From the source')+'</span>'+r.ex.map(x=>'<q>'+esc(x)+'</q>').join('');li.appendChild(q)}
     li.querySelector('.rx').onclick=()=>removeRef(i);L.appendChild(li);
   });
-  const ld=$('leads'),txt=doc.textContent,loose=S.leads.map((l,i)=>[l,i]).filter(([l])=>!l.anchor||!txt.includes(l.anchor));
-  if(!loose.length){ld.innerHTML='';ld.className=''}
-  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the Interviewer, to check yourself</span><ul>'+loose.map(([l,i])=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
-    for(const b of ld.querySelectorAll('[data-d]'))b.onclick=()=>{S.leads.splice(+b.dataset.d,1);renderRefs();save()}}
+  const ld=$('leads');
+  if(!S.leads.length){ld.innerHTML='';ld.className=''}
+  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Related reading from the Interviewer</span>'+(S.about?'<p class="about"></p>':'')+'<ul></ul>';
+    if(S.about)ld.querySelector('.about').textContent='Picked for what your piece seems to be about: '+S.about+'.';
+    const ul=ld.querySelector('ul');
+    S.leads.forEach((l,i)=>{const li=document.createElement('li');
+      li.innerHTML='<b></b><span class="why"></span><div class="src" hidden></div><div class="row"><button class="pri ac" data-o>Open it here</button><a class="sec" target="_blank" rel="noopener noreferrer">Search the web</a><button class="lnk" data-x>Not useful</button></div>';
+      li.querySelector('b').textContent=l.q;li.querySelector('.why').textContent=l.why;li.querySelector('a').href='https://www.google.com/search?q='+encodeURIComponent(l.q);
+      li.querySelector('[data-o]').onclick=()=>{l.open=true;openSource(i,li)};
+      li.querySelector('[data-x]').onclick=()=>{S.leads.splice(i,1);renderRefs();save()};
+      ul.appendChild(li);if(l.src&&l.open)showSource(l,li)})}
   $('refHint').textContent=S.refs.length?'Paste another link anywhere on the page to cite it there.':'You can’t paste text here, only links. Paste one anywhere on the page and it’s cited at that spot.';
 }
 document.addEventListener('paste',e=>{
@@ -431,12 +445,10 @@ function gatherPanel(){
 async function fetchLeads(){
   if(S.leadsAsked||!sample)return;const text=filled().map(p=>p.textContent.trim()).join('\n');if(words(text)<12)return;S.leadsAsked=true;
   try{
-    const j=await askJ('A writer has just written these notes for a piece:\n'+text+'\n\nFind 3 things in their notes worth looking up: a place, person, event, idea or kind of thing they mention. For each, suggest one real, well known source or topic to search for: a book, essay, study, person, event or idea. Only suggest things you are sure exist. Do not write anything for their piece and do not state facts. "anchor" must be 1 to 5 words copied exactly, letter for letter, from their notes. JSON only: {"leads":[{"anchor":"exact words from the notes","q":"what to search for, max 8 words","why":"max 12 words, what it could give them"}]}. No em dashes.');
-    const all=doc.textContent;
-    const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({anchor:String(l&&l.anchor||'').trim(),q:clean(l&&l.q).slice(0,90),why:clean(l&&l.why).slice(0,120)})).filter(l=>l.q).map(l=>({...l,anchor:l.anchor&&all.includes(l.anchor)?l.anchor:''})).slice(0,3);
-    if(!L.length)return;S.leads=L;renderRefs();repaint();save();
-    const n=L.filter(l=>l.anchor).length;
-    toast(n?'The Interviewer underlined '+n+' things in your draft you could look up. Click one.':'The Interviewer left '+L.length+' leads under References.');
+    const j=await askJ('A writer has just answered three interview questions about a piece they are about to write. Their answers:\n'+text+'\n\nFirst work out what the piece is really about underneath: its question, tension or feeling, not its surface topics. Then suggest 3 real, well known works that connect to THAT: an essay, book, story, film, study or piece of history that shares its situation, its question or its feeling, so reading it would deepen the writer\'s own thinking. Never pick something just because it shares a word, a place or an object with their notes. Only suggest works you are sure exist, with an English Wikipedia article. Do not write anything for their piece. JSON only: {"about":"what the piece is about underneath, max 12 words","leads":[{"q":"title and creator","search":"Wikipedia article title","link":"how it connects to their story, max 18 words, addressed to them as you"}]}. No em dashes.');
+    const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({anchor:'',q:clean(l&&l.q).slice(0,90),search:clean(l&&l.search).slice(0,90),why:clean(l&&l.link).slice(0,160)})).filter(l=>l.q).slice(0,3);
+    if(!L.length)return;S.leads=L;S.about=clean(j.about).slice(0,120);renderRefs();save();
+    toast('The Interviewer left '+L.length+' related reads under References, picked for what your piece is about.');
   }catch(e){}
 }
 async function nextQ(){
@@ -653,7 +665,7 @@ function showSource(l,el){
   const s=l.src,a=el.querySelector('a.sec');
   if(s.real){
     const hl=s.ex[s.hl]||s.ex[0];
-    box.innerHTML='<cite>Wikipedia, fetched for you</cite><a class="tt" target="_blank" rel="noopener noreferrer"></a><div class="ps">'+s.ex.map((x,k)=>'<p>'+(k===s.hl?'<mark>'+esc(x)+'</mark>':esc(x))+'</p>').join('')+'</div><p class="warn">Quoted word for word. The highlight is the part closest to your sentence.</p>';
+    box.innerHTML='<cite>Wikipedia, fetched for you</cite><a class="tt" target="_blank" rel="noopener noreferrer"></a><div class="ps">'+s.ex.map((x,k)=>'<p>'+(k===s.hl?'<mark>'+esc(x)+'</mark>':esc(x))+'</p>').join('')+'</div><p class="warn">Quoted word for word. The highlight is where it meets your piece.</p>';
     const c=document.createElement('button');c.className='pri ac';c.textContent='Cite it';c.dataset.c='';el.querySelector('.row').prepend(c);
     const t=box.querySelector('a.tt');t.textContent=s.title+' ↗';t.href=s.url+'#:~:text='+frag(hl);
     if(a)a.remove();
@@ -670,7 +682,8 @@ function citeLead(l){
   if(i<0){S.refs.push({url:s.url,note:'',title:s.title,ex:s.ex.slice(0,3)});i=S.refs.length-1}
   const n=i+1,p=l.anchor&&filled().find(p=>p.textContent.includes(l.anchor));
   if(p&&!p.textContent.includes(l.anchor+' ['+n+']')){const e=p.textContent.indexOf(l.anchor)+l.anchor.length,rg=rangeAt(p,e,e);if(rg){rg.insertNode(document.createTextNode(' ['+n+']'));p.normalize()}}
-  renderRefs(i);closeLead();save();toast('Cited as ['+n+']. The excerpts are under References.');
+  const k=S.leads.indexOf(l);if(k>=0)S.leads.splice(k,1);
+  renderRefs(i);closeLead();save();toast('Added as ['+n+']. Type ['+n+'] in your draft where it belongs.');
 }
 /* Real fetching needs the desktop app: a claude.ai page may not reach other sites, but the installed app can run curl. */
 function curl(url){return new Promise((res,rej)=>{let out='';const c=desk.childProcess.spawn('curl',['-sL','--max-time','15','-A','YourOwnWords/1.0 (writing tool)',url]);
@@ -683,27 +696,41 @@ async function fetchWiki(q){
   if(!sents.length)throw new Error('empty');
   return {title:pg.title,url:pg.fullurl||'https://en.wikipedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_')),sents};
 }
+/* A link you paste: in the desktop app, fetch the page and keep the lines that meet your piece. */
+async function pullRef(r){
+  try{
+    const html=await curl(r.url),tm=html.match(/<title[^>]*>([^<]*)<\/title>/i);
+    const ent=t=>t.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;|&rsquo;|&lsquo;/g,"'").replace(/&ldquo;|&rdquo;/g,'"').replace(/&mdash;|&ndash;/g,', ').replace(/&#\d+;|&\w+;/g,' ');
+    const body=ent(html.replace(/<(script|style|nav|header|footer|aside|noscript|svg|form)[\s\S]*?<\/\1>/gi,' ').replace(/<\/(p|h\d|li|div|br)>/gi,'\n').replace(/<[^>]+>/g,' ')).replace(/[ \t]+/g,' ');
+    const sents=(body.match(/[^.!?\n]+[.!?]+(?=\s|$)/g)||[]).map(x=>x.trim()).filter(x=>{const n=x.split(' ').length;return n>=8&&n<=60}).slice(0,90);
+    if(!sents.length)return;let ks=null;
+    if(sample){try{const j=await askJ('A writer cited this page in their piece. What the piece is about: '+(S.about||'')+'\nTheir draft so far:\n'+gist()+'\n\nNumbered sentences from the page:\n'+sents.map((x,k)=>k+'. '+x).join('\n')+'\n\nPick the 2 or 3 sentences that connect most to what their piece is about, in page order. Do not write anything else. JSON only: {"pick":[numbers]}');ks=(j.pick||[]).map(Number).filter(k=>sents[k]).slice(0,3)}catch(e){}}
+    if(!ks||!ks.length)ks=sents.map((x,k)=>[overlap(gist(),x),k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);
+    r.title=tm?ent(tm[1]).trim().slice(0,120):'';r.ex=ks.map(k=>sents[k]);if(S.refs.includes(r)){renderRefs();save()}
+  }catch(e){}
+}
+function gist(){return filled().map(p=>p.textContent.trim()).join('\n').slice(0,1500)}
 function overlap(a,b){const w=t=>new Set(t.toLowerCase().match(/[a-z]{4,}/g)||[]),A=w(a);let n=0;for(const x of w(b))if(A.has(x))n++;return n}
 async function openSource(i,el){
   const l=S.leads[i];if(!l)return;const box=el.querySelector('.src'),o=el.querySelector('[data-o]');
-  const at=l.anchor&&filled().find(p=>p.textContent.includes(l.anchor)),ctx=at?at.textContent.trim():'';
+  const ctx=gist();
   box.hidden=false;o.disabled=true;
   if(desk&&desk.childProcess){
     box.innerHTML='<p class="ld">Fetching from Wikipedia…</p>';
     try{
-      const w=await fetchWiki(l.q);let pick=null;
-      if(sample){try{const j=await askJ('A writer wrote this sentence: "'+ctx+'"\nThey are looking up: '+l.q+'\nHere are numbered sentences from the Wikipedia article "'+w.title+'":\n'+w.sents.map((x,k)=>k+'. '+x).join('\n')+'\n\nPick the 2 or 3 sentences most useful to this writer, in article order, and say which one relates most closely to their sentence. Do not write anything else. JSON only: {"pick":[numbers],"best":number}');
+      const w=await fetchWiki(l.search||l.q);let pick=null;
+      if(sample){try{const j=await askJ('A writer is working on a piece. What it is about: '+(S.about||'')+'\nTheir draft so far:\n'+ctx+'\n\nThey are reading about: '+l.q+' ('+l.why+')\nHere are numbered sentences from the Wikipedia article "'+w.title+'":\n'+w.sents.map((x,k)=>k+'. '+x).join('\n')+'\n\nPick the 2 or 3 sentences that connect most to what their piece is about (its situation, question or feeling, not shared words), in article order, and say which one connects most. Do not write anything else. JSON only: {"pick":[numbers],"best":number}');
         const ks=(j.pick||[]).map(Number).filter(k=>w.sents[k]).slice(0,3);if(ks.length)pick={ks,best:Math.max(0,ks.indexOf(Number(j.best)))}}catch(e){}}
       if(!pick){const ks=w.sents.map((x,k)=>[overlap(ctx+' '+l.q,x),k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);pick={ks,best:0}}
-      l.src={real:true,title:w.title,url:w.url,ex:pick.ks.map(k=>w.sents[k]),hl:pick.best};save();if(lpop&&lpop.el===el)showSource(l,el);return;
+      l.src={real:true,title:w.title,url:w.url,ex:pick.ks.map(k=>w.sents[k]),hl:pick.best};save();if(el.isConnected)showSource(l,el);return;
     }catch(e){box.innerHTML='<p class="ld">Couldn’t reach Wikipedia. Trying the Interviewer’s memory…</p>'}
   }
   if(!sample){box.innerHTML='<p class="ld">The Interviewer is offline here. Search the web instead.</p>';return}
   if(!desk||!desk.childProcess)box.innerHTML='<p class="ld">Opening it…</p>';
   try{
-    const j=await askJ('A writer is researching for their own piece. Give them background to READ, not text to use.\nTopic to look up: '+l.q+'\nTheir sentence that raised it: "'+ctx+'"\n\nName one real, well known source on this topic (an encyclopedia entry, book, essay or study you are sure exists). Then write a factual passage of 3 to 5 sentences of background on the topic, as that kind of source would, plain and neutral. Only facts you are confident in; if unsure, say less. Do not mention the writer, do not suggest wording, do not write in their voice. "hl" must be one sentence copied exactly from your passage: the one most related to their sentence. JSON only: {"kind":"Encyclopedia|Book|Essay|Study","title":"source title and author if any","passage":"...","hl":"exact sentence from passage"}. No em dashes.');
+    const j=await askJ('A writer is researching for their own piece. Give them background to READ, not text to use.\nWork to describe: '+l.q+'\nWhat their piece is about: '+(S.about||'')+'\nTheir draft so far: "'+ctx+'"\n\nName one real, well known source on this topic (an encyclopedia entry, book, essay or study you are sure exists). Then write a factual passage of 3 to 5 sentences of background on the topic, as that kind of source would, plain and neutral. Only facts you are confident in; if unsure, say less. Do not mention the writer, do not suggest wording, do not write in their voice. "hl" must be one sentence copied exactly from your passage: the one that connects most to what their piece is about. JSON only: {"kind":"Encyclopedia|Book|Essay|Study","title":"source title and author if any","passage":"...","hl":"exact sentence from passage"}. No em dashes.');
     const src={kind:clean(j.kind).slice(0,20),title:clean(j.title).slice(0,120),passage:String(j.passage||'').replace(/\s+/g,' ').trim().slice(0,900),hl:String(j.hl||'').replace(/\s+/g,' ').trim()};
-    if(!src.passage)throw 0;l.src=src;save();if(lpop&&lpop.el===el)showSource(l,el);
+    if(!src.passage)throw 0;l.src=src;save();if(el.isConnected)showSource(l,el);
   }catch(e){box.innerHTML='<p class="ld">Couldn’t open it. Search the web instead.</p>';if(o)o.disabled=false}
 }
 
