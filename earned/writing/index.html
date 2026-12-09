@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A word processor styled like a 2019 Mac app on a desert wallpaper, with a menu bar, a toolbar, a format bar, an inspector and a dock of blocked AI apps that refuse to open with a joke. The AI agent starts locked. Each paragraph you write that says something specific charges it; after three charges a soft, grainy creature (a caterpillar copy editor, a frog cutter, a butterfly narrative writer or a salamander critic) crawls, hops, flutters or scurries onto the page at a moment you don't choose. Let it in and it reads only that paragraph through a keyhole, seals its answer in an envelope until you answer first, suggests tracked edits, or argues with another creature while you decide. Every AI token is counted. It can be installed as a desktop app.">
+<meta name="claude:search" content="A word processor styled like a 2019 Mac app on a desert wallpaper, with a menu bar, a toolbar, a format bar, an inspector and a dock of blocked AI apps that refuse to open with a joke. The AI agent starts locked. Every paragraph you finish charges it, shown as a purple glow beside the paragraph, with no AI judging your writing. After three charges a soft, grainy creature (a caterpillar copy editor, a frog cutter, a butterfly narrative writer or a salamander critic) crawls, hops, flutters or scurries onto a paragraph. Let it in and you point first: tap the weakest sentence, the best opening or the words to cut, while the creature makes its own pick in secret. Then you see both and decide what happens to your text. It never writes for you, and every AI token is counted. It can be installed as a desktop app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool with a wink: a 2019 Mac word processor that is very serious about keeping AI out
    IDEA macOS Mojave: desert wallpaper, translucent menu bar, unified toolbar, format bar, inspector, dock, alert sheets, notification banners
    PICTURE one window holding a white page; agents are line-drawn characters who knock in the margin
-   COLOUR Mojave greys for chrome, system blue for the agent and focus, warm dune colours behind, ink on white for the page
+   COLOUR Mojave greys for chrome, purple for the agent, its glow and focus, warm dune colours behind, ink on white for the page
    TYPE Inter Tight for the interface, EB Garamond for the writing
    LAYOUT menu bar 24px; window inset on the wallpaper; toolbar, format bar, then page with margin and inspector; dock below */
 :root{color-scheme:light dark;--ui:"Inter Tight",-apple-system,BlinkMacSystemFont,sans-serif;--serif:"EB Garamond",Georgia,serif;
---chrome:light-dark(#ececec,#2c2c2c);--tb1:light-dark(#ebe9eb,#3e3c3e);--tb2:light-dark(#d4d2d4,#323032);--line:light-dark(#c4c4c4,#151515);--canvas:light-dark(#e3e3e3,#1d1d1d);--page:light-dark(#ffffff,#262626);--ink:light-dark(#1d1d1f,#e9e9eb);--mute:light-dark(#6e6e73,#98989d);--soft:light-dark(#f6f6f6,#303030);--btn1:light-dark(#ffffff,#626262);--btn2:light-dark(#f1f1f1,#555555);--blue:light-dark(#0a7aff,#0a84ff);--hl:light-dark(#fff1b8,#5c4d17);--note:light-dark(#f7c600,#d4a900);
+--chrome:light-dark(#ececec,#2c2c2c);--tb1:light-dark(#ebe9eb,#3e3c3e);--tb2:light-dark(#d4d2d4,#323032);--line:light-dark(#c4c4c4,#151515);--canvas:light-dark(#e3e3e3,#1d1d1d);--page:light-dark(#ffffff,#262626);--ink:light-dark(#1d1d1f,#e9e9eb);--mute:light-dark(#6e6e73,#98989d);--soft:light-dark(#f6f6f6,#303030);--btn1:light-dark(#ffffff,#626262);--btn2:light-dark(#f1f1f1,#555555);--blue:light-dark(#7547d9,#a68af5);--hl:light-dark(#fff1b8,#5c4d17);--note:light-dark(#f7c600,#d4a900);
 --sky1:light-dark(#f7dcc4,#141b2b);--sky2:light-dark(#ebb48f,#2a2f47);--d1:light-dark(#dfa279,#3b3c57);--d2:light-dark(#c98058,#2c2c43);--d3:light-dark(#a9603e,#1f1f31);--d4:light-dark(#86452b,#151523)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -124,13 +124,17 @@ body.nofmt .fmtbar{display:none}
 #doc hr{border:0;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);margin:28px 0}
 #doc a{color:var(--blue)}
 #doc [data-ph]::before{content:attr(data-ph);position:absolute;color:var(--mute);opacity:.55;pointer-events:none;font-style:normal}
-#doc [data-ch]::before{content:"";position:absolute;right:100%;margin-right:18px;top:.5em;width:6px;height:13px;border-radius:2px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)}
-#doc li[data-ch]::before{margin-right:48px}
-#doc [data-ch="1"]::before{background:var(--blue);border-color:var(--blue)}
-#doc [data-ch="…"]::before{animation:blinkc .8s ease-in-out infinite}
-@keyframes blinkc{50%{opacity:.2}}
+/* the charge: a purple glow beside each paragraph that grows as you write it */
+#doc :is([data-f],[data-ch]:not([data-ch="0"]))::before{content:"";position:absolute;right:100%;margin-right:20px;top:.3em;bottom:.3em;width:4px;border-radius:4px;background:var(--blue);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.8,.3,1),opacity .5s,box-shadow .5s}
+#doc li:is([data-f],[data-ch])::before{margin-right:50px}
+#doc [data-f]::before{opacity:.3}
+#doc [data-f="1"]::before{transform:scaleY(.25)}#doc [data-f="2"]::before{transform:scaleY(.5)}#doc [data-f="3"]::before{transform:scaleY(.75)}
+#doc [data-ch="1"]::before,#doc [data-ch="2"]::before{opacity:1;box-shadow:0 0 9px 1px color-mix(in srgb,var(--blue) 50%,transparent)}
+#doc [data-ch="2"]::before{width:7px}
+#doc .lit::before{animation:lit 1.2s ease-out}
+@keyframes lit{30%{box-shadow:0 0 22px 7px color-mix(in srgb,var(--blue) 75%,transparent)}}
 #doc [data-note]::after{content:attr(data-note);display:block;margin-top:6px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--ink) 25%,transparent);font:500 12.5px/1.45 var(--ui);font-style:normal;color:var(--mute);user-select:none;pointer-events:none;text-transform:none;letter-spacing:0}
-#doc .hl{background:var(--hl);box-shadow:-8px 0 0 var(--hl),8px 0 0 var(--hl);transition:background .3s}
+#doc .hl{background:color-mix(in srgb,var(--blue) 9%,transparent);box-shadow:-8px 0 0 color-mix(in srgb,var(--blue) 9%,transparent),8px 0 0 color-mix(in srgb,var(--blue) 9%,transparent);transition:background .3s}
 .sug{white-space:pre-wrap;border-radius:3px;transition:background .2s}
 .sug del{color:#c62d1f;text-decoration:line-through;text-decoration-thickness:1.5px}
 .sug ins{text-decoration:none;color:var(--blue);border-bottom:1.5px solid var(--blue)}
@@ -287,51 +291,61 @@ body.nofmt .fmtbar{display:none}
 .v-story .vb{transform:rotate(-12deg)}
 .visitor:not(.moving):hover .vb{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--blue) 45%,transparent))}
 .v-cut.working .vb{animation:bob .5s ease-in-out infinite}
+.visitor.working{pointer-events:none;translate:0 -30px;transition:translate .6s ease-out}
 @keyframes bob{50%{translate:0 -4px}}
 .bub{position:absolute;left:86%;top:-2px;width:min(232px,62vw);background:var(--page);border-radius:4px 16px 16px 16px;padding:12px 14px 12px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.1);opacity:0;transform:translateY(8px) scale(.94);transform-origin:top left;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;cursor:default;z-index:2}
 .bub.on{opacity:1;transform:none;pointer-events:auto}
 .bub b{display:block;font:600 13px/1.2 var(--ui)}.bub small{display:block;font-size:11.5px;color:var(--mute)}
 .bub p{margin:6px 0 10px;font:17px/1.35 var(--serif)}
 .bub .ba{display:flex;gap:4px;align-items:center}
+@container (max-width:760px){.bub{left:auto;right:0;top:92%;transform-origin:top right}}
 /* margin cards, softer */
-.cmt{border-left:0;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06);padding:12px 16px 14px;margin-top:32px}
-.cmt .h{display:flex;align-items:flex-end;gap:8px;margin:-46px 0 8px -6px}
+.cmt{border-left:0;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06);padding:12px 16px 14px;transition:top .3s,opacity .3s}
+.cmt .h{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .cmt .h .who{display:flex;flex:none}
-.cmt .h .cr{width:64px;height:64px}
-.cmt.two .h .cr+.cr{margin-left:-18px}
-.cmt .h>div{padding-bottom:3px}
+.cmt .h .cr{width:44px;height:44px}
 .cmt .h b{font-size:13.5px}
 .cmt .msg{font:17.5px/1.4 var(--serif)}
 .cmt.reading .h .who{animation:hop .7s ease-in-out infinite}
-.cmt.done{opacity:.6;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
-.cmt .acts{margin-top:10px}
+.cmt.done{opacity:1}
+.cmt.done .acts.keep{display:flex}
+.cmt .acts{margin-top:12px;align-items:center}
+.cmt.mini{opacity:.7;padding:8px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
+.cmt.mini :is(.msg,.acts,.seal){display:none}
+.cmt.mini .h{margin:0}.cmt.mini .h .cr{width:28px;height:28px}
 .cmt .acts button,.bub button,.env .open{border-radius:999px;min-height:28px;padding:0 14px;font-size:12.5px}
 .cmt .acts .ok,.bub .ok,.env .open{background:var(--ink);border-color:var(--ink);color:var(--page);box-shadow:none}
 .cmt .acts .ghost,.bub .ghost{background:none;border-color:transparent;box-shadow:none;color:var(--mute);padding:0 8px}
 .cmt .acts .ghost:hover,.bub .ghost:hover{color:var(--ink)}
+.cmt .acts .alt{background:none;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);color:var(--ink);box-shadow:none}
+.cmt .acts .alt:hover{border-color:var(--ink)}
+.bub i{display:block;margin:-4px 0 11px;font:500 11.5px/1.35 var(--ui);font-style:normal;color:var(--blue)}
+/* the sealed pick: the creature chooses at the same time, but you only see it after you tap */
+.seal{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 8%,var(--soft))}
+.seal>.cr{width:40px;height:40px;flex:none}
+.seal .st{flex:1}
+.seal .sb{display:grid;gap:5px;margin-bottom:7px;filter:blur(2px)}
+.seal .sb i{display:block;height:7px;border-radius:4px;background:color-mix(in srgb,var(--blue) 30%,transparent);animation:think 1.2s ease-in-out infinite alternate}
+.seal .sb i:nth-child(2){animation-delay:.2s}.seal .sb i.s{width:58%;animation-delay:.4s}
+.seal.ready .sb i{animation:none}
+@keyframes think{to{opacity:.35}}
+.seal small{display:block;font-size:11.5px;line-height:1.35;color:var(--mute)}
+.seal .why{margin:0;font:16.5px/1.38 var(--serif);animation:unseal .7s ease-out}
+.seal .why+small{margin-top:4px}
+@keyframes unseal{from{filter:blur(7px);opacity:0}}
+/* pointing at your own sentences */
+.picks{position:absolute;inset:0;pointer-events:none;z-index:5}
+.hit{all:unset;position:absolute;box-sizing:border-box;border-radius:5px;pointer-events:none}
+.hit.can{pointer-events:auto;cursor:pointer;background:color-mix(in srgb,var(--blue) 6%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--blue) 35%,transparent);transition:background .15s}
+.hit.can.hov,.hit.can:focus-visible{background:color-mix(in srgb,var(--blue) 18%,transparent);box-shadow:inset 0 -2px 0 var(--blue)}
+.hit.mine{background:color-mix(in srgb,var(--blue) 15%,transparent);box-shadow:inset 0 -2.5px 0 var(--blue)}
+.hit.its{outline:2px dashed color-mix(in srgb,var(--ink) 50%,transparent);outline-offset:1px}
+.hit .tag{position:absolute;left:-2px;bottom:100%;margin-bottom:3px;display:flex;align-items:center;gap:2px;height:20px;padding:0 7px;border-radius:10px;background:var(--blue);color:#fff;font:600 11px/20px var(--ui);white-space:nowrap}
+.hit.its:not(.mine) .tag{background:var(--page);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 2px 6px rgba(0,0,0,.12);padding:0 8px 0 2px}
+.hit .tag b{font-weight:600}
+.hit .tag .cr{width:22px;height:22px;margin:-2px 0}
 .sgi{border-radius:10px}
-/* the sealed envelope */
-.env{margin-top:12px}
-.envl{position:relative;height:86px;border-radius:8px;background:linear-gradient(#fbf6e8,#f0e4c6);box-shadow:inset 0 0 0 1px rgba(90,70,20,.14);perspective:500px}
-.envl .flap{position:absolute;left:0;right:0;top:0;height:64%;background:linear-gradient(#f7eed8,#e9dab4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease-in-out;border-radius:8px 8px 0 0}
-.envl .wax{position:absolute;left:50%;top:64%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#f07a6b,#b2261c 62%,#8e1a13);box-shadow:0 1px 3px rgba(0,0,0,.3),inset 0 0 0 3px rgba(0,0,0,.08);transition:opacity .3s,transform .3s}
-.envl .lbl{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:600 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#8a7650}
-.env.typing .wax{animation:wob .45s}
-@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
-.env.open .flap{transform:rotateX(180deg)}.env.open .wax{opacity:0;transform:scale(1.4)}
-.env textarea{display:block;margin-top:10px;width:100%;border:0;border-radius:10px;background:var(--soft);padding:10px 12px;font:17px/1.4 var(--serif);color:var(--ink);resize:none;box-shadow:none}
-.env textarea:focus{outline:2px solid color-mix(in srgb,var(--blue) 50%,transparent)}
-.env .open{margin-top:8px}
-.pick{display:grid;gap:8px;margin-top:10px}
-.pick button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 12px 10px;border-radius:12px;background:var(--soft);cursor:pointer;border:1.5px solid transparent;transition:border-color .15s,background .15s}
-.pick button:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
-.pick button:focus-visible{outline:2px solid var(--blue)}
-.pick button.won{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--page))}
-.pick button:disabled:not(.won){opacity:.5;cursor:default}
-.pick small{display:flex;align-items:center;gap:6px;font:600 11px var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-.pick small .cr{width:24px;height:24px}
-.pick p{margin:3px 0 0;font:16.5px/1.35 var(--serif)}
-@media(prefers-reduced-motion:reduce){.cr *,.cmt.reading .h .who,.visitor .vb{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.cr *,.cmt.reading .h .who,.visitor .vb,.seal .sb i,.seal .why,#doc .lit::before{animation:none!important}}
 /* installed app: the real window, menu bar and Dock take over */
 html.native .wallpaper,html.native .menubar,html.native .dock,html.native .lights{display:none}
 html.native .window{inset:0;border-radius:0;box-shadow:none}
@@ -428,10 +442,10 @@ html.native #toast{top:12px}
         <p class="sub" id="stRule"></p>
         <h3>How it works</h3>
         <ol class="how">
-          <li><b>Write as normal.</b> When you pause, Claude reads each paragraph. A blue mark in the left margin means it <b>charged</b> the agent: it says something specific, in your own words. A grey note says why when it doesn’t.</li>
-          <li><b>Three charges unlock one agent.</b> The next time you pause, a creature comes onto the page: the caterpillar crawls, the frog hops, the butterfly flutters, the salamander scurries. You don’t choose when. Which one depends on your stage.</li>
-          <li><b>Click it to let it in, or shoo it.</b> It sees one paragraph through a <b>keyhole</b>, never the whole draft. It never writes for you. It seals its answer in an <b>envelope</b> you open only after answering yourself, or suggests edits you accept one by one. Sometimes <b>two agents disagree</b>, and you decide.</li>
-          <li><b>Every AI call is counted</b> in tokens, in the toolbar.</li>
+          <li><b>Write as normal.</b> Every paragraph you finish charges the agent. A purple glow grows beside it as you write. No AI reads your draft to decide. Going back to rewrite a paragraph charges it again.</li>
+          <li><b>Three charges bring one creature</b> onto the page, at a moment you don’t choose. The caterpillar crawls, the frog hops, the butterfly flutters, the salamander scurries.</li>
+          <li><b>Let it in and you point first.</b> Tap the sentence you think is weakest, or the one the paragraph should open with, or the one with words to cut. Its own pick stays hidden until you tap. Then you see both, and you decide what happens to your text. It never writes for you.</li>
+          <li><b>It sees one paragraph</b>, never the whole draft, and every AI token is counted in the toolbar.</li>
         </ol>
         <h3>Who might visit</h3>
         <div class="cast" id="cast"></div>
@@ -448,7 +462,7 @@ html.native #toast{top:12px}
         <div class="kv"><span>Paragraphs that charged</span><b id="spN">0</b></div>
         <div class="kv"><span>Agents let in</span><b id="liN">0</b></div>
         <h3 style="margin-top:16px">AI tokens</h3>
-        <div class="kv"><span>Reading paragraphs</span><b id="tkC">0</b></div>
+        <div class="kv"><span>Charging (no AI)</span><b id="tkC">0</b></div>
         <div class="kv"><span>Agents</span><b id="tkA">0</b></div>
         <div class="kv"><span>A chatbot, pasting this draft after each paragraph</span><b id="tkE">0</b></div>
         <p class="sub" style="font-size:11.5px;margin-top:6px">Estimate for a chat assistant you paste the draft into after each paragraph: each turn re-reads its instructions, the conversation so far and the whole draft, then replies.</p>
@@ -472,7 +486,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').replace(/[.\s]+$/,'');
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const NEED=3,MIN_WORDS=12;
-const PLAIN=' Write like a sharp human editor, in plain words. Point at something specific in their text. No em dashes, no lists, no praise, no filler, no quotation marks around your answer.';
 let sample=null,desk=null,lastBadge=null;
 
 /* ---------- the cast: four soft, grainy creatures ---------- */
@@ -491,18 +504,16 @@ const ART={
     return '<g filter="url(#fz)">'+legs+MIRX(legs)+'<g class="tail"><path d="M50 62C54 74 60 80 56 88" stroke="#161616" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M56 88C52 95 42 95 40 89" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="57" cy="80" r="2.2" fill="url(#gSpot)"/></g><path d="M50 22C52 36 47 48 50 62" stroke="#161616" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="19" rx="11" ry="10" fill="#161616"/><circle cx="47" cy="31" r="3" fill="url(#gSpot)"/><circle cx="53" cy="42" r="3.4" fill="url(#gSpot)"/><circle cx="47.5" cy="52" r="2.8" fill="url(#gSpot)"/><circle cx="52.5" cy="62" r="2.4" fill="url(#gSpot)"/><g class="eyes"><ellipse cx="45" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="55" cy="16" rx="3.6" ry="5.2" fill="#fff"/><ellipse cx="45.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/><ellipse cx="55.4" cy="17.6" rx="1.7" ry="2.7" fill="#111"/></g></g>'})()
 };
 const A={
-  copy:{name:'Caterpillar',role:'Copy editor',job:'Nibbles typos and grammar',knock:'I nibbled a typo or two in here.'},
-  cut:{name:'Frog',role:'Cutter',job:'Snaps off one thing to delete',knock:'I could snap a few words off this.'},
-  story:{name:'Butterfly',role:'Narrative writer',job:'Suggests one story move',knock:'I have an idea about the order here.',
-    p:'You are the Narrative writer. Suggest ONE story move for the paragraph below: what to reveal, hold back, reorder, or where the tension should sit. Do not write any prose for them. At most 24 words.'},
-  critic:{name:'Salamander',role:'Critic',job:'Names the weakest spot',knock:'I found the weak spot. Want to hear it?',
-    p:'You are the Critic. Name the weakest spot in the paragraph below and say why, bluntly but fairly. Never rewrite it. At most 22 words.'}
+  copy:{name:'Caterpillar',role:'Copy editor',job:'Nibbles your typos. You accept or reject each one'},
+  cut:{name:'Frog',role:'Cutter',job:'Asks which words you would cut, then shows its own cut'},
+  story:{name:'Butterfly',role:'Narrative writer',job:'Asks which sentence the paragraph should open with'},
+  critic:{name:'Salamander',role:'Critic',job:'Asks you to find the weakest sentence, then shows its pick'}
 };
 const POOL=Object.keys(A);
 const svg=k=>'<svg class="cr cr-'+k+'" viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg>';
 $('cast').innerHTML=POOL.map(k=>'<div>'+svg(k)+'<b>'+A[k].name+'</b><span>'+A[k].role+'. '+A[k].job+'.</span></div>').join('');
 
-const S={charge:0,state:'locked',charged:0,knocks:0,letIn:0,turned:0,accepted:0,rejected:0,aiWords:0,escapes:0,t0:Date.now(),knockAt:0,cur:null,target:null,lastAgent:null,log:[],ks:[],tokens:0,tokCheck:0,tokAgent:0,revised:0,envOpened:0,envMine:0,envTheirs:0,duels:0,neither:0,stage:null};
+const S={charge:0,state:'locked',charged:0,knocks:0,letIn:0,turned:0,accepted:0,rejected:0,aiWords:0,escapes:0,t0:Date.now(),knockAt:0,cur:null,target:null,lastAgent:null,log:[],ks:[],tokens:0,tokCheck:0,tokAgent:0,revised:0,pointed:0,agreed:0,keptMine:0,tookTheirs:0,stage:null};
 const doc=$('doc'),margin=$('margin');
 const SC=new WeakMap(),visited=new WeakSet(),pasted=new WeakSet();
 let toastT;function toast(m){const t=$('toast');$('toastT').textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
@@ -540,13 +551,13 @@ doc.addEventListener('input',()=>{
     if(!r){delete b.dataset.ch;delete b.dataset.note;if(b!==S.target)b.classList.remove('hl');continue}
     if(r.text!==b.textContent&&!r.ch){delete b.dataset.ch;delete b.dataset.note}
   }
-  placeholders();syncTitle();paint();layout();toc();clearTimeout(saveT);saveT=setTimeout(save,400);
+  fill();placeholders();syncTitle();paint();layout();toc();clearTimeout(saveT);saveT=setTimeout(save,400);
 });
 doc.addEventListener('paste',e=>{
   e.preventDefault();const before=new Set(blocks());
   document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
   for(const b of blocks())if(!before.has(b)||b===curBlock)pasted.add(b);
-  toast('Pasted text won’t charge the agent. We noticed.');
+  toast('Pasted text won’t charge the agent. We noticed.');fill();
 });
 document.addEventListener('selectionchange',()=>{
   const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode;if(!n||!doc.contains(n))return;
@@ -584,12 +595,17 @@ function localEdits(k,t){
   const sp=t.match(/\S  +\S/);if(sp&&edits.length<3)edits.push({find:sp[0],replace:sp[0].replace(/ +/,' '),why:'Double space'});
   return{edits,note:edits.length?'Small fixes. Accept the ones you agree with.':'No typos I can see. Read the longest sentence out loud.'};
 }
-function localCheck(t){
-  const caps=(t.match(/(?<=[a-z,] )[A-Z][a-z]+/g)||[]).length,nums=(t.match(/\d/g)||[]).length,longw=(t.match(/[a-zA-Z]{8,}/g)||[]).length,gen=(t.match(GENERIC)||[]).length;
-  const c=caps+Math.min(nums,2)+longw*.5-gen*1.2,ch=c>=2.5;
-  const sl=words(t)/Math.max(1,(t.match(/[.!?]+/g)||[]).length);
-  const agent=localEdits('copy',t).edits.length?'copy':sl>24?'cut':['critic','story'][Math.floor(Math.random()*2)];
-  return{ch,why:ch?'concrete detail':'too general',tip:ch?'':'Swap one general line for a real moment: a place, a name, a day, a thing you saw.',agent,reason:A[agent].knock};
+/* sentences, so you can point at one */
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+/* what a creature picks when Claude isn't there */
+function localPick(k,ss){
+  const gen=s=>(s.match(GENERIC)||[]).length,conc=s=>(s.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length;
+  const sc=ss.map((x,i)=>({i,g:gen(x.s),c:conc(x.s),w:words(x.s)}));
+  if(k==='story'){const b=sc.slice(1).sort((a,b)=>b.c-a.c||a.g-b.g)[0]||sc[0];return{idx:b.i,why:b.c?'It has the most concrete detail. Start where the reader can see something.':'It is the clearest thought here. Open with it and let the rest explain it.'}}
+  const w=sc.slice().sort((a,b)=>(b.g-b.c)-(a.g-a.c)||b.w-a.w)[0],s=ss[w.i].s;
+  if(k==='cut'){const pad=s.match(/\b(really|very|just|actually|basically|kind of|sort of|in a way|quite|truly|simply)\b/i);return{idx:w.i,find:pad?pad[0]:s,why:pad?'“'+pad[0]+'” only softens the sentence.':'The paragraph already says this somewhere else.'}}
+  const g=(s.match(GENERIC)||[])[0];
+  return{idx:w.i,why:g?'It leans on “'+g.toLowerCase()+'” where the rest of the paragraph is concrete.':'It is the longest sentence and the least specific one.'};
 }
 /* ---------- tokens: every AI call is counted, out loud ---------- */
 const tk=s=>Math.ceil(String(s||'').length/4);
@@ -604,67 +620,66 @@ function chatEstimate(){let draft=0,hist=0,est=0;for(const b of blocks()){const 
 
 /* ---------- stages: the reward follows the writing process ---------- */
 const STAGES={
-  draft:{name:'Drafting',pool:['critic','story'],rule:'New paragraphs that say something specific charge the agent. The Salamander (critic) and the Butterfly (narrative writer) visit.'},
-  shape:{name:'Shaping',pool:['story','cut','critic'],rule:'Headings that name a part charge too. The Butterfly, the Frog (cutter) and the Salamander visit.'},
-  polish:{name:'Polishing',pool:['copy','cut'],rule:'Rewriting a weak paragraph until it charges counts. The Caterpillar (copy editor) and the Frog visit.'}
+  draft:{name:'Drafting',pool:['critic','story'],rule:'Every paragraph you finish charges the agent. The Salamander (critic) and the Butterfly (narrative writer) visit.'},
+  shape:{name:'Shaping',pool:['story','cut','critic'],rule:'Headings charge too. The Butterfly, the Frog (cutter) and the Salamander visit.'},
+  polish:{name:'Polishing',pool:['copy','cut'],rule:'Going back to rewrite a paragraph charges too. The Caterpillar (copy editor) and the Frog visit.'}
 };
-const stage=()=>S.charged>=7||S.revised>=2?'polish':S.charged>=3?'shape':'draft';
-function addCharge(msg){
+const stage=()=>S.charged>=6||S.revised>=2?'polish':S.charged>=3?'shape':'draft';
+function addCharge(b,msg){
   S.charged++;
+  if(b){b.classList.remove('lit');void b.offsetWidth;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),1300)}
   if(S.state==='locked'){S.charge=Math.min(NEED,S.charge+1);fly('Charged '+S.charge+' of 3: '+msg);if(S.charge>=NEED)ready()}
-  else fly('Charged. An agent is already unlocked.');
+  else fly('Charged. A creature is already on its way.');
 }
 
-/* ---------- reading each paragraph ---------- */
-let checking=false;
-async function checkOne(){
-  if(checking||Date.now()-lastKey<2000)return;
+/* ---------- charging is effort, not a verdict: no AI reads your draft to decide ---------- */
+const ENDS=/[.!?…]["'”’)\]]*$/;
+function wdiff(a,b){const m=new Map();for(const w of a.toLowerCase().match(/[\w’']+/g)||[])m.set(w,(m.get(w)||0)+1);let d=0;for(const w of b.toLowerCase().match(/[\w’']+/g)||[]){const n=m.get(w)||0;if(n)m.set(w,n-1);else d++}for(const n of m.values())d+=n;return d}
+/* the glow beside a paragraph grows as you write it */
+function fill(){for(const b of blocks()){if(SC.get(b))continue;const w=words(b.textContent),f=w?Math.min(4,Math.ceil(w/MIN_WORDS*4)):0;if(f)b.dataset.f=f;else delete b.dataset.f}}
+function chargeTick(){
+  if(Date.now()-lastKey<1500||S.state==='in')return;
   if(stage()!=='draft'){
     const h=[...doc.querySelectorAll('h2,h3')].find(h=>words(h.textContent)>=2&&!SC.get(h)&&!junk(h.textContent));
-    if(h){SC.set(h,{text:h.textContent,ch:true});h.dataset.ch='1';addCharge('a heading names a part');log('<b>Heading “'+esc(h.textContent.trim().slice(0,40))+'” charged.</b> Structure counts while shaping.');paint();save();return}
+    if(h){SC.set(h,{text:h.textContent,base:h.textContent,ch:true});h.dataset.ch='1';addCharge(h,'a heading names a part');log('<b>Heading “'+esc(h.textContent.trim().slice(0,40))+'” charged.</b> Structure counts while shaping.');paint();save();return}
   }
   const bs=blocks();
-  const b=bs.find(b=>{const r=SC.get(b);return words(b.textContent)>=MIN_WORDS&&!(r&&r.ch)&&(!r||r.text!==b.textContent)&&!b.querySelector('.sug')});
-  if(!b)return;
-  checking=true;b.dataset.ch='…';delete b.dataset.note;const text=b.textContent,old=SC.get(b);
-  let r;
-  if(pasted.has(b))r={ch:false,why:'pasted',tip:'Pasted text never charges. Put it in your own words.'};
-  else if(junk(text))r={ch:false,why:'reads as random',tip:'Write what you actually mean.'};
-  else if(bs.some(x=>x!==b&&x.textContent.trim()===text.trim()))r={ch:false,why:'repeats another paragraph',tip:''};
-  else if(!sample)r=localCheck(text);
-  else{
-    try{
-      const j=await askJ('Does this paragraph say something specific in the writer\'s own words (a concrete detail, image, name, moment or clear claim)? Vague, generic or random text fails. Ignore spelling and length.\nParagraph: '+text+
-      '\nPick the helper it needs most: copy (typos), cut (padding), story (structure) or critic (a weak spot).\nJSON only: {"charges":true,"why":"max 6 words","tip":"if false, max 14 words on what to change, citing their words","agent":"critic","agent_reason":"max 9 words, first person, as that helper"}. No em dashes.','check','to read paragraph '+paraNo(b));
-      r={ch:!!j.charges,why:j.why||'',tip:j.tip||'',agent:A[j.agent]?j.agent:'',reason:j.agent_reason||''};
-    }catch(e){r=localCheck(text)}
+  for(const b of bs){
+    if(b.querySelector('.sug')||b===S.target)continue;
+    const t=b.textContent.trim(),r=SC.get(b);
+    if(!r){
+      if(words(t)<MIN_WORDS)continue;
+      if(b===curBlock&&doc.contains(document.activeElement)&&!ENDS.test(t)&&Date.now()-lastKey<6000)continue;
+      let no='';
+      if(pasted.has(b))no='Pasted, so it doesn’t charge. Put it in your own words.';
+      else if(junk(t))no='This reads as random keys, so it doesn’t charge.';
+      else if(bs.some(x=>x!==b&&x.textContent.trim()===t))no='This repeats another paragraph, so it doesn’t charge.';
+      SC.set(b,{text:t,base:t,ch:!no});delete b.dataset.f;
+      if(no){b.dataset.ch='0';b.dataset.note=no;fly(no.split(',')[0].split('.')[0]);paint();save();return}
+      b.dataset.ch='1';addCharge(b,'you finished paragraph '+paraNo(b));log('<b>Paragraph '+paraNo(b)+' charged.</b> You finished it.');paint();layout();save();return;
+    }
+    if(r.ch&&!r.rev&&wdiff(r.base,t)>=5){
+      r.rev=true;r.text=t;S.revised++;b.dataset.ch='2';addCharge(b,'you went back and rewrote it');log('<b>Paragraph '+paraNo(b)+' charged again.</b> You went back and rewrote it.');paint();save();return;
+    }
   }
-  checking=false;
-  if(!b.isConnected)return;
-  if(b.textContent!==text){delete b.dataset.ch;return}
-  if(!r.agent){const l=localCheck(text);r.agent=l.agent;r.reason=l.reason}
-  SC.set(b,{text,ch:r.ch,agent:r.agent,reason:clean(r.reason)||A[r.agent].knock});
-  b.dataset.ch=r.ch?'1':'0';
-  if(r.ch){
-    delete b.dataset.note;
-    if(old&&!old.ch){S.revised++;addCharge('you revised it into shape');log('<b>Paragraph '+paraNo(b)+' revised until it charged.</b> '+esc(cap(clean(r.why)))+'.')}
-    else{addCharge(clean(r.why));log('<b>Paragraph '+paraNo(b)+' charged.</b> '+esc(cap(clean(r.why)))+'.')}
-  }else{
-    b.dataset.note='Didn’t charge: '+clean(r.why)+'.'+(r.tip?' '+clean(r.tip)+'.':'');
-    fly('Didn’t charge: '+clean(r.why));log('Paragraph '+paraNo(b)+' didn’t charge: '+esc(clean(r.why))+'.');
-  }
-  paint();layout();save();
 }
 
-/* ---------- the agent: charged, it knocks; let in, it helps once ---------- */
+/* ---------- the agent: charged, a creature comes; let in, you point first ---------- */
 function ready(quiet){
-  S.state='ready';S.knockAt=Date.now()+(quiet?20000:6000)+Math.random()*16000;paint();
-  if(!quiet){toast('Agent unlocked. Something will come onto the page the next time you pause.');log('<b>Three charges. An agent is unlocked.</b>')}
+  S.state='ready';S.knockAt=Date.now()+(quiet?15000:4000)+Math.random()*(quiet?10000:8000);paint();
+  if(!quiet){toast('Three charges. A creature will come onto the page the next time you pause.');log('<b>Three charges. A creature is on its way.</b>')}
 }
-const PAIRS=[['cut','story'],['critic','story'],['critic','cut']];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-const names=ks=>ks.map(k=>A[k].name).join(' and ');
-const roles=ks=>ks.map(k=>A[k].role).join(' and ');
+/* what each creature asks. You answer by tapping your own sentence before it shows its answer. */
+const ASK={
+  critic:{hi:'Let’s find the weakest sentence in this paragraph.',q:'Which sentence is the weakest? Tap it on the page.',
+    p:'You are the Critic, a blunt but fair editor. Below is one paragraph split into numbered sentences. Pick the weakest sentence: vague, repeated, or doing no work. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words in plain words, quote a few of its words, say what is missing"}'},
+  story:{hi:'This paragraph might start in a better place.',q:'Which sentence should this paragraph open with? Tap it on the page.',
+    p:'You are the Narrative writer. Below is one paragraph split into numbered sentences. Which sentence would make the strongest opening, the one that pulls a reader in? If sentence 1 already is, pick 1. Never rewrite anything. JSON only: {"pick":N,"why":"max 18 words in plain words: what opening there does for the reader"}'},
+  cut:{hi:'Something in this paragraph could go.',q:'Which sentence has words you could cut? Tap it on the page.',
+    p:'You are the Cutter. Below is one paragraph split into numbered sentences. Pick the words it is better without: one phrase or one whole sentence. find must be copied exactly from the paragraph and appear in it only once. JSON only: {"pick":N,"find":"exact words","why":"max 12 words in plain words"}'},
+  copy:{hi:'I can nibble the typos in this paragraph.'}
+};
 
 /* ---------- visits: creatures come onto the page in their own way ---------- */
 const page=$('page'),VS={copy:116,cut:100,story:108,critic:116};
@@ -710,40 +725,36 @@ function leave(v){
   });
 }
 async function knock(forced){
-  const bs=blocks().filter(b=>{const r=SC.get(b);return r&&r.ch});
-  const target=bs.filter(b=>!visited.has(b)).pop()||bs.pop();
-  if(!target){S.knockAt=Date.now()+15000;return}
-  const r=SC.get(target),st=stage(),pool=STAGES[st].pool;
-  let k=r.agent&&pool.includes(r.agent)?r.agent:pickOne(pool);
-  if(k===S.lastAgent&&pool.length>1)k=pickOne(pool.filter(x=>x!==k));
-  const reason=k===r.agent&&r.reason?r.reason:A[k].knock;
-  let ks=[k];
-  if((st!=='draft'||forced)&&(S.knocks%3===1||(st!=='draft'&&Math.random()<.2))){const p=PAIRS.filter(p=>p.includes(k));ks=(p.length?pickOne(p):PAIRS[0]).slice()}
-  S.state='knock';S.ks=ks;S.cur=ks[0];S.target=target;S.knocks++;target.classList.add('hl');
+  const all=blocks().filter(b=>{const r=SC.get(b);return r&&r.ch&&!b.querySelector('.sug')});
+  const two=all.filter(b=>sentences(b.textContent).length>=2);
+  let pool=STAGES[stage()].pool.slice(),target=two.filter(b=>!visited.has(b)).pop()||two.pop();
+  if(!target){
+    if(pool.includes('copy')&&all.length){target=all.filter(b=>!visited.has(b)).pop()||all.pop();pool=['copy']}
+    else{S.knockAt=Date.now()+15000;if(forced)toast('Write a paragraph with at least two sentences first.');return}
+  }
+  let k=pickOne(pool);if(k===S.lastAgent&&pool.length>1)k=pickOne(pool.filter(x=>x!==k));
+  S.state='knock';S.cur=k;S.target=target;S.knocks++;target.classList.add('hl');
   target.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
   await sleep(reduce()?0:350);
-  const list=ks.map((k,i)=>({k,...bring(k,target,i)}));
-  const v={list,bub:null};visit=v;paint();
-  toast('The '+names(ks).toLowerCase()+(ks.length>1?' are':' is')+' on p'+paraLabel(target).slice(1)+'.');
-  log('<b>The '+names(ks).toLowerCase()+(ks.length>1?' came':' came')+'</b> onto paragraph '+paraNo(target)+'.');
-  for(const x of list)x.el.onclick=()=>{if(visit===v&&v.bub&&v.bub.querySelector('.ok'))letIn()};
-  await Promise.all(list.map(x=>x.done));
+  const list=[{k,...bring(k,target,0)}],v={list,bub:null},nm=A[k].name.toLowerCase();visit=v;paint();
+  toast('The '+nm+' came onto p'+paraLabel(target).slice(1)+'.');
+  log('<b>The '+nm+' came</b> onto paragraph '+paraNo(target)+'.');
+  list[0].el.onclick=()=>{if(visit===v&&v.bub&&v.bub.querySelector('.ok'))letIn()};
+  await list[0].done;
   if(visit!==v)return;
   const bub=document.createElement('div');bub.className='bub';
-  bub.innerHTML='<b></b><small></small><p></p><div class="ba"><button class="ok"></button><button class="ghost no">Shoo</button></div>';
-  bub.querySelector('b').textContent=names(ks);bub.querySelector('small').textContent=roles(ks);
-  bub.querySelector('p').textContent=ks.length>1?'“We both want this paragraph, and we disagree about it.”':'“'+reason+'”';
-  bub.querySelector('.ok').textContent=ks.length>1?'Let them in':'Let it in';
+  bub.innerHTML='<b></b><small></small><p></p>'+(k==='copy'?'':'<i>You point first. Then it shows its answer.</i>')+'<div class="ba"><button class="ok">Let it in</button><button class="ghost no">Not now</button></div>';
+  bub.querySelector('b').textContent=A[k].name;bub.querySelector('small').textContent=A[k].role;bub.querySelector('p').textContent=ASK[k].hi;
   bub.querySelector('.ok').onclick=e=>{e.stopPropagation();letIn()};
-  bub.querySelector('.no').onclick=e=>{e.stopPropagation();sendAway(ks.length>1?'Fine. We’ll argue somewhere else.':'Fine. I’ll come back later.',true)};
+  bub.querySelector('.no').onclick=e=>{e.stopPropagation();sendAway('Fine. I’ll come back later.',true)};
   list[0].el.appendChild(bub);v.bub=bub;requestAnimationFrame(()=>bub.classList.add('on'));
   clearTimeout(knockTimer);knockTimer=setTimeout(()=>sendAway('Got bored. I’ll be back.',false),40000);
 }
 function sendAway(line,byYou){
   clearTimeout(knockTimer);if(S.state!=='knock'||!visit)return;
-  const who=names(S.ks).toLowerCase(),v=visit;visit=null;
-  if(byYou){S.turned++;log('You shooed the '+who+' away. Charge kept.')}else log('The '+who+' wandered off. Charge kept.');
-  if(v.bub){v.bub.querySelector('p').textContent=line;v.bub.querySelector('.ba').remove()}
+  const who=A[S.cur].name.toLowerCase(),v=visit;visit=null;
+  if(byYou){S.turned++;log('You sent the '+who+' away. Charge kept.')}else log('The '+who+' wandered off. Charge kept.');
+  if(v.bub){v.bub.querySelector('p').textContent=line;for(const e of v.bub.querySelectorAll('.ba,i'))e.remove()}
   setTimeout(()=>leave(v),900);
   if(S.target)S.target.classList.remove('hl');
   S.lastAgent=S.cur;S.state='ready';S.target=null;S.knockAt=Date.now()+40000+Math.random()*30000;paint();save();
@@ -758,22 +769,124 @@ function unkeyhole(b){doc.classList.remove('keyhole');b.classList.remove('peek')
 async function peek(b,promise){const [v]=await Promise.all([promise.catch(()=>null),sleep(2600)]);unkeyhole(b);return v}
 async function letIn(){
   if(!visit||S.state!=='knock')return;
-  clearTimeout(knockTimer);const ks=S.ks,k=ks[0],b=S.target,v=visit;visit=null;if(v.bub)v.bub.remove();
+  clearTimeout(knockTimer);const k=S.cur,b=S.target,v=visit;visit=null;if(v.bub)v.bub.remove();
   S.state='in';S.letIn++;S.charge=0;visited.add(b);paint();
-  const c=card(ks,b);c.el.classList.add('reading');c.small.textContent=paraLabel(b);c.acts.innerHTML='';
-  c.msg.textContent='Reading paragraph '+paraNo(b)+'. Only that one.';
-  log('<b>You let the '+names(ks).toLowerCase()+' in.</b>');for(const x of v.list)x.el.classList.add('working');
-  const ctx='\n\nParagraph:\n'+b.textContent.trim();
-  keyhole(b,tk(b.textContent));
-  if(ks.length>1)await duel(c,ks,b,ctx);
-  else if(k==='copy'||k==='cut')await edits(c,k,b,ctx);
-  else await envelope(c,k,b,ctx);
-  S.state='locked';S.lastAgent=k;b.classList.remove('hl');S.target=null;setTimeout(()=>leave(v),700);
+  for(const c of comments)if(!c.el.querySelector('.sgi:not(.done)'))c.el.classList.add('mini');
+  const c=card(k,b);c.small.textContent=A[k].role+', on paragraph '+paraNo(b);
+  log('<b>You let the '+A[k].name.toLowerCase()+' in.</b>');v.list[0].el.classList.add('working');
+  keyhole(b,tk(b.textContent));b.contentEditable='false';
+  let after=null;
+  try{after=k==='copy'?await edits(c,k,b,'\n\nParagraph:\n'+b.textContent.trim()):await point(c,k,b)}catch(e){console.error(e)}
+  b.removeAttribute('contenteditable');unkeyhole(b);clearPick();
+  const r=SC.get(b);if(r){r.base=r.text=b.textContent.trim();r.rev=false}
+  S.state='locked';S.lastAgent=k;b.classList.remove('hl');S.target=null;setTimeout(()=>leave(v),400);
   paint();layout();save();
-  toast((ks.length>1?'They’re':'The '+A[k].name.toLowerCase()+' is')+' heading off. The agent is locked again. Write to charge it.');
+  if(after)after();else toast('The '+A[k].name.toLowerCase()+' is heading off. Finish three more paragraphs to bring the next one.');
 }
 
-/* tracked edits: the copy editor and the cutter */
+/* ---------- you point first ---------- */
+let pk=null;
+function rangeAt(b,start,end){
+  const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),r=document.createRange();let n,pos=0,set=false;
+  while((n=tw.nextNode())){const L=n.data.length;
+    if(!set&&start<=pos+L){r.setStart(n,start-pos);set=true}
+    if(set&&end<=pos+L){r.setEnd(n,end-pos);return r}
+    pos+=L}
+  return null;
+}
+/* draws marks over sentences on the page; spec(i) gives {cls,tag,click} or nothing */
+function overlay(b,ss,spec){
+  clearPick();
+  const layer=document.createElement('div');layer.className='picks';page.appendChild(layer);
+  const draw=()=>{
+    layer.innerHTML='';const z=(+$('zoom').value||100)/100,pr=page.getBoundingClientRect();
+    ss.forEach((x,i)=>{
+      const o=spec(i),r=o&&rangeAt(b,x.start,x.end);if(!r)return;
+      [...r.getClientRects()].filter(q=>q.width>2).forEach((q,j)=>{
+        const d=document.createElement(o.click?'button':'div');d.className='hit '+o.cls;d.dataset.i=i;
+        d.style.cssText='left:'+((q.left-pr.left)/z-3)+'px;top:'+((q.top-pr.top)/z-1)+'px;width:'+(q.width/z+6)+'px;height:'+(q.height/z+2)+'px';
+        if(!j&&o.tag){const t=document.createElement('span');t.className='tag';t.innerHTML=o.tag;d.appendChild(t)}
+        if(o.click){d.type='button';d.setAttribute('aria-label','Sentence '+(i+1)+': '+x.s);if(j)d.tabIndex=-1;d.onclick=e=>{e.stopPropagation();o.click(i)};
+          d.onmouseenter=()=>{for(const e of layer.querySelectorAll('[data-i="'+i+'"]'))e.classList.add('hov')};
+          d.onmouseleave=()=>{for(const e of layer.querySelectorAll('.hov'))e.classList.remove('hov')}}
+        layer.appendChild(d);
+      });
+    });
+  };
+  draw();pk={layer,draw};
+}
+function clearPick(){if(pk){pk.layer.remove();pk=null}}
+function selectSentence(b,x){
+  const r=rangeAt(b,x.start,x.end);if(!r)return;
+  doc.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);lastRange=r.cloneRange();
+  b.scrollIntoView({block:'center',behavior:'smooth'});
+  toast('Sentence selected. Rewrite it in your own words. Going back to rewrite a paragraph charges the next visit.');
+}
+function cutSentence(b,x){
+  const r=rangeAt(b,x.start,x.end);if(!r)return;r.deleteContents();b.normalize();
+  const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n,first=true;
+  while((n=tw.nextNode())){n.data=n.data.replace(/ {2,}/g,' ');if(first){n.data=n.data.replace(/^\s+/,'');if(n.data)first=false}}
+}
+async function point(c,k,b){
+  const ss=sentences(b.textContent),T=ASK[k],nm=A[k].name.toLowerCase(),tag=svg(k);
+  const numbered=ss.map((x,i)=>(i+1)+'. '+x.s).join('\n');
+  /* the creature chooses at the same time, sealed. It never sees what you picked. */
+  const sealed=(sample?askJ(T.p+' No em dashes.\n\nSentences:\n'+numbered,'agent','for the '+nm):sleep(1400).then(()=>{throw 0}))
+    .then(j=>{const i=(parseInt(j.pick,10)||0)-1;if(i<0||i>=ss.length||!j.why)throw 0;const o={idx:i,why:clean(j.why)+'.'};
+      if(k==='cut'){const f=typeof j.find==='string'?j.find.trim():'';o.find=f&&b.textContent.split(f).length===2?f:ss[i].s}return o})
+    .catch(()=>localPick(k,ss));
+  c.msg.textContent=T.q;b.dataset.peek=T.q.replace(' on the page','')+' The '+nm+' can only see this paragraph, about '+tk(b.textContent)+' tokens.';
+  const seal=document.createElement('div');seal.className='seal';
+  seal.innerHTML=tag+'<div class="st"><div class="sb"><i></i><i></i><i class="s"></i></div><small></small></div>';
+  const note=seal.querySelector('small');note.textContent='The '+nm+' is choosing too. Its answer stays hidden until you tap.';
+  c.msg.after(seal);layout();
+  sealed.then(()=>{if(!seal.classList.contains('open')){note.textContent='The '+nm+' has chosen. Your turn.';seal.classList.add('ready')}});
+  const mine=await new Promise(res=>overlay(b,ss,()=>({cls:'can',click:res})));
+  S.pointed++;
+  overlay(b,ss,i=>i===mine?{cls:'mine',tag:'You'}:null);
+  c.msg.textContent='You picked sentence '+(mine+1)+'.';note.textContent='Opening the '+nm+'’s answer…';
+  const o=await sealed,its=o.idx,same=its===mine;
+  if(same)S.agreed++;
+  let id=null;if(k==='cut')id=applyEdit(b,o.find,'');
+  const who=tag+'<b>'+A[k].name+'</b>';
+  overlay(b,ss,i=>i===mine&&same?{cls:'mine its',tag:'You and '+who}:i===mine?{cls:'mine',tag:'You'}:i===its?{cls:'its',tag:who}:null);
+  c.msg.textContent=same?'You both picked sentence '+(mine+1)+'.':'You picked sentence '+(mine+1)+'. The '+nm+' picked sentence '+(its+1)+'.';
+  seal.classList.add('open');seal.querySelector('.st').innerHTML='<p class="why"></p>';seal.querySelector('.why').textContent=o.why;
+  if(k==='cut')seal.querySelector('.st').insertAdjacentHTML('beforeend','<small>'+(id?'Its cut is struck through on the page.':'')+'</small>');
+  b.dataset.peek='Your pick and the '+nm+'’s are marked. Decide what happens in its card'+($('desk').clientWidth<=760?', below.':'.');
+  layout();if($('desk').clientWidth<=760)setTimeout(()=>c.el.scrollIntoView({block:'center',behavior:'smooth'}),900);
+  return new Promise(done=>{
+    const acts=[],add=(label,kind,fn,sum)=>acts.push({label,kind,fn,sum});
+    if(k==='critic'){
+      if(same)add('Rewrite it myself','ok',()=>{S.keptMine++;return()=>selectSentence(b,ss[mine])},'You both picked sentence '+(mine+1)+'. You rewrote it.');
+      else{add('Rewrite mine','ok',()=>{S.keptMine++;return()=>selectSentence(b,ss[mine])},'You kept your pick and rewrote it.');
+        add('Rewrite the '+nm+'’s','alt',()=>{S.tookTheirs++;return()=>selectSentence(b,ss[its])},'You took the '+nm+'’s pick and rewrote it.')}
+      add('Leave it','ghost',()=>null,'You left it as it was.');
+    }else if(k==='story'){
+      const mv=i=>{const old=b.innerHTML,p=ss.map(x=>x.s),[m]=p.splice(i,1);b.textContent=[m,...p].join(' ');return old};
+      if(mine>0)add('Open with mine','ok',()=>{S.keptMine++;return mv(mine)},'You moved your pick to the start.');
+      if(its>0&&its!==mine)add('Open with the '+nm+'’s',mine>0?'alt':'ok',()=>{S.tookTheirs++;return mv(its)},'You moved the '+nm+'’s pick to the start.');
+      add(mine||its?'Keep the order':'Keep it as it is','ghost',()=>null,'You kept the order.');
+    }else{
+      if(id)add('Cut the '+nm+'’s words','ok',()=>{S.tookTheirs++;resolve(id,true)},'You cut the '+nm+'’s words.');
+      if(o.find!==ss[mine].s)add(id?'Cut my sentence instead':'Cut my sentence',id?'alt':'ok',()=>{S.keptMine++;if(id)resolve(id,false);const old=b.innerHTML;cutSentence(b,ss[mine]);return old},'You cut your sentence.');
+      add('Keep it all','ghost',()=>{if(id)resolve(id,false)},'You kept every word.');
+    }
+    c.acts.innerHTML='';
+    for(const a of acts){const bt=document.createElement('button');bt.className=a.kind;bt.textContent=a.label;c.acts.appendChild(bt);
+      bt.onclick=()=>{
+        const out=a.fn();c.small.textContent=a.sum;c.el.classList.add('done');c.acts.innerHTML='';
+        log('<b>'+A[k].name+':</b> '+esc(a.sum));
+        if(typeof out==='string'){c.acts.classList.add('keep');c.acts.innerHTML='<button class="ghost">Undo</button>';
+          c.acts.firstChild.onclick=()=>{b.innerHTML=out;const r=SC.get(b);if(r){r.base=r.text=b.textContent.trim()}c.small.textContent='Undone. Your paragraph is back as it was.';c.acts.innerHTML='';save()}}
+        layout();save();done(typeof out==='function'?out:null);
+      };
+    }
+    layout();
+  });
+}
+
+/* tracked edits: the copy editor */
 async function edits(c,k,b,ctx){
   const prompt=k==='copy'
     ?'Copy editor. Find up to 3 real mistakes in the paragraph: spelling, grammar, punctuation, a doubled word. For each give find (exact text from the paragraph, 1 to 6 words, appearing once) and replace (the correction). Change no style or meaning. JSON only: {"edits":[{"find":"...","replace":"...","why":"max 3 words"}],"note":"max 12 words"}. No mistakes: no edits, and note names the clumsiest sentence. No em dashes.'+ctx
@@ -799,63 +912,6 @@ async function edits(c,k,b,ctx){
   c.msg.after(L);layout();
 }
 
-/* sealed envelope: the agent answers first, but you have to answer before you can read it */
-const ENV={
-  story:'I’ve sealed one story move for this paragraph. Your turn first: what would you move, reveal or hold back?',
-  critic:'I’ve sealed the weakest spot in this paragraph. Your turn first: where do you think it is?'
-};
-const NOTE_FB={story:'Move your strongest line to the very start.',critic:'The middle sentence restates the first. It’s doing nothing.'};
-function choices(c,opts,onPick){
-  const P=document.createElement('div');P.className='pick';
-  opts.forEach((o,i)=>{const b=document.createElement('button');b.innerHTML='<small>'+(o.k?svg(o.k):'')+'<span></span></small><p></p>';b.querySelector('span').textContent=o.label;b.querySelector('p').textContent=o.text;
-    b.onclick=()=>{for(const x of P.children)x.disabled=true;b.classList.add('won');onPick(i);layout();save()};P.appendChild(b)});
-  return P;
-}
-async function envelope(c,k,b,ctx){
-  let text=await peek(b,sample?ask(A[k].p+PLAIN+ctx,'agent','for the '+A[k].name.toLowerCase()):Promise.reject());
-  text=(text||NOTE_FB[k]).trim().replace(/\s*[—–]\s*/g,', ').split(/\s+/).slice(0,32).join(' ');
-  c.el.classList.remove('reading');c.msg.textContent=ENV[k];
-  const env=document.createElement('div');env.className='env';
-  env.innerHTML='<div class="envl"><div class="flap"></div><div class="wax"></div><div class="lbl"></div></div><textarea rows="2" placeholder="Your answer. One sentence is enough." aria-label="Your answer"></textarea><button class="open" disabled>Open the envelope</button>';
-  env.querySelector('.lbl').textContent='Sealed, '+tk(text)+' tokens';
-  c.msg.after(env);layout();
-  const ta=env.querySelector('textarea'),op=env.querySelector('.open');
-  ta.addEventListener('input',()=>{op.disabled=words(ta.value)<4||junk(ta.value);env.classList.remove('typing');void env.offsetWidth;env.classList.add('typing')});
-  setTimeout(()=>ta.focus({preventScroll:true}),300);
-  op.onclick=()=>{
-    const mine=ta.value.trim();S.envOpened++;env.classList.add('open');ta.remove();op.remove();
-    setTimeout(()=>{
-      env.querySelector('.envl').remove();
-      c.msg.textContent='Envelope open. Tap the one closer to what this paragraph needs.';
-      env.appendChild(choices(c,[{label:'You',text:mine},{k,label:A[k].name,text}],i=>{
-        if(i===0)S.envMine++;else{S.envTheirs++;S.aiWords+=words(text)}
-        c.small.textContent=i===0?'You kept your own answer':'You took the '+A[k].name.toLowerCase()+'’s';c.el.classList.add('done');
-        log(i===0?'<b>Envelope:</b> you kept your own answer.':'<b>Envelope:</b> you took the '+A[k].name.toLowerCase()+'’s answer.');
-      }));layout();
-    },650);
-  };
-}
-
-/* two agents disagree: you decide */
-const DUO_FB={'cut,story':['Cut the last sentence. The image already says it.','Keep the last sentence, but move it to the very start.'],'critic,story':['The ending is the weakest part. Drop it.','The ending is the best part. Build the whole paragraph toward it.'],'critic,cut':['It’s too thin. It needs one more real detail.','It’s already too long. Lose a sentence.']};
-async function duel(c,ks,b,ctx){
-  const [a,z]=ks;
-  const prompt='Two editors read one paragraph and disagree. '+A[a].role+' ('+A[a].job.toLowerCase()+') and '+A[z].role+' ('+A[z].job.toLowerCase()+'). Give each one piece of advice about this exact paragraph. The two must directly conflict, so the writer has to choose. Never rewrite the paragraph. JSON only: {"a":"max 18 words","b":"max 18 words"}. No em dashes.'+ctx;
-  let j=await peek(b,sample?askJ(prompt,'agent','for two agents'):Promise.reject());
-  if(!j||!j.a||!j.b){const f=DUO_FB[a+','+z]||[A[a].knock,A[z].knock];j={a:f[0],b:f[1]}}
-  c.el.classList.remove('reading');c.msg.textContent='We disagree. Tap the one you side with.';
-  const P=choices(c,[{k:a,label:A[a].name,text:clean(j.a)+'.'},{k:z,label:A[z].name,text:clean(j.b)+'.'}],i=>fin(i));
-  c.msg.after(P);
-  c.acts.innerHTML='<button class="ghost nn">Neither. I know better.</button>';
-  const fin=w=>{
-    S.duels++;if(w<0)S.neither++;else S.aiWords+=words([j.a,j.b][w]);
-    for(const x of P.children)x.disabled=true;
-    c.small.textContent=w<0?'You sided with neither':'You sided with the '+A[ks[w]].name.toLowerCase();
-    c.acts.innerHTML='';c.el.classList.add('done');log(w<0?'<b>Disagreement:</b> you sided with neither.':'<b>Disagreement:</b> you sided with the '+A[ks[w]].name.toLowerCase()+'.');layout();save();
-  };
-  c.acts.querySelector('.nn').onclick=()=>fin(-1);
-  layout();
-}
 function doneActs(c){
   c.acts.innerHTML='<button class="ok">Useful</button><button class="ghost no">Dismiss</button>';
   c.acts.querySelector('.ok').onclick=()=>{S.aiWords+=words(c.text||'');c.el.classList.add('done');c.small.textContent='You found this useful';c.acts.innerHTML='';layout()};
@@ -886,31 +942,31 @@ function layout(){
   if($('desk').clientWidth<=760){margin.style.minHeight='';return}
   const mTop=margin.getBoundingClientRect().top;let y=0;
   const list=comments.filter(c=>c.el.isConnected).map(c=>({c,a:c.anchor&&c.anchor.isConnected?c.anchor.getBoundingClientRect().top-mTop:0})).sort((p,q)=>p.a-q.a);
-  for(const{c,a}of list){const top=Math.max(a,y);c.el.style.top=top+'px';y=top+c.el.offsetHeight+44}
-  margin.style.minHeight=y+'px';
+  for(const{c,a}of list){const top=Math.max(a,y);c.el.style.top=top+'px';y=top+c.el.offsetHeight+14}
+  margin.style.minHeight=y+'px';if(pk)pk.draw();
 }
 new ResizeObserver(layout).observe(doc);addEventListener('resize',layout);
-function card(ks,anchor){
-  const el=document.createElement('div');el.className='cmt'+(ks.length>1?' two':'');
-  el.innerHTML='<div class="h"><span class="who">'+ks.map(svg).join('')+'</span><div><b></b><small></small></div></div><div class="msg"></div><div class="acts"></div>';
-  el.querySelector('b').textContent=names(ks);margin.appendChild(el);
+function card(k,anchor){
+  const el=document.createElement('div');el.className='cmt';
+  el.innerHTML='<div class="h"><span class="who">'+svg(k)+'</span><div><b></b><small></small></div></div><div class="msg"></div><div class="acts"></div>';
+  el.querySelector('b').textContent=A[k].name;margin.appendChild(el);
   const c={el,anchor,text:'',small:el.querySelector('small'),msg:el.querySelector('.msg'),acts:el.querySelector('.acts')};comments.push(c);
   layout();if($('desk').clientWidth>760)el.scrollIntoView({block:'nearest',behavior:'smooth'});
   return c;
 }
 
-/* the clock that reads, and decides when to knock */
+/* the clock: charges from effort, and decides when a creature comes */
 const loop=setInterval(()=>{
-  checkOne();
-  if(S.state==='ready'&&Date.now()>S.knockAt&&Date.now()-lastKey>2500&&$('dlg').hidden&&!checking&&$('boot').hidden)knock();
+  chargeTick();
+  if(S.state==='ready'&&Date.now()>S.knockAt&&Date.now()-lastKey>2500&&$('dlg').hidden&&$('boot').hidden)knock();
 },900);
-/* stage helper: Ctrl or Cmd + period makes an agent knock now */
+/* stage helper: Ctrl or Cmd + period brings a creature now */
 function knockNow(){
-  if(S.state==='knock'||S.state==='in'){toast('An agent is already here.');return}
-  if(!blocks().some(b=>{const r=SC.get(b);return r&&r.ch})){
-    const b=blocks().filter(b=>words(b.textContent)>=6).pop();
-    if(!b){toast('Write a paragraph first. Agents need something to read.');return}
-    const l=localCheck(b.textContent);SC.set(b,{text:b.textContent,ch:true,agent:l.agent,reason:l.reason});b.dataset.ch='1';delete b.dataset.note;
+  if(S.state==='knock'||S.state==='in'){toast('A creature is already here.');return}
+  if(!blocks().some(b=>{const r=SC.get(b);return r&&r.ch&&sentences(b.textContent).length>=2})){
+    const b=blocks().filter(b=>sentences(b.textContent).length>=2).pop();
+    if(!b){toast('Write a paragraph with at least two sentences first.');return}
+    const t=b.textContent.trim();SC.set(b,{text:t,base:t,ch:true});b.dataset.ch='1';delete b.dataset.note;delete b.dataset.f;
   }
   S.charge=NEED;S.state='ready';knock(true);
 }
@@ -931,9 +987,9 @@ function paint(){
   const order=['draft','shape','polish'];for(const e of $('stages').children){const i=order.indexOf(e.dataset.s),c=order.indexOf(sg);e.className=i===c?'on':i<c?'past':''}
   $('stRule').textContent=STAGES[sg].rule;
   $('tokN').textContent=S.tokens.toLocaleString();$('tkC').textContent=S.tokCheck.toLocaleString();$('tkA').textContent=S.tokAgent.toLocaleString();$('tkE').textContent='~'+chatEstimate().toLocaleString();
-  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged, '+STAGES[sg].name.toLowerCase():st==='ready'?'Something will visit when you pause':st==='knock'?'Click it on the page':'Reading one paragraph';
+  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged, '+STAGES[sg].name.toLowerCase():st==='ready'?'Something will visit when you pause':st==='knock'?'Let it in on the page':'You point first';
   $('agH').textContent=st==='locked'?'Locked, '+S.charge+' of 3 charged':st==='ready'?'Unlocked':st==='knock'?'The '+nm.toLowerCase()+' is here':'The '+nm.toLowerCase()+' is in';
-  $('agP').textContent=st==='locked'?(left===1?'One more paragraph that says something specific unlocks an agent.':left+' more paragraphs that say something specific unlock an agent.'):st==='ready'?'A creature will come onto the page the next time you pause. You don’t choose when, or which one.':st==='knock'?'It’s sitting on paragraph '+(S.target?paraNo(S.target):'')+'. Click it to let it in, or shoo it.':'It’s reading paragraph '+(S.target?paraNo(S.target):'')+'. It won’t write for you.';
+  $('agP').textContent=st==='locked'?(left===1?'Finish one more paragraph to bring a creature.':'Finish '+left+' more paragraphs to bring a creature.'):st==='ready'?'A creature will come onto the page the next time you pause. You don’t choose when, or which one.':st==='knock'?'It’s sitting on paragraph '+(S.target?paraNo(S.target):'')+'. Let it in, or send it away.':'You point first, on the page. Then it shows its answer. It never writes for you.';
   stats();
   if(desk&&desk.window&&S.charge!==lastBadge){lastBadge=S.charge;desk.app.dock.setBadge(S.charge?String(S.charge):'').catch(()=>{})}
 }
@@ -948,13 +1004,12 @@ function toc(){
 /* ---------- save in this browser ---------- */
 const KEY='agent-is-locked-v3';
 function save(){try{
-  for(const b of blocks()){const r=SC.get(b);if(r){b.dataset.ag=r.agent||'';b.dataset.rs=r.reason||''}}
-  const c=doc.cloneNode(true);for(const s of c.querySelectorAll('.sug'))s.replaceWith(document.createTextNode(s.firstChild.textContent));for(const e of c.querySelectorAll('.hl'))e.classList.remove('hl');
-  localStorage.setItem(KEY,JSON.stringify({html:c.innerHTML,s:{charge:S.charge,ready:S.state!=='locked'&&S.state!=='in',charged:S.charged,knocks:S.knocks,letIn:S.letIn,turned:S.turned,accepted:S.accepted,rejected:S.rejected,aiWords:S.aiWords,escapes:S.escapes,log:S.log,tokens:S.tokens,tokCheck:S.tokCheck,tokAgent:S.tokAgent,revised:S.revised,envOpened:S.envOpened,envMine:S.envMine,envTheirs:S.envTheirs,duels:S.duels,neither:S.neither}}));
+    const c=doc.cloneNode(true);for(const s of c.querySelectorAll('.sug'))s.replaceWith(document.createTextNode(s.firstChild.textContent));for(const e of c.querySelectorAll('.hl,.lit'))e.classList.remove('hl','lit');for(const e of c.querySelectorAll('[contenteditable]'))e.removeAttribute('contenteditable');
+  localStorage.setItem(KEY,JSON.stringify({html:c.innerHTML,s:{charge:S.charge,ready:S.state!=='locked'&&S.state!=='in',charged:S.charged,knocks:S.knocks,letIn:S.letIn,turned:S.turned,accepted:S.accepted,rejected:S.rejected,aiWords:S.aiWords,escapes:S.escapes,log:S.log,tokens:S.tokens,tokCheck:S.tokCheck,tokAgent:S.tokAgent,revised:S.revised,pointed:S.pointed,agreed:S.agreed,keptMine:S.keptMine,tookTheirs:S.tookTheirs}}));
 }catch(e){}}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.html){
-  doc.innerHTML=d.html;Object.assign(S,{charge:d.s.charge||0,charged:d.s.charged||0,knocks:d.s.knocks||0,letIn:d.s.letIn||0,turned:d.s.turned||0,accepted:d.s.accepted||0,rejected:d.s.rejected||0,aiWords:d.s.aiWords||0,escapes:d.s.escapes||0,log:d.s.log||[]});for(const k of ['tokens','tokCheck','tokAgent','revised','envOpened','envMine','envTheirs','duels','neither'])S[k]=d.s[k]||0;S.stage=null;
-  for(const b of doc.querySelectorAll('[data-ch]')){if(b.dataset.ch==='…'){delete b.dataset.ch;continue}b.classList.remove('peek');delete b.dataset.peek;SC.set(b,{text:b.textContent,ch:b.dataset.ch==='1',agent:A[b.dataset.ag]?b.dataset.ag:'',reason:b.dataset.rs||''})}
+  doc.innerHTML=d.html;Object.assign(S,{charge:d.s.charge||0,charged:d.s.charged||0,knocks:d.s.knocks||0,letIn:d.s.letIn||0,turned:d.s.turned||0,accepted:d.s.accepted||0,rejected:d.s.rejected||0,aiWords:d.s.aiWords||0,escapes:d.s.escapes||0,log:d.s.log||[]});for(const k of ['tokens','tokCheck','tokAgent','revised','pointed','agreed','keptMine','tookTheirs'])S[k]=d.s[k]||0;S.stage=null;
+  for(const b of doc.querySelectorAll('[data-ch]')){if(b.dataset.ch==='…'){delete b.dataset.ch;continue}b.classList.remove('peek');delete b.dataset.peek;delete b.dataset.ag;delete b.dataset.rs;const t=b.textContent.trim();SC.set(b,{text:t,base:t,ch:b.dataset.ch!=='0',rev:b.dataset.ch==='2'})}
   if(S.log.length)$('log').innerHTML=S.log.map(x=>'<div>'+x+'</div>').join('');
   $('escN').textContent=S.escapes;if(d.s.ready||S.charge>=NEED)ready(true);
 }}catch(e){}
@@ -1034,7 +1089,7 @@ const fmtI=(l,c,k)=>({l,k,f:()=>cmd(c)});
 const blk=(l,t)=>({l,f:()=>cmd('formatBlock','<'+t+'>')});
 const MENUS=[
   {h:LOGO,label:'System',items:[{l:'About This Mac',f:()=>sys('About This Mac','Agent is locked, version 2019.12','Processor: 1 human brain. Memory: what you remember. Network: none. Graphics: your imagination.')},'-',{l:'Force Quit Other AI…',k:'⌥⌘⎋',f:()=>sys('Force Quit','There is no other AI running.','It was never allowed to start.')},'-',{l:'Restart…',f:()=>bootUp()}]},
-  {l:'Agent is locked',b:1,items:[{l:'About Agent is locked',f:()=>sys('Agent is locked','A word processor for writing it yourself.','The AI is locked. Your own specific writing charges it, and it knocks when it’s ready. Built with help from an AI, which is now locked out of it.')},{l:'Preferences…',k:'⌘,',f:()=>sys('Preferences','There are no preferences.','There is only the page.')},'-',{l:'Install as App…',f:()=>{const i=$('inst');i.hidden?sys('Install as App','Open this page in the Claude desktop app to install it.','Then choose Install as App in the menu bar.'):i.click()}},'-',{l:'Hide Other AI',k:'⌥⌘H',f:()=>toast('Other AI was already hidden.')},{l:'Quit Agent is locked',k:'⌘Q',f:quit}]},
+  {l:'Agent is locked',b:1,items:[{l:'About Agent is locked',f:()=>sys('Agent is locked','A word processor for writing it yourself.','The AI is locked. Finishing paragraphs charges it, and a creature comes when it’s ready. Built with help from an AI, which is now locked out of it.')},{l:'Preferences…',k:'⌘,',f:()=>sys('Preferences','There are no preferences.','There is only the page.')},'-',{l:'Install as App…',f:()=>{const i=$('inst');i.hidden?sys('Install as App','Open this page in the Claude desktop app to install it.','Then choose Install as App in the menu bar.'):i.click()}},'-',{l:'Hide Other AI',k:'⌥⌘H',f:()=>toast('Other AI was already hidden.')},{l:'Quit Agent is locked',k:'⌘Q',f:quit}]},
   {l:'File',items:[{l:'New Draft',k:'⌘N',f:newDraft},{l:'Open Recent',dis:1},'-',{l:'Save',k:'⌘S',f:()=>{save();toast('Saved on this computer. It always was.')}},...EXPORT.slice(0,3).map(x=>({l:'Export as '+x.l,f:x.f})),EXPORT[4],'-',{l:'Show Receipt…',k:'⌘E',f:()=>$('finish').click()},'-',{l:'Import from ChatGPT…',dis:1}]},
   {l:'Edit',items:[{l:'Undo',k:'⌘Z',f:()=>cmd('undo')},{l:'Redo',k:'⇧⌘Z',f:()=>cmd('redo')},'-',{l:'Cut',k:'⌘X',f:()=>cmd('cut')},{l:'Copy',k:'⌘C',f:()=>cmd('copy')},{l:'Paste',k:'⌘V',f:()=>toast('Use ⌘V. Pasted text won’t charge the agent.')},{l:'Paste from Another AI',dis:1},'-',{l:'Select All',k:'⌘A',f:()=>cmd('selectAll')}]},
   {l:'Insert',items:[blk('Heading','h2'),blk('Subheading','h3'),{l:'Bulleted List',f:()=>cmd('insertUnorderedList')},{l:'Numbered List',f:()=>cmd('insertOrderedList')},{l:'Horizontal Line',f:()=>cmd('insertHorizontalRule')},{l:'Date and Time',f:()=>cmd('insertText',new Date().toLocaleString(undefined,{dateStyle:'long',timeStyle:'short'}))},'-',{l:'AI-Generated Paragraph',dis:1},{l:'Inspirational Quote',dis:1},{l:'Stock Photo of a Lightbulb',dis:1}]},
@@ -1137,8 +1192,8 @@ $('finish').onclick=()=>{
   const pct=total?Math.round(mine/total*100):100,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
   const L=(a,b)=>'<div class="l"><span>'+a+'</span><span>'+b+'</span></div>';
   $('rcpt').innerHTML='<h2>'+esc(docTitle())+'</h2><div class="c">'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</div><hr>'+
-   L('Minutes writing',mins)+L('Words you wrote',mine)+L('Paragraphs that charged',S.charged)+'<hr>'+
-   L('Agents that knocked',S.knocks)+L('Agents you let in',S.letIn)+L('Agents you sent away',S.turned)+L('Suggestions accepted',S.accepted)+L('Suggestions rejected',S.rejected)+L('Envelopes: your answer kept',S.envMine+' of '+(S.envMine+S.envTheirs))+L('Disagreements: you sided with neither',S.neither+' of '+S.duels)+L('AI words kept',S.aiWords)+L('Escape attempts',S.escapes)+'<hr>'+
+   L('Minutes writing',mins)+L('Words you wrote',mine)+L('Paragraphs that charged',S.charged)+L('Paragraphs you went back to',S.revised)+'<hr>'+
+   L('Creatures that came',S.knocks)+L('Creatures you let in',S.letIn)+L('Creatures you sent away',S.turned)+L('Times you pointed first',S.pointed)+L('Times you both picked the same',S.agreed+' of '+S.pointed)+L('Went with your own pick',S.keptMine)+L('Went with theirs',S.tookTheirs)+L('Typo fixes accepted',S.accepted)+L('AI words kept',S.aiWords)+L('Escape attempts',S.escapes)+'<hr>'+
    L('AI tokens used',S.tokens.toLocaleString())+L('A chatbot, pasting this draft in after each paragraph','~'+chatEstimate().toLocaleString())+'<hr>'+
    '<div class="big">'+pct+'%</div><div class="c">written by you</div><div class="acts"><button id="copyR">Copy receipt</button><button class="ghost" id="backR">Back to writing</button></div>';
   $('copyR').onclick=async()=>{const t=$('rcpt').innerText.replace(/Copy receipt|Back to writing/g,'').trim();try{await navigator.clipboard.writeText(t);$('copyR').textContent='Copied'}catch(e){$('copyR').textContent='Copy blocked here'}};
