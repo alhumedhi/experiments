@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent is locked</title>
-<meta name="claude:search" content="A minimal writing tool built around the writing process: Gather, Draft, Revise. On a blank page a moth asks three questions and your answers become the first draft. While you draft, the AI is locked and silent. In revision it runs three passes (the point, the weakest sentence, one cut) where you always answer first and then see what the moth saw. Each pass you get right becomes yours and the moth stops doing it, so the help fades. It never writes a word, and every AI token is counted.">
+<meta name="claude:search" content="A minimal writing tool built around the writing process: Gather, Draft, Revise. On a blank page a frog asks three questions shaped to what you are writing, fiction or non-fiction, and leaves leads to look up. Your answers become the first draft. You can only paste links, and they become numbered references. While you draft, the AI is locked and silent. Revision runs top down, the way editors revise: the whole piece, then a paragraph, then a sentence. In each pass you answer first, then see what the frog saw. Every match is a rep; three reps at a level and the frog stops doing that pass for you. It never writes a word, and every AI token is counted.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, plain, a little warm. The tool explains itself one line at a time.
-   MODEL three phases from writing research: Gather (the AI asks), Draft (the AI is locked), Revise (you answer first, then compare)
-   COLOUR paper greys, ink, one purple for the moth and anything it touches; green only for "yours"
+   MODEL three phases from writing research: Gather (the frog asks), Draft (the frog is locked), Revise (top down; you answer first, then compare)
+   COLOUR paper greys, ink, one purple for the frog and anything it touches; green only for "yours"
    TYPE Inter Tight for the interface, EB Garamond for the writing
-   LAYOUT top bar with the three phases; the page; one panel beside it where the moth speaks (a bottom sheet on phones) */
+   SHAPE square corners everywhere
+   LAYOUT top bar with the three phases; the page with its references; one panel beside it where the frog speaks (a bottom sheet on phones) */
 :root{color-scheme:light dark;--ui:"Inter Tight",system-ui,-apple-system,sans-serif;--serif:"EB Garamond",Georgia,serif;
 --bg:light-dark(#f4f3f0,#151417);--page:light-dark(#ffffff,#1e1d21);--ink:light-dark(#1d1c21,#ecebf0);--mute:light-dark(#6f6c77,#9d9aa7);--line:light-dark(#e6e3e9,#2e2c33);
 --ac:light-dark(#6a46dc,#a68cfa);--acs:light-dark(#f2edfd,#29223d);--ok:light-dark(#1d7a4c,#6fd3a0);--red:light-dark(#c8402c,#f08a78)}
-*{box-sizing:border-box;min-width:0}
+*,*::before,*::after{box-sizing:border-box;min-width:0;border-radius:0!important}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.pri{border:0;background:var(--ink);color:var(--page);border-radius:999px;padding:9px 17px;font-weight:600;font-size:13.5px}
+.pri{border:0;background:var(--ink);color:var(--page);padding:9px 17px;font-weight:600;font-size:13.5px}
 .pri.ac{background:var(--ac);color:#fff}
 .pri:disabled{opacity:.3;cursor:default}
-.sec{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:8px 16px;font-weight:500;font-size:13.5px}
+.sec{border:1px solid var(--line);background:var(--page);padding:8px 16px;font-weight:500;font-size:13.5px}
 .sec:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
 .lnk{border:0;background:none;color:var(--mute);padding:8px 4px;font-size:13.5px}
 .lnk:hover{color:var(--ink)}
@@ -35,8 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand svg{color:var(--ac)}
 .steps{display:flex;align-items:center;gap:4px}
 .steps i{width:20px;height:1px;background:var(--line)}
-.steps button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:5px 12px 5px 5px;border-radius:999px;color:var(--mute);font-weight:500;font-size:13.5px;white-space:nowrap}
-.steps .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--page);transition:background .3s,border-color .3s,color .3s}
+.steps button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:5px 12px 5px 5px;color:var(--mute);font-weight:500;font-size:13.5px;white-space:nowrap}
+.steps .n{width:22px;height:22px;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--page);transition:background .3s,border-color .3s,color .3s}
 .steps button.on{background:var(--acs);color:var(--ac)}
 .steps button.on .n{background:var(--ac);border-color:var(--ac);color:#fff}
 .steps button.done .n{background:var(--ink);border-color:var(--ink);color:var(--page)}
@@ -47,30 +48,56 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tok b{color:var(--ink);font-weight:600}
 .tok em{position:absolute;right:0;top:-15px;font-style:normal;font-weight:600;color:var(--ac);opacity:0;transition:opacity .25s,transform .8s}
 .tok.bump em{opacity:1;transform:translateY(-4px)}
-.icon{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--page);font-weight:600;color:var(--mute);padding:0}
+.icon{width:32px;height:32px;flex:none;border:1px solid var(--line);background:var(--page);font-weight:600;color:var(--mute);padding:0}
 .icon:hover{color:var(--ink)}
 
 /* the page */
 .main{display:grid;grid-template-columns:minmax(0,700px) 330px;gap:44px;justify-content:center;padding:36px 24px 120px}
-.sheet{position:relative;background:var(--page);border:1px solid var(--line);border-radius:8px;padding:60px 72px 90px;min-height:calc(100vh - 132px)}
+.sheet{position:relative;background:var(--page);border:1px solid var(--line);padding:60px 72px 70px;min-height:calc(100vh - 132px)}
 #ttl{font:500 38px/1.15 var(--serif);margin:0 0 26px;outline:none}
 #ttl:empty::before{content:attr(data-ph);color:var(--mute);opacity:.45}
-#doc{font:20px/1.65 var(--serif);outline:none;min-height:320px;caret-color:var(--ac)}
+#doc{font:20px/1.65 var(--serif);outline:none;min-height:260px;caret-color:var(--ac)}
 #doc p{position:relative;margin:0 0 18px;transition:background .3s,box-shadow .3s}
 #doc.blank p:first-child::before{content:"Start writing.";position:absolute;color:var(--mute);opacity:.45;pointer-events:none}
 #doc p[data-q]{margin-top:30px}
 #doc p[data-q]:first-child{margin-top:0}
 #doc p[data-q]::before{content:attr(data-q);display:block;margin-bottom:6px;font:500 13.5px/1.4 var(--ui);color:var(--ac);user-select:none;pointer-events:none;transition:opacity .6s}
-#doc p[data-q].empty::after{content:"Your answer";position:absolute;left:0;bottom:0;color:var(--mute);opacity:.45;pointer-events:none}
+#doc p[data-q].empty::after{content:attr(data-ph);position:absolute;left:0;bottom:0;color:var(--mute);opacity:.45;pointer-events:none;white-space:nowrap;overflow:hidden;max-width:100%}
 #doc p.fold::before{opacity:0}
-#doc p.flag{background:var(--acs);box-shadow:0 0 0 10px var(--acs);border-radius:1px}
-.wc{position:absolute;right:22px;bottom:18px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#doc p.flag{background:var(--acs);box-shadow:0 0 0 10px var(--acs)}
+.wc{position:absolute;right:22px;top:20px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 
-/* the panel: the only place the moth speaks */
+/* references: the only thing you can paste is a link */
+.refs{margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
+.refs h2{margin:0;font:600 11px/1.3 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.rhint{margin:4px 0 0;font-size:13px;color:var(--mute)}
+#refL{margin:12px 0 0;padding:0;list-style:none;counter-reset:r}
+#refL li{counter-increment:r;display:grid;grid-template-columns:28px 1fr auto;gap:0 6px;padding:10px 0;border-top:1px solid var(--line)}
+#refL li::before{content:"[" counter(r) "]";font:600 12.5px/1.6 var(--ui);color:var(--ac)}
+#refL li.new{animation:pop .5s}
+#refL a{font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;word-break:break-all}
+#refL a:hover{color:var(--ac)}
+.rnote{grid-column:2;font:16.5px/1.45 var(--serif);outline:none;min-height:1.45em}
+.rnote:empty::before{content:attr(data-ph);color:var(--mute);opacity:.6}
+.rx{grid-row:1/3;grid-column:3;align-self:start;border:0;background:none;color:var(--mute);padding:0 2px;font-size:16px;line-height:1.2}
+.rx:hover{color:var(--red)}
+.leads{margin-top:18px;padding:12px 14px;background:var(--acs)}
+.leads .eyebrow{color:var(--ac)}
+.leads ul{list-style:none;margin:6px 0 0;padding:0}
+.leads li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ac) 18%,transparent)}
+.leads li:first-child{border-top:0}
+.leads b{font-weight:600;font-size:13.5px}
+.leads span{grid-column:1;font-size:12.5px;color:var(--mute)}
+.leads .la{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:2px}
+.leads a{font-size:12.5px;font-weight:600;color:var(--ac);text-decoration:none;padding:6px 4px}
+.leads button{border:0;background:none;color:var(--mute);font-size:15px;padding:4px}
+
+/* the panel: the only place the frog speaks */
 .panel{position:sticky;top:96px;align-self:start}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.av{width:48px;height:48px;flex:none;border-radius:50%;background:var(--acs);display:grid;place-items:center}
-.av svg{width:42px;height:42px}
+.av{width:48px;height:48px;flex:none;background:var(--acs);display:grid;place-items:center;overflow:visible}
+.av svg{width:44px;height:44px}
+.av.hop svg{animation:hop .75s cubic-bezier(.3,.7,.4,1)}
 .who b{display:block;font-size:15px}
 .who small{display:block;font-size:12.5px;color:var(--mute)}
 #pb>*+*{margin-top:16px}
@@ -79,70 +106,81 @@ button{font:inherit;color:inherit;cursor:pointer}
 .say{margin:6px 0 0;font:18.5px/1.4 var(--serif)}
 .hint{margin:0;font-size:13px;color:var(--mute)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;width:0;border-radius:3px;background:var(--ac);transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.meter{height:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ac);transition:width .5s cubic-bezier(.2,.8,.3,1)}
 .mlab{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lockart{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}
 .lockart svg{flex:none;color:var(--ink)}
 .passes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .passes li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--mute)}
-.passes .pn{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
+.passes .pn{width:24px;height:24px;flex:none;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
 .passes b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
 .passes small{display:block;font-size:12px}
 .passes li.on .pn{background:var(--ac);border-color:var(--ac);color:#fff}
 .passes li.done .pn{background:var(--ink);border-color:var(--ink);color:var(--page)}
 .passes li.yours .pn{background:var(--ok);border-color:var(--ok);color:#fff}
-.chip{margin-left:auto;flex:none;font:600 11px/1 var(--ui);padding:5px 8px;border-radius:999px;background:var(--line);color:var(--mute)}
+.passes .end{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.chip{font:600 11px/1 var(--ui);padding:5px 8px;background:var(--line);color:var(--mute)}
 .chip.on{background:var(--acs);color:var(--ac)}
 .chip.yours{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
-textarea.ans{display:block;width:100%;margin-top:8px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;padding:6px 0;font:19px/1.4 var(--serif);color:var(--ink);resize:none;outline:none}
+.reps{display:inline-flex;gap:3px;vertical-align:middle}
+.reps i{width:9px;height:9px;border:1.5px solid color-mix(in srgb,var(--ok) 55%,var(--line))}
+.reps i.f{background:var(--ok);border-color:var(--ok)}
+.reps i.nw{animation:pop .6s .2s both}
+textarea.ans{display:block;width:100%;margin-top:8px;border:0;border-bottom:1.5px solid var(--line);background:none;padding:6px 0;font:19px/1.4 var(--serif);color:var(--ink);resize:none;outline:none}
 textarea.ans:focus{border-bottom-color:var(--ac)}
 .sealed{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
-.sealed svg{flex:none;width:28px;height:28px}
+.sealed svg{flex:none;width:30px;height:30px}
 .cmp{display:grid;gap:14px}
 .cmp p{margin:3px 0 0;font:18.5px/1.38 var(--serif)}
 .them .eyebrow{color:var(--ac)}
 .verdict{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45}
 .verdict svg{flex:none;margin-top:1px}
-.verdict.yours{color:var(--ok);font-weight:600;animation:pop .5s}
+.verdict.yours{color:var(--ok);animation:pop .5s}
+.verdict.yours b{font-weight:600}
+.verdict.yours .reps{margin:6px 0 0}
 .verdict.gap{color:var(--ink)}
 .verdict.gap svg{color:var(--ac)}
+.why{border-left:2px solid var(--line);padding-left:12px}
 @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}}
-.think .cr-moth .wl,.think .cr-moth .wr{animation-duration:.32s!important}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(2px)}}
 
-/* pointing at sentences */
+/* pointing at sentences and paragraphs */
 .picks{position:absolute;inset:0;pointer-events:none;z-index:5}
-.hit{position:absolute;border:0;padding:0;margin:0;border-radius:4px;background:none;pointer-events:none}
+.hit{position:absolute;border:0;padding:0;margin:0;background:none;pointer-events:none}
 .hit.can{pointer-events:auto;cursor:pointer;box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--ac) 45%,transparent);transition:background .12s}
-.hit.can.hov,.hit.can:focus-visible{background:color-mix(in srgb,var(--ac) 13%,transparent);box-shadow:inset 0 -2px 0 var(--ac)}
-.hit.mine{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.hit.can.box{box-shadow:inset 2px 0 0 color-mix(in srgb,var(--ac) 40%,transparent)}
+.hit.can.hov,.hit.can:focus-visible{background:color-mix(in srgb,var(--ac) 11%,transparent);box-shadow:inset 0 -2px 0 var(--ac)}
+.hit.can.box.hov,.hit.can.box:focus-visible{box-shadow:inset 3px 0 0 var(--ac)}
+.hit.mine{background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .hit.its{box-shadow:inset 0 -2.5px 0 var(--ink)}
-.hit.cutw::after{content:"";position:absolute;left:2px;right:2px;top:54%;height:2px;background:var(--red);border-radius:1px}
-.hit .tag{position:absolute;left:0;bottom:100%;margin-bottom:3px;display:flex;align-items:center;gap:3px;height:19px;padding:0 8px;border-radius:10px;background:var(--ac);color:#fff;font:600 11px/19px var(--ui);white-space:nowrap}
+.hit.box.its{box-shadow:inset 3px 0 0 var(--ink),inset 0 -2.5px 0 var(--ink)}
+.hit .tag{position:absolute;left:0;bottom:100%;margin-bottom:3px;display:flex;align-items:center;gap:3px;height:19px;padding:0 8px;background:var(--ac);color:#fff;font:600 11px/19px var(--ui);white-space:nowrap}
 .hit.its:not(.mine) .tag{background:var(--ink);color:var(--page)}
-.hit.its .tag svg{width:16px;height:16px;margin-right:-4px}
+.hit.its .tag svg{width:17px;height:17px;margin-right:-4px}
 .sheet.picking #doc{cursor:default}
 
-/* moth */
-.cr-moth .wl,.cr-moth .wr{transform-box:view-box;transform-origin:50px 50px;animation:flap 2.6s ease-in-out infinite}
-@keyframes flap{50%{transform:scaleX(.3)}}
+/* frog */
+.cr .throat{transform-box:fill-box;transform-origin:center;animation:throat 1.8s ease-in-out infinite}
+@keyframes throat{50%{transform:scale(1.06,1.1)}}
+.think .cr .throat{animation-duration:.45s}
 
 /* loading screen */
 .load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:var(--bg);transition:opacity .6s,visibility .6s}
 .load.out{opacity:0;visibility:hidden}
-.load svg.cr{width:110px;height:110px}
+.load svg.cr{width:110px;height:110px;animation:hop 1.1s cubic-bezier(.3,.7,.4,1) infinite}
 .load h1{margin:10px 0 4px;font:500 34px/1.1 var(--serif)}
 .load p{margin:0 0 22px;color:var(--mute);font-size:14.5px}
-.load .bar2{width:150px;height:3px;margin:0 auto;border-radius:2px;background:var(--line);overflow:hidden}
+.load .bar2{width:150px;height:3px;margin:0 auto;background:var(--line);overflow:hidden}
 .load .bar2 i{display:block;height:100%;width:0;background:var(--ac);animation:fill 1.4s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes fill{to{width:100%}}
 
 /* onboarding */
 .onb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .onb[hidden],.fin[hidden]{display:none}
-.ob{width:min(460px,100%);background:var(--page);border:1px solid var(--line);border-radius:22px;padding:24px 26px 22px;box-shadow:0 30px 80px rgba(20,10,40,.14);animation:rise .45s cubic-bezier(.2,.8,.3,1)}
+.ob{width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);border:1px solid var(--line);padding:24px 26px 22px;box-shadow:0 30px 80px rgba(20,10,40,.14);animation:rise .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
-.ill{height:178px;border-radius:14px;background:var(--acs);display:grid;place-items:center;margin-bottom:22px;overflow:hidden}
+.ill{height:178px;background:var(--acs);display:grid;place-items:center;margin-bottom:22px;overflow:hidden}
 .ill svg{max-width:100%}
 .ob small{display:block;font-size:12px;font-weight:600;color:var(--ac);letter-spacing:.04em}
 .ob h2{margin:6px 0 8px;font:500 28px/1.15 var(--serif)}
@@ -150,11 +188,11 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 .oba{display:flex;align-items:center;gap:10px;margin-top:24px}
 .oba .sp{flex:1}
 .dots{display:flex;gap:6px}
-.dots span{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}
+.dots span{width:6px;height:6px;background:var(--line);transition:width .3s,background .3s}
 .dots span.on{width:18px;background:var(--ac)}
 
 /* toast and finish */
-.toast{position:fixed;left:50%;bottom:26px;z-index:70;transform:translate(-50%,16px);max-width:min(520px,calc(100vw - 32px));padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--page);font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s}
+.toast{position:fixed;left:50%;bottom:26px;z-index:70;transform:translate(-50%,16px);max-width:min(520px,calc(100vw - 32px));padding:10px 16px;background:var(--ink);color:var(--page);font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .fin{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .fin .ob h2{margin-top:0}
@@ -162,19 +200,24 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 .big b{font:500 56px/1 var(--serif);color:var(--ac)}
 .big span{color:var(--mute);font-size:14px}
 .rl{margin-top:16px;border-top:1px solid var(--line)}
-.rl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .rl span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .rl .note span:last-child{color:var(--mute);font-weight:500}
+.eye{margin-top:20px}
+.eye .rl{margin-top:8px}
+.eye .rl>div>span:last-child{display:flex;align-items:center;gap:10px}
+.eye small{font-size:12px;color:var(--mute);font-weight:500}
 
 @media(max-width:1020px){
   .main{grid-template-columns:minmax(0,1fr);padding:14px 10px 56vh}
-  .sheet{padding:34px 24px 64px;min-height:0}
+  .sheet{padding:34px 24px 40px;min-height:0}
   #ttl{font-size:32px}
   #doc{font-size:19px}
   .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:46vh;overflow:auto;padding:16px 18px 22px;background:var(--page);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(20,10,40,.08)}
   .who{margin-bottom:12px}
   .passes li{padding:7px 0}.passes small{display:none}
   .toast{top:70px;bottom:auto;transform:translate(-50%,-16px)}
+  .wc{top:12px;right:14px}
 }
 @media(max-width:640px){
   .bar{grid-template-columns:auto 1fr auto;padding:0 12px}
@@ -197,10 +240,11 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35" result="sp"/>
 <feComposite in="sp" in2="s" operator="in" result="sp2"/><feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope=".45"/></feComponentTransfer>
 <feMerge><feMergeNode in="h2"/><feMergeNode in="s"/><feMergeNode in="sp3"/></feMerge></filter>
-<radialGradient id="gMoth" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#fbf3ff"/><stop offset=".5" stop-color="#cdb8f5"/><stop offset="1" stop-color="#7b5ad6"/></radialGradient>
+<radialGradient id="gFrog" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fdfbff"/><stop offset=".6" stop-color="#e4d8fb"/><stop offset="1" stop-color="#b9a0f0"/></radialGradient>
+<radialGradient id="gToe" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffe66e"/><stop offset=".6" stop-color="#f6a51e"/><stop offset="1" stop-color="#e8721a"/></radialGradient>
 </defs></svg>
 
-<div class="load" id="load" aria-hidden="true"><div><span id="loadMoth"></span><h1>Agent is locked</h1><p>You write. It only asks.</p><div class="bar2"><i></i></div></div></div>
+<div class="load" id="load" aria-hidden="true"><div><span id="loadFrog"></span><h1>Agent is locked</h1><p>You write. It only asks.</p><div class="bar2"><i></i></div></div></div>
 
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="obT">
   <div class="ob" id="ob">
@@ -213,7 +257,7 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 </div>
 
 <header class="bar">
-  <div class="brand"><svg width="14" height="16" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2.5" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span>Agent is locked</span></div>
+  <div class="brand"><svg width="14" height="16" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span>Agent is locked</span></div>
   <nav class="steps" id="steps" aria-label="Writing phases">
     <button data-p="gather"><span class="n">1</span><span class="lbl">Gather</span></button><i></i>
     <button data-p="draft"><span class="n">2</span><span class="lbl">Draft</span></button><i></i>
@@ -226,10 +270,16 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
   <article class="sheet" id="sheet">
     <h1 id="ttl" contenteditable="true" data-ph="Untitled" spellcheck="true"></h1>
     <div id="doc" contenteditable="true" spellcheck="true" aria-label="Your writing"><p><br></p></div>
+    <section class="refs" id="refs" aria-labelledby="refH">
+      <h2 id="refH">References</h2>
+      <p class="rhint" id="refHint">You can’t paste text here, only links. Paste one anywhere on the page and it’s cited at that spot.</p>
+      <ol id="refL"></ol>
+      <div id="leads"></div>
+    </section>
     <div class="wc" id="wc">0 words</div>
   </article>
   <aside class="panel" id="panel" aria-live="polite">
-    <div class="who"><span class="av" id="av"></span><div><b>Moth</b><small id="st"></small></div></div>
+    <div class="who"><span class="av" id="av"></span><div><b>Frog</b><small id="st"></small></div></div>
     <div id="pb"></div>
   </aside>
 </main>
@@ -246,25 +296,29 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim().replace(/^"(.*)"$/s,'$1').replace(/^“(.*)”$/s,'$1').trim();
 const tk=s=>Math.ceil(String(s||'').length/4);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const UNLOCK=100,KEY='agent-is-locked-v5',ONB='agent-is-locked-onboarded';
-const S={phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,round:0,passes:{point:'new',weak:'new',cut:'new'},ran:0,t0:Date.now()};
+const UNLOCK=100,GRAD=3,KEY='agent-is-locked-v6',ONB='agent-is-locked-onboarded-v6',REPS='agent-is-locked-reps';
+const fresh=()=>({phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,round:0,passes:{whole:'new',para:'new',sent:'new'},point:'',refs:[],leads:[],leadsAsked:false,t0:Date.now()});
+const S=fresh();
+let R={whole:0,para:0,sent:0};try{Object.assign(R,JSON.parse(localStorage.getItem(REPS)||'{}'))}catch(e){}
+const saveR=()=>{try{localStorage.setItem(REPS,JSON.stringify(R))}catch(e){}};
 let sample=null,dl=null,lastKey=Date.now(),busy=false,onbAgain=false;
 if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s},()=>{});window.claude.use('downloads').then(d=>{dl=d},()=>{})}
 
-/* ---------- the moth ---------- */
+/* ---------- the frog ---------- */
 const MIRX=d=>d.replace(/cx="(-?[\d.]+)"/g,(m,x)=>'cx="'+(100-x).toFixed(1)+'"').replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>(100-x).toFixed(1)+' '+y);
-const MOTH=(()=>{const up='M48 44C38 18 8 14 5 32C3 46 24 52 47 50Z',lo='M47 53C33 53 17 60 21 74C25 86 41 80 48 58Z';
-  const wing=(u,l,cx)=>'<path d="'+u+'" fill="url(#gMoth)" stroke="#f6efff" stroke-width="2.4"/><path d="'+l+'" fill="url(#gMoth)" stroke="#f6efff" stroke-width="2.4"/><circle cx="'+cx+'" cy="34" r="5.4" fill="#3c2a72"/><circle cx="'+cx+'" cy="34" r="2.3" fill="#f3ecff"/>';
-  return '<g filter="url(#fz)"><g class="wl">'+wing(up,lo,23)+'</g><g class="wr">'+wing(MIRX(up),MIRX(lo),77)+'</g><path d="M48 30Q41 17 32 12M52 30Q59 17 68 12" stroke="#d9cbf7" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="53" rx="6" ry="17" fill="#8d74d6"/><circle cx="50" cy="33" r="6" fill="#b49ff0"/><circle cx="47.6" cy="32" r="1.6" fill="#1d1440"/><circle cx="52.4" cy="32" r="1.6" fill="#1d1440"/><circle cx="48" cy="48" r="1.2" fill="#fff"/><circle cx="52" cy="58" r="1.1" fill="#fff"/></g>'})();
-const moth=()=>'<svg class="cr cr-moth" viewBox="0 0 100 100" aria-hidden="true">'+MOTH+'</svg>';
-$('loadMoth').innerHTML=moth();$('av').innerHTML=moth();
-const LOCK='<svg width="18" height="20" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2.5" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>';
-const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const DOT='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg>';
+const FROG=(()=>{
+  const leg='<path d="M40 66C26 70 18 80 24 88C28 93 35 91 34 85" stroke="#c7b0f3" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="25" cy="95" r="2.8" fill="url(#gToe)"/><circle cx="31" cy="97.5" r="2.8" fill="url(#gToe)"/><circle cx="37" cy="94" r="2.6" fill="url(#gToe)"/><path d="M41 41C31 37 25 31 23 23" stroke="#c7b0f3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="url(#gToe)"/><circle cx="22.5" cy="15" r="2.6" fill="url(#gToe)"/><circle cx="27.5" cy="16.5" r="2.4" fill="url(#gToe)"/><circle cx="28" cy="78" r="1.8" fill="#8f6fe0"/><circle cx="30" cy="32" r="1.6" fill="#8f6fe0"/>';
+  return '<g filter="url(#fz)"><g>'+leg+'</g><g>'+MIRX(leg)+'</g><ellipse cx="50" cy="57" rx="19" ry="24" fill="url(#gFrog)"/><g class="throat"><ellipse cx="50" cy="35" rx="17" ry="13" fill="url(#gFrog)"/></g><circle cx="50" cy="63" r="6" fill="#f28bb8" opacity=".7"/><circle cx="56" cy="74" r="2.4" fill="#8f6fe0" opacity=".7"/><circle cx="43" cy="49" r="1.4" fill="#fff" opacity=".8"/><circle cx="58" cy="52" r="1" fill="#fff" opacity=".8"/><circle cx="46" cy="70" r="1.1" fill="#fff" opacity=".7"/><circle cx="39" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="37.6" cy="25.8" r="3.4" fill="#151515"/><circle cx="61" cy="27" r="6.6" fill="url(#gToe)"/><circle cx="62.4" cy="25.8" r="3.4" fill="#151515"/></g>'})();
+const frog=()=>'<svg class="cr" viewBox="0 0 100 100" aria-hidden="true">'+FROG+'</svg>';
+$('loadFrog').innerHTML=frog();$('av').innerHTML=frog();
+const LOCK='<svg width="18" height="20" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" fill="currentColor"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>';
+const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>';
+const DOT='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" fill="currentColor"/></svg>';
 
-let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600)}
 const think=on=>$('av').classList.toggle('think',on);
 const status=t=>{$('st').textContent=t};
+function hop(){const a=$('av');a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
 
 /* ---------- tokens: every AI call is counted ---------- */
 let tokT;
@@ -277,7 +331,7 @@ const paras=()=>[...doc.querySelectorAll('p')];
 const filled=()=>paras().filter(p=>p.textContent.trim());
 const allWords=()=>words(doc.innerText);
 const isBlank=()=>!doc.textContent.trim();
-function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
+function sentences(t){const out=[],re=/[^.!?…]+(?:[.!?…]+["'”’)\]]*(?:\s*\[\d+\])*|$)/g;let m;while((m=re.exec(t))){const lead=m[0].length-m[0].trimStart().length,s=m[0].trim();if(s&&/[A-Za-z0-9]/.test(s.replace(/\[\d+\]/g,'')))out.push({s,start:m.index+lead,end:m.index+lead+s.length})}return out}
 function allS(){const out=[];filled().forEach((p,pi)=>sentences(p.textContent).forEach(x=>out.push({p,pi,x})));return out}
 function numbered(all){let s='',cur=-1;all.forEach((it,i)=>{if(it.pi!==cur){cur=it.pi;s+='\n[Paragraph '+(cur+1)+']\n'}s+=(i+1)+'. '+it.x.s+'\n'});return s.trim()}
 const numParas=()=>filled().map((p,i)=>'['+(i+1)+'] '+p.textContent.trim()).join('\n');
@@ -296,6 +350,42 @@ function tidy(){
   doc.classList.toggle('blank',isBlank()&&!doc.querySelector('[data-q]'));
   const w=allWords();$('wc').textContent=w+(w===1?' word':' words');
 }
+
+/* ---------- references: you can only paste links ---------- */
+function asUrl(s){try{const u=new URL(/^www\./i.test(s)?'https://'+s:s);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:null}catch(e){return null}}
+function shortUrl(h){try{const u=new URL(h);let p=(u.pathname+u.search).replace(/\/$/,'');if(p.length>38)p=p.slice(0,37)+'…';return u.hostname.replace(/^www\./,'')+p}catch(e){return h}}
+function addRef(url){let i=S.refs.findIndex(r=>r.url===url);if(i<0){S.refs.push({url,note:''});i=S.refs.length-1;renderRefs(i)}return i+1}
+function renum(fn){const tw=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))n.data=n.data.replace(/\s?\[(\d+)\]/g,(m,d)=>{const r=fn(+d);return r?m.replace(d,r):''})}
+function removeRef(i){S.refs.splice(i,1);const k=i+1;renum(d=>d===k?0:d>k?d-1:d);renderRefs();tidy();save()}
+function renderRefs(fresh){
+  const L=$('refL');L.innerHTML='';
+  S.refs.forEach((r,i)=>{
+    const li=document.createElement('li');if(i===fresh)li.className='new';
+    li.innerHTML='<a target="_blank" rel="noopener noreferrer"></a><button class="rx" aria-label="Remove reference '+(i+1)+'">×</button><span class="rnote" contenteditable="true" data-ph="Why it matters, in your own words"></span>';
+    const a=li.querySelector('a');a.href=r.url;a.textContent=shortUrl(r.url);a.title=r.url;
+    const n=li.querySelector('.rnote');n.textContent=r.note;n.oninput=()=>{r.note=n.textContent;saveSoon()};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();n.blur()}};
+    li.querySelector('.rx').onclick=()=>removeRef(i);L.appendChild(li);
+  });
+  const ld=$('leads');
+  if(!S.leads.length){ld.innerHTML='';ld.className=''}
+  else{ld.className='leads';ld.innerHTML='<span class="eyebrow">Leads from the frog, to check yourself</span><ul>'+S.leads.map((l,i)=>'<li><b>'+esc(l.q)+'</b><span>'+esc(l.why)+'</span><span class="la"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent(l.q)+'">Look it up</a><button data-d="'+i+'" aria-label="Dismiss lead">×</button></span></li>').join('')+'</ul>';
+    for(const b of ld.querySelectorAll('[data-d]'))b.onclick=()=>{S.leads.splice(+b.dataset.d,1);renderRefs();save()}}
+  $('refHint').textContent=S.refs.length?'Paste another link anywhere on the page to cite it there.':'You can’t paste text here, only links. Paste one anywhere on the page and it’s cited at that spot.';
+}
+document.addEventListener('paste',e=>{
+  e.preventDefault();
+  const t=((e.clipboardData&&e.clipboardData.getData('text/plain'))||'').trim();
+  const parts=t.split(/\s+/).filter(Boolean),urls=parts.map(asUrl);
+  if(!parts.length||urls.some(u=>!u)){toast('Only links can be pasted. Put it in your own words, or paste the link to cite it.');return}
+  const nums=urls.map(addRef);
+  if(doc.contains(e.target)&&doc.isContentEditable){
+    const s=getSelection(),r=s.rangeCount&&s.getRangeAt(0),prev=r&&r.startContainer.nodeType===3?r.startContainer.data[r.startOffset-1]:' ';
+    document.execCommand('insertText',false,(prev&&!/\s/.test(prev)?' ':'')+nums.map(n=>'['+n+']').join(''));
+  }
+  save();toast(nums.length>1?'Added '+nums.length+' references.':'Added reference ['+nums[0]+']. Say why it matters in your own words.');
+},true);
+doc.addEventListener('drop',e=>{e.preventDefault();toast('Only links can be pasted, and nothing can be dropped in.')});
+ttl.addEventListener('drop',e=>e.preventDefault());
 
 /* ---------- phases ---------- */
 const ORDER=['gather','draft','revise'];
@@ -316,34 +406,47 @@ function go(p){
   save();
 }
 
-/* ---------- 1. Gather: on a blank page the moth only asks ---------- */
-const Q1='What happened? Start with the moment you can still see.';
-const QFB=['What did you expect, and what happened instead?','Why does this still matter to you?'];
+/* ---------- 1. Gather: the frog asks about what you're writing, any kind of writing ---------- */
+const Q1='What are you writing, and what’s it about?',Q1PH='A short story about…, an essay arguing…, a talk on…';
+const QFB=['What should a reader understand or feel by the end?','Which part are you least sure about yet?'];
 let gq=null;
 function gather(){
   if(!isBlank()&&!doc.querySelector('[data-q]')){S.phase='draft';paintSteps();return draft()}
-  if(!doc.querySelector('[data-q]')){S.qs=[];doc.innerHTML='';addQ(Q1)}
+  if(!doc.querySelector('[data-q]')){S.qs=[];doc.innerHTML='';addQ(Q1,Q1PH)}
   else{gq=[...doc.querySelectorAll('[data-q]')].pop();gatherPanel()}
 }
-function addQ(q){
+function addQ(q,ph){
   S.qs.push(q);S.asked++;
-  const p=document.createElement('p');p.dataset.q=q;p.innerHTML='<br>';doc.appendChild(p);gq=p;tidy();caret(p);
+  const p=document.createElement('p');p.dataset.q=q;p.dataset.ph=ph||'Your answer';p.innerHTML='<br>';doc.appendChild(p);gq=p;tidy();caret(p);
   gatherPanel();save();
 }
 function gatherPanel(){
   status('Asking, never telling');
   const n=S.qs.length,ok=words(gq?gq.textContent:'')>=3;
-  pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say">Question '+n+' of 3</p><div class="meter" style="margin-top:10px"><i style="width:'+(n/3*100)+'%"></i></div></div><p class="hint">Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.</p><div class="row"><button class="pri ac" id="gNext"'+(ok?'':' disabled')+'>'+(n>=3?'Start drafting':'Next question')+'</button><button class="lnk" id="gSkip">Skip to drafting</button></div><p class="hint">Or press Return.</p>';
+  const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the frog which questions to ask next.':'Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.';
+  pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say">Question '+n+' of 3</p><div class="meter" style="margin-top:10px"><i style="width:'+(n/3*100)+'%"></i></div></div><p class="hint">'+hint+'</p>'+
+    (S.leads.length?'<p class="hint" id="gL">The frog left '+S.leads.length+' leads under References. Look them up if you want. Paste any link you use and it becomes a reference.</p>':'')+
+    '<div class="row"><button class="pri ac" id="gNext"'+(ok?'':' disabled')+'>'+(n>=3?'Start drafting':'Next question')+'</button><button class="lnk" id="gSkip">Skip to drafting</button></div><p class="hint">Or press Return.</p>';
   $('gNext').onclick=nextQ;$('gSkip').onclick=()=>toDraft();
+}
+async function fetchLeads(first){
+  if(S.leadsAsked||!sample)return;S.leadsAsked=true;
+  try{
+    const j=await askJ('A writer is about to draft this piece: "'+first+'"\nSuggest 3 real things they could look up before drafting: a well known book, essay, study, person, event or idea connected to their subject. Only suggest things you are sure exist. Do not write anything for their piece and do not state facts. JSON only: {"leads":[{"q":"what to search for, max 8 words","why":"max 12 words, what it could give them"}]}. No em dashes.');
+    const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({q:clean(l&&l.q).slice(0,90),why:clean(l&&l.why).slice(0,120)})).filter(l=>l.q).slice(0,3);
+    if(!L.length)return;S.leads=L;renderRefs();save();
+    if(S.phase==='gather'){gatherPanel();toast('The frog left '+L.length+' leads under References. Check them yourself.')}
+  }catch(e){}
 }
 async function nextQ(){
   if(busy||!gq)return;
-  if(words(gq.textContent)<3){toast('Answer in a few words first. The moth is listening.');return}
+  if(words(gq.textContent)<3){toast('Answer in a few words first. The frog is listening.');return}
   if(S.qs.length>=3)return toDraft();
   busy=true;think(true);status('Reading your answer');
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say" style="color:var(--mute)">Thinking of a question about what you wrote…</p></div>';
   const notes=filled().map(p=>p.textContent.trim()).join('\n');let q='';
-  try{q=await ask('You are a patient interviewer helping a writer find what they think before they draft. Ask ONE short question, at most 14 words, that takes them deeper into what they wrote: a concrete detail they skipped, a feeling, or what it meant to them. Never suggest an answer, an image or any wording. No praise. Reply with the question only.\nQuestions already asked: '+S.qs.join(' | ')+'\n\nTheir answers so far:\n'+notes)}catch(e){await sleep(700)}
+  if(S.qs.length===1)fetchLeads(filled()[0]?filled()[0].textContent.trim():notes);
+  try{q=await ask('You are a patient editor helping a writer think before they draft. Their first answer says what they are writing: fiction, an essay, memoir, a talk, a letter, a poem, anything. Ask ONE short question, at most 14 words, that a good editor of THAT kind of writing would ask next, building on what they said. For fiction: who wants what, what stands in the way, a scene. For an argument: the claim, the evidence, who would disagree. For personal writing: a concrete moment, what it meant. Never suggest an answer, an image or any wording. No praise. Reply with the question only.\nQuestions already asked: '+S.qs.join(' | ')+'\n\nTheir answers so far:\n'+notes)}catch(e){await sleep(700)}
   busy=false;think(false);
   if(S.phase!=='gather')return;
   q=clean(q);if(!q||words(q)>22||!/[a-z]/i.test(q))q=QFB[S.qs.length-1]||QFB[1];if(!/\?$/.test(q))q=q.replace(/[.!]$/,'')+'?';
@@ -351,8 +454,8 @@ async function nextQ(){
 }
 function toDraft(){
   for(const p of [...doc.querySelectorAll('p[data-q]')]){if(!p.textContent.trim()&&doc.querySelectorAll('p').length>1)p.remove();else p.classList.add('fold')}
-  setTimeout(()=>{for(const p of doc.querySelectorAll('p[data-q]')){delete p.dataset.q;p.classList.remove('fold','empty')}tidy();save()},650);
-  if(filled().length)toast('Your answers are now your draft. The moth is locked while you write.');
+  setTimeout(()=>{for(const p of doc.querySelectorAll('p[data-q]')){delete p.dataset.q;delete p.dataset.ph;p.classList.remove('fold','empty')}tidy();save()},650);
+  if(filled().length)toast('Your answers are now your draft. The frog is locked while you write.');
   go('draft');const last=paras().pop();if(last)caret(last);
 }
 
@@ -361,7 +464,7 @@ let stuck=null;
 function draft(){
   status(S.unlocked?'Locked while you draft. Revise is open.':'Locked while you draft');
   stuck=null;
-  pb.innerHTML='<div class="lockart">'+LOCK+'<span>No suggestions, no autocomplete. Just get it down. Messy is fine.</span></div>'+
+  pb.innerHTML='<div class="lockart">'+LOCK+'<span>No suggestions, no autocomplete, no pasting text. Just get it down. Messy is fine.</span></div>'+
     '<div><span class="eyebrow" id="dEy"></span><div class="meter" style="margin-top:8px"><i id="dM"></i></div><div class="mlab"><span id="dL"></span><span id="dR"></span></div></div><div id="dGo"></div><div id="dStuck"></div>';
   draftMeter();
 }
@@ -372,86 +475,96 @@ function draftMeter(){
   $('dM').style.width=Math.min(100,w/UNLOCK*100)+'%';
   $('dL').textContent=Math.min(w,UNLOCK)+' of '+UNLOCK+' words';$('dR').textContent=S.unlocked?'Open':(UNLOCK-Math.min(w,UNLOCK))+' to go';
   const g=$('dGo');
-  if(S.unlocked&&!g.firstChild){g.innerHTML='<p class="hint" style="margin-bottom:10px">The moth reads your whole draft and asks you to look again. You always answer first.</p><div class="row"><button class="pri ac" id="dRev">Start revising</button><span class="hint">or keep writing</span></div>';$('dRev').onclick=()=>go('revise')}
+  if(S.unlocked&&!g.firstChild){g.innerHTML='<p class="hint" style="margin-bottom:10px">The frog reads your whole draft and asks you to look again, from the whole piece down to one sentence. You always answer first.</p><div class="row"><button class="pri ac" id="dRev">Start revising</button><span class="hint">or keep writing</span></div>';$('dRev').onclick=()=>go('revise')}
 }
 function unlock(){
   if(S.unlocked)return;S.unlocked=true;paintSteps();
   const b=$('steps').querySelector('[data-p=revise]');b.classList.add('open');setTimeout(()=>b.classList.remove('open'),700);
-  toast('Revise is open. Keep writing, or start revising when you’re ready.');
+  toast('Revise is open. Keep writing, or start revising when you’re ready.');hop();
   status('Locked while you draft. Revise is open.');draftMeter();save();
 }
 function offerStuck(){
   if(stuck||S.phase!=='draft'||!$('dStuck'))return;stuck=1;
   const d=$('dStuck');
-  d.innerHTML='<div style="border-top:1px solid var(--line);padding-top:16px"><span class="eyebrow">Stuck?</span><p class="hint" style="margin:6px 0 10px">The moth can ask you one question about where this is going. It won’t suggest words.</p><button class="sec" id="sAsk">Ask me one question</button></div>';
+  d.innerHTML='<div style="border-top:1px solid var(--line);padding-top:16px"><span class="eyebrow">Stuck?</span><p class="hint" style="margin:6px 0 10px">The frog can ask you one question about where this is going. It won’t suggest words.</p><button class="sec" id="sAsk">Ask me one question</button></div>';
   $('sAsk').onclick=async()=>{
     think(true);d.querySelector('.hint').textContent='Reading your last paragraphs…';$('sAsk').remove();
     const tail=filled().slice(-2).map(p=>p.textContent.trim()).join('\n');let q='';
-    try{q=await ask('A writer has stalled mid-draft. Ask ONE short question, at most 14 words, that helps them find what comes next in their own thinking. Never suggest content, images or wording. Reply with the question only.\n\nTheir last paragraphs:\n'+tail)}catch(e){await sleep(600)}
+    try{q=await ask('A writer has stalled mid-draft. It may be fiction or non-fiction. Ask ONE short question, at most 14 words, that helps them find what comes next in their own thinking. Never suggest content, images or wording. Reply with the question only.\n\nTheir last paragraphs:\n'+tail)}catch(e){await sleep(600)}
     think(false);q=clean(q);if(!q||words(q)>22)q='What happens next, or what did you leave out?';if(!/\?$/.test(q))q+='?';S.asked++;
     d.innerHTML='<div style="border-top:1px solid var(--line);padding-top:16px"><span class="eyebrow">One question</span><p class="q"></p><p class="hint" style="margin-top:8px">Answer it on the page, in your own words.</p></div>';
     d.querySelector('.q').textContent=q;const last=paras().pop();if(last)caret(last);save();
   };
 }
 
-/* ---------- 3. Revise: three passes, you always answer first ---------- */
-const PASS={point:{t:'The point',d:'Does the draft say what you mean?'},weak:{t:'Weakest sentence',d:'Can you find it before the moth?'},cut:{t:'One cut',d:'What could go?'}};
-const PK=['point','weak','cut'];
+/* ---------- 3. Revise: top down, the way editors revise. You always answer first. ---------- */
+const PASS={whole:{t:'The whole',d:'Does it say what you mean?',lv:'whole piece'},para:{t:'A paragraph',d:'Which one isn’t pulling its weight?',lv:'paragraph'},sent:{t:'A sentence',d:'Which one is weakest?',lv:'sentence'}};
+const PK=['whole','para','sent'];
+const grad=k=>R[k]>=GRAD;
+const skip=k=>S.passes[k]==='yours'||grad(k);
+const repsHtml=(k,nw)=>'<span class="reps" aria-label="'+Math.min(R[k],GRAD)+' of '+GRAD+' reps">'+[0,1,2].map(i=>'<i class="'+(i<R[k]?'f':'')+(nw&&i===R[k]-1?' nw':'')+'"></i>').join('')+'</span>';
 let rv=null;
 function passList(cur){
-  return '<ol class="passes">'+PK.map((k,i)=>{const st=S.passes[k],on=k===cur;
-    const chip=on?'<span class="chip on">Now</span>':st==='yours'?'<span class="chip yours">Yours</span>':st==='done'?'<span class="chip">Done</span>':'';
-    return '<li class="'+(on?'on':st==='yours'?'yours':st==='done'?'done':'')+'"><span class="pn">'+(st==='yours'&&!on?'✓':i+1)+'</span><div><b>'+PASS[k].t+'</b><small>'+(st==='yours'&&!on?'You do this yourself now. The moth skips it.':PASS[k].d)+'</small></div>'+chip+'</li>'}).join('')+'</ol>';
+  return '<ol class="passes">'+PK.map((k,i)=>{const st=S.passes[k],on=k===cur,g=grad(k);
+    const chip=on?'<span class="chip on">Now</span>':g?'<span class="chip yours">Yours for good</span>':st==='yours'?'<span class="chip yours">Yours</span>':st==='done'?'<span class="chip">Done</span>':'';
+    const cls=on?'on':(g||st==='yours')?'yours':st==='done'?'done':'';
+    return '<li class="'+cls+'"><span class="pn">'+((g||st==='yours')&&!on?'✓':i+1)+'</span><div><b>'+PASS[k].t+'</b><small>'+(g&&!on?'You do this yourself now. The frog skips it.':st==='yours'&&!on?'Yours on this draft. The frog skips it.':PASS[k].d)+'</small></div><span class="end">'+chip+repsHtml(k)+'</span></li>'}).join('')+'</ol>';
 }
 function revise(){
   status('Reads your whole draft');
-  const left=PK.filter(k=>S.passes[k]!=='yours');
-  if(!left.length){pb.innerHTML=passList()+'<div><p class="say">You’ve taken over every pass. The moth has nothing left to do for this draft.</p></div><div class="row"><button class="pri" id="rFin">Finish</button><button class="lnk" id="rBack">Back to drafting</button></div>';$('rFin').onclick=finish;$('rBack').onclick=()=>go('draft');return}
-  pb.innerHTML=passList()+'<p class="hint">'+(S.round?'Round '+(S.round+1)+'. Passes you got right are yours now, so the moth skips them.':'Three passes, one at a time. In each one you answer first, then see what the moth saw. Each pass you get right becomes yours, and the moth stops doing it.')+'</p><div class="row"><button class="pri ac" id="rGo">'+(S.round?'Start round '+(S.round+1):'Start')+'</button></div>';
+  const left=PK.filter(k=>!skip(k));
+  if(!left.length){pb.innerHTML=passList()+'<div><p class="say">You do every pass yourself now. The frog has nothing left to check on this draft.</p></div><div class="row"><button class="pri" id="rFin">Finish</button><button class="lnk" id="rBack">Back to drafting</button></div>';$('rFin').onclick=finish;$('rBack').onclick=()=>go('draft');return}
+  pb.innerHTML=passList()+(S.round?'<p class="hint">Round '+(S.round+1)+'. Passes that are yours are skipped.</p>':'<p class="hint">Biggest to smallest, the order editors revise in. There’s no point polishing a sentence in a paragraph you might cut.</p><p class="hint">In each pass you answer first, then see what the frog saw. Every match is a rep. After '+GRAD+' reps at a level, on any draft, the frog stops doing that pass for you.</p>')+'<div class="row"><button class="pri ac" id="rGo">'+(S.round?'Start round '+(S.round+1):'Start')+'</button></div>';
   $('rGo').onclick=runRound;
 }
 async function runRound(){
   const me={};rv=me;S.round++;
-  for(const k of PK){if(S.passes[k]==='yours')continue;if(rv!==me)return;await (k==='point'?passPoint(me):passTap(me,k));if(rv!==me)return}
-  rv=null;const y=PK.filter(k=>S.passes[k]==='yours').length;
+  for(const k of PK){if(skip(k))continue;if(rv!==me)return;await (k==='whole'?passWhole(me):passPick(me,k));if(rv!==me)return}
+  rv=null;const y=PK.filter(skip).length;
   status('Done reading');
-  pb.innerHTML=passList()+'<div><span class="eyebrow">Round '+S.round+' done</span><p class="say">'+(y===3?'You took over every pass. You don’t need the moth for this draft.':'You’ve taken over '+y+' of 3 passes.')+'</p></div><p class="hint">'+(y===3?'Finish to see your receipt.':'Rewrite what you want, then run another round. The moth only repeats the passes that aren’t yours yet.')+'</p><div class="row"><button class="pri" id="rAgain">'+(y===3?'Finish':'Another round')+'</button><button class="lnk" id="rBack">Back to drafting</button></div>';
+  pb.innerHTML=passList()+'<div><span class="eyebrow">Round '+S.round+' done</span><p class="say">'+(y===3?'Every pass is yours. You don’t need the frog for this draft.':'You’ve taken over '+y+' of 3 passes.')+'</p></div><p class="hint">'+(y===3?'Finish to see your receipt.':'Rewrite what you want, then run another round. The frog only repeats the passes that aren’t yours yet.')+'</p><div class="row"><button class="pri" id="rAgain">'+(y===3?'Finish':'Another round')+'</button><button class="lnk" id="rBack">Back to drafting</button></div>';
   $('rAgain').onclick=y===3?finish:()=>revise();$('rBack').onclick=()=>go('draft');save();
 }
 function endPass(){rv=null;clearPick();sheet.classList.remove('picking');doc.contentEditable='true';ttl.contentEditable='true';for(const p of doc.querySelectorAll('.flag'))p.classList.remove('flag');think(false)}
 function passShell(k,inner){pb.innerHTML=passList(k)+'<div id="ps">'+inner+'</div>';const pn=$('panel');if(getComputedStyle(pn).position==='fixed')pn.scrollTop=$('ps').offsetTop-12}
-const sealedRow=t=>'<div class="sealed" id="seal">'+moth()+'<span>'+t+'</span></div>';
+const sealedRow=t=>'<div class="sealed" id="seal">'+frog()+'<span>'+t+'</span></div>';
 function waitNext(me){return new Promise(res=>{const b=$('pN');if(!b)return res();b.onclick=()=>{endPass();rv=me;res()}})}
+const eyebrow=k=>'Pass '+(PK.indexOf(k)+1)+' of 3, '+PASS[k].t.toLowerCase();
+function won(k){
+  S.passes[k]='yours';const before=grad(k);R[k]=Math.min(GRAD,R[k]+1);saveR();hop();
+  const g=!before&&grad(k);
+  return '<div class="verdict yours">'+CHECK+'<span><b>Yours. +1 '+PASS[k].lv+' rep.</b> '+(g?'That’s '+GRAD+'. You do this pass yourself from now on, on every draft.':'The frog skips this pass for the rest of this draft. '+(GRAD-R[k])+' more '+(GRAD-R[k]===1?'rep':'reps')+' and it’s yours for good.')+'<br>'+repsHtml(k,true)+'</span></div>';
+}
 
 /* pass 1: say the point first, then see what the draft actually says */
 const STOP=new Set('the a an and or but of to in on at for with is was are were be been it its this that these those i me my we our you your he she they them his her their as by from about into than then so if not no just very really what when where who why how there here have has had do did does can could would should will one all some more most'.split(' '));
 const cw=s=>new Set((s.toLowerCase().match(/[a-z’']{4,}/g)||[]).filter(w=>!STOP.has(w)));
-function localSay(){const ps=filled();const p=ps.slice().sort((a,b)=>words(b.textContent)-words(a.textContent))[0];const s=sentences(p?p.textContent:'')[0];return s?s.s.split(/\s+/).slice(0,22).join(' '):'A writer looking back at a place they left.'}
+function localSay(){const ps=filled();const p=ps.slice().sort((a,b)=>words(b.textContent)-words(a.textContent))[0];const s=sentences(p?p.textContent:'')[0];return s?s.s.replace(/\s*\[\d+\]/g,'').split(/\s+/).slice(0,22).join(' '):'A piece still finding its subject.'}
+function overlapScores(point){const m=cw(point);return filled().map(p=>{const w=cw(p.textContent);let n=0;for(const x of m)if(w.has(x))n++;return m.size?n/m.size:0})}
 function localVerdict(mine){
-  const m=cw(mine),ps=filled();if(!m.size)return{match:'partly',para:1,why:'Your sentence is too general to check against the draft'};
-  const score=ps.map(p=>{const w=cw(p.textContent);let n=0;for(const x of m)if(w.has(x))n++;return n/m.size});
-  const all=cw(doc.textContent);let hit=0;for(const x of m)if(all.has(x))hit++;const r=hit/m.size;
+  const m=cw(mine);if(!m.size)return{match:'partly',para:1,why:'Your sentence is too general to check against the draft'};
+  const score=overlapScores(mine);const all=cw(doc.textContent);let hit=0;for(const x of m)if(all.has(x))hit++;const r=hit/m.size;
   const low=score.indexOf(Math.min(...score))+1;
-  return r>=.6?{match:'yes',para:0,why:'The words of your point run all through the draft'}:{match:r>=.3?'partly':'no',para:low,why:'Paragraph '+low+' never touches what you say the piece is about'};
+  return r>=.6?{match:'yes',para:0,why:''}:{match:r>=.3?'partly':'no',para:low,why:'Paragraph '+low+' never touches what you say the piece is about'};
 }
-async function passPoint(me){
+async function passWhole(me){
   status('Pass 1 of 3');
   const draftNow=numParas();
-  const sealed=(sample?ask('Read this draft. In one plain sentence of at most 22 words, say what it is actually about, as a reader would. Describe, do not judge or advise. Reply with the sentence only.\n\n'+draftNow).then(t=>{t=clean(t);if(!t)throw 0;return t}):sleep(900).then(()=>{throw 0})).catch(()=>localSay());
-  passShell('point','<div><span class="eyebrow">Pass 1, the point</span><p class="q">In one sentence, what is this piece about?</p><textarea class="ans" id="pA" rows="2" placeholder="It’s about…"></textarea></div>'+sealedRow('The moth is reading your draft too. Its answer stays hidden until you commit yours.')+'<div class="row"><button class="pri ac" id="pC" disabled>Compare</button></div>');
-  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&$('pC'))s.querySelector('span').textContent='The moth has its answer. It’s hidden until you commit yours.'});
-  const ta=$('pA');ta.focus();ta.oninput=()=>{$('pC').disabled=words(ta.value)<4};
+  const sealed=(sample?ask('Read this draft. It may be fiction or non-fiction. In one plain sentence of at most 22 words, say what it is actually about, as a reader would. Describe, do not judge or advise. Reply with the sentence only.\n\n'+draftNow).then(t=>{t=clean(t);if(!t)throw 0;return t}):sleep(900).then(()=>{throw 0})).catch(()=>localSay());
+  passShell('whole','<div><span class="eyebrow">'+eyebrow('whole')+'</span><p class="q">In one sentence, what is this piece about?</p><textarea class="ans" id="pA" rows="2" placeholder="It’s about…"></textarea></div>'+sealedRow('The frog is reading your draft too. Its answer stays hidden until you commit yours.')+'<div class="row"><button class="pri ac" id="pC" disabled>Compare</button></div>');
+  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&$('pC'))s.querySelector('span').textContent='The frog has its answer. It’s hidden until you commit yours.'});
+  const ta=$('pA');ta.value=S.point||'';ta.focus();const okA=()=>{$('pC').disabled=words(ta.value)<4};okA();ta.oninput=okA;
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!$('pC').disabled)$('pC').click()}};
   const mine=await new Promise(res=>{$('pC').onclick=()=>res(ta.value.trim())});
-  if(rv!==me)return;S.ran++;think(true);
-  $('pC').parentNode.remove();ta.disabled=true;$('seal').querySelector('span').textContent='Opening the moth’s answer…';
+  if(rv!==me)return;S.point=mine;think(true);
+  $('pC').parentNode.remove();ta.disabled=true;$('seal').querySelector('span').textContent='Opening the frog’s answer…';
   const says=await sealed;let v=null;
   if(sample){try{const j=await askJ('A writer says their piece is about: "'+mine+'"\nA reader summarised the draft as: "'+says+'"\n\nDraft paragraphs:\n'+numParas()+'\n\nDoes the draft deliver the writer’s point? JSON only: {"match":"yes" or "partly" or "no","para":the number of the paragraph that drifts furthest from their point, or 0,"why":"max 20 words, plain, specific to their draft"}. No em dashes.');v={match:/^(yes|partly|no)$/.test(j.match)?j.match:'partly',para:Math.max(0,Math.min(filled().length,parseInt(j.para,10)||0)),why:clean(j.why)}}catch(e){}}
   if(!v)v=localVerdict(mine);
   think(false);if(rv!==me)return;
-  const yours=v.match==='yes';S.passes.point=yours?'yours':'done';
-  passShell('point','<div class="cmp"><div><span class="eyebrow">You meant</span><p id="cM"></p></div><div class="them"><span class="eyebrow">Your draft says</span><p id="cT"></p></div></div>'+
-    (yours?'<div class="verdict yours">'+CHECK+'<span>Yours. Your draft says what you mean. The moth will skip this pass next time.</span></div>':'<div class="verdict gap">'+DOT+'<span id="cW"></span></div>')+
+  const yours=v.match==='yes';if(!yours)S.passes.whole='done';
+  passShell('whole','<div class="cmp"><div><span class="eyebrow">You meant</span><p id="cM"></p></div><div class="them"><span class="eyebrow">Your draft says</span><p id="cT"></p></div></div>'+
+    (yours?won('whole'):'<div class="verdict gap">'+DOT+'<span id="cW"></span></div>')+
     '<div class="row">'+(!yours&&v.para?'<button class="sec" id="cR">Rewrite paragraph '+v.para+'</button>':'')+'<button class="pri" id="pN">Next pass</button></div>');
   $('cM').textContent=mine;$('cT').textContent=says.replace(/\.?$/,'.');if(!yours)$('cW').textContent=(v.why||'There is a gap between the two').replace(/\.?$/,'.')+(v.para?' It’s marked on the page.':'');
   if(!yours&&v.para){const p=filled()[v.para-1];if(p){p.classList.add('flag');p.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -460,12 +573,17 @@ async function passPoint(me){
   await waitNext(me);
 }
 
-/* passes 2 and 3: tap first, then see what the moth tapped */
-function localPick(k,all){
-  const GEN=/\b(nice|good|interesting|things|stuff|something|really|very|basically|kind of|sort of|fine|a lot|in a way)\b/gi;
-  const sc=all.map((it,i)=>({i,g:(it.x.s.match(GEN)||[]).length,c:(it.x.s.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length,w:words(it.x.s)}));
-  const w=sc.slice().sort((a,b)=>(b.g-b.c)-(a.g-a.c)||b.w-a.w)[0],s=all[w.i].x.s,g=(s.match(GEN)||[])[0];
-  if(k==='cut'){const pad=s.match(/\b(really|very|just|actually|basically|kind of|sort of|in a way|a lot)\b/i);return{idx:w.i,find:pad?pad[0]:s,why:pad?'“'+pad[0]+'” only softens the sentence':'The draft already says this somewhere else'}}
+/* passes 2 and 3: tap first, then see what the frog tapped */
+const GEN=/\b(nice|good|interesting|things|stuff|something|really|very|basically|kind of|sort of|fine|a lot|in a way)\b/gi;
+function localPick(k,items){
+  if(k==='para'){
+    const sc=S.point?overlapScores(S.point):items.map(()=>0);
+    const best=items.map((it,i)=>({i,s:sc[i]*3-(it.x.s.match(GEN)||[]).length/2})).sort((a,b)=>a.s-b.s)[0].i;
+    const g=(items[best].x.s.match(GEN)||[])[0];
+    return{idx:best,why:S.point?'It does the least for what you said the piece is about':g?'It leans on “'+g.toLowerCase()+'” and tells rather than shows':'It repeats what the paragraphs around it already do'};
+  }
+  const sc=items.map((it,i)=>({i,g:(it.x.s.match(GEN)||[]).length,c:(it.x.s.match(/(?<=\S )[A-Z][a-z]+|\d/g)||[]).length,w:words(it.x.s)}));
+  const w=sc.slice().sort((a,b)=>(b.g-b.c)-(a.g-a.c)||b.w-a.w)[0],g=(items[w.i].x.s.match(GEN)||[])[0];
   return{idx:w.i,why:g?'It leans on “'+g.toLowerCase()+'” where the rest of the draft is concrete':'It is the longest sentence and the least specific one'};
 }
 let pk=null;
@@ -474,12 +592,14 @@ function overlay(items,spec){
   const draw=()=>{
     layer.innerHTML='';const sr=sheet.getBoundingClientRect();
     items.forEach((it,i)=>{
-      const o=spec(i);if(!o)return;const r=o.r?o.r():rangeAt(it.p,it.x.start,it.x.end);if(!r)return;
-      [...r.getClientRects()].filter(q=>q.width>2).forEach((q,j)=>{
-        const d=document.createElement(o.click?'button':'div');d.className='hit '+o.cls;d.dataset.i=i;
+      const o=spec(i);if(!o)return;
+      let rects;if(it.box){const b=it.p.getBoundingClientRect();rects=[{left:b.left-10,top:b.top-4,width:b.width+20,height:b.height+6}]}
+      else{const r=rangeAt(it.p,it.x.start,it.x.end);if(!r)return;rects=[...r.getClientRects()].filter(q=>q.width>2)}
+      rects.forEach((q,j)=>{
+        const d=document.createElement(o.click?'button':'div');d.className='hit '+(it.box?'box ':'')+o.cls;d.dataset.i=i;
         d.style.cssText='left:'+(q.left-sr.left-3)+'px;top:'+(q.top-sr.top-1)+'px;width:'+(q.width+6)+'px;height:'+(q.height+2)+'px';
         if(!j&&o.tag){const t=document.createElement('span');t.className='tag';t.innerHTML=o.tag;d.appendChild(t)}
-        if(o.click){d.type='button';d.setAttribute('aria-label','Sentence '+(i+1)+': '+it.x.s);if(j)d.tabIndex=-1;d.onclick=e=>{e.stopPropagation();o.click(i)};
+        if(o.click){d.type='button';d.setAttribute('aria-label',(it.box?'Paragraph ':'Sentence ')+(i+1)+': '+it.x.s.slice(0,120));if(j)d.tabIndex=-1;d.onclick=e=>{e.stopPropagation();o.click(i)};
           d.onmouseenter=()=>{for(const e of layer.querySelectorAll('[data-i="'+i+'"]'))e.classList.add('hov')};
           d.onmouseleave=()=>{for(const e of layer.querySelectorAll('.hov'))e.classList.remove('hov')}}
         layer.appendChild(d);
@@ -490,43 +610,39 @@ function overlay(items,spec){
 }
 function clearPick(){if(pk){pk.layer.remove();pk=null}}
 addEventListener('resize',()=>{if(pk)pk.draw()});
-async function passTap(me,k){
-  const all=allS();const n=k==='weak'?2:3;
-  if(all.length<3){S.passes[k]='done';return}
+async function passPick(me,k){
+  const isP=k==='para';
+  const items=isP?filled().map((p,pi)=>({p,pi,box:true,x:{s:p.textContent.trim(),start:0,end:p.textContent.length}})):allS();
+  if(items.length<(isP?2:3)){S.passes[k]='done';return}
+  const n=PK.indexOf(k)+1,unit=isP?'paragraph':'sentence';
   status('Pass '+n+' of 3');
-  const P=k==='weak'
-    ?'You are a blunt but fair editor. Below is a draft split into numbered sentences. Pick the single weakest sentence: vague, repeated, or doing no work. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words, plain, quote a few of its words, say what is missing"}. No em dashes.'
-    :'You are a cutter. Below is a draft split into numbered sentences. Pick the words the draft is better without: one phrase or one whole sentence. find must be copied exactly from that sentence. JSON only: {"pick":N,"find":"exact words","why":"max 14 words, plain"}. No em dashes.';
-  const sealed=(sample?askJ(P+'\n\n'+numbered(all)):sleep(1100).then(()=>{throw 0})).then(j=>{
-    const i=(parseInt(j.pick,10)||0)-1;if(i<0||i>=all.length||!j.why)throw 0;const o={idx:i,why:clean(j.why)};
-    if(k==='cut'){const f=typeof j.find==='string'?j.find.trim():'';o.find=f&&all[i].x.s.includes(f)?f:all[i].x.s}return o}).catch(()=>localPick(k,all));
-  passShell(k,'<div><span class="eyebrow">Pass '+n+', '+PASS[k].t.toLowerCase()+'</span><p class="q">'+(k==='weak'?'Tap the weakest sentence in your draft.':'Tap a sentence with words you could cut.')+'</p></div>'+sealedRow('The moth is choosing too. Its pick stays hidden until you tap.'));
-  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&!sealedOpen)s.querySelector('span').textContent='The moth has chosen. Your turn: tap a sentence on the page.'});
+  const P=isP
+    ?'You are a blunt but fair editor. It may be fiction or non-fiction. The writer says the piece is about: "'+(S.point||'not stated')+'". Below are its paragraphs, numbered. Pick the ONE paragraph doing the least work for the piece: off its point, repeating another, or telling what the rest already shows. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words, plain, specific to that paragraph"}. No em dashes.\n\n'+numParas()
+    :'You are a blunt but fair editor. Below is a draft split into numbered sentences. Pick the single weakest sentence: vague, repeated, or doing no work. Never rewrite it. JSON only: {"pick":N,"why":"max 18 words, plain, quote a few of its words, say what is missing"}. No em dashes.\n\n'+numbered(items);
+  const sealed=(sample?askJ(P):sleep(1100).then(()=>{throw 0})).then(j=>{const i=(parseInt(j.pick,10)||0)-1;if(i<0||i>=items.length||!j.why)throw 0;return{idx:i,why:clean(j.why)}}).catch(()=>localPick(k,items));
   let sealedOpen=false;
+  passShell(k,'<div><span class="eyebrow">'+eyebrow(k)+'</span><p class="q">'+(isP?'Tap the paragraph that isn’t pulling its weight.':'Tap the weakest sentence in your draft.')+'</p></div>'+sealedRow('The frog is choosing too. Its pick stays hidden until you tap.'));
+  sealed.then(()=>{const s=$('seal');if(s&&rv===me&&!sealedOpen)s.querySelector('span').textContent='The frog has chosen. Your turn: tap a '+unit+' on the page.'});
   doc.contentEditable='false';ttl.contentEditable='false';sheet.classList.add('picking');getSelection().removeAllRanges();
-  const mine=await new Promise(res=>overlay(all,()=>({cls:'can',click:res})));
-  if(rv!==me)return;S.ran++;sealedOpen=true;
-  overlay(all,i=>i===mine?{cls:'mine',tag:'You'}:null);
-  $('seal').querySelector('span').textContent='Opening the moth’s pick…';think(true);
+  const mine=await new Promise(res=>overlay(items,()=>({cls:'can',click:res})));
+  if(rv!==me)return;sealedOpen=true;
+  overlay(items,i=>i===mine?{cls:'mine',tag:'You'}:null);
+  $('seal').querySelector('span').textContent='Opening the frog’s pick…';think(true);
   const o=await sealed;think(false);if(rv!==me)return;
-  const its=o.idx,same=its===mine,near=!same&&all[its].p===all[mine].p&&Math.abs(its-mine)===1,yours=same||near;
-  S.passes[k]=yours?'yours':'done';
-  let fr=null;if(k==='cut'){const it=all[its],at=it.x.s.indexOf(o.find);if(at>=0){const st=it.x.start+at;fr=()=>rangeAt(it.p,st,st+o.find.length)}}
-  const items=fr?all.concat([all[its]]):all;
-  overlay(items,i=>i===all.length?{cls:'cutw',r:fr}:i===mine&&same?{cls:'mine its',tag:'You and the moth'}:i===mine?{cls:'mine',tag:'You'}:i===its?{cls:'its',tag:'Moth'+moth()}:null);
-  all[its].p.scrollIntoView({block:'center',behavior:'smooth'});
-  const head=same?'You both picked the same sentence.':near?'You were one sentence away. Close enough.':'You picked sentence '+(mine+1)+'. The moth picked sentence '+(its+1)+'.';
-  passShell(k,'<div><span class="eyebrow">Pass '+n+', '+PASS[k].t.toLowerCase()+'</span><p class="say" id="tH"></p></div><div class="them"><span class="eyebrow">Why the moth picked '+(same?'it':'its sentence')+'</span><p class="say" id="tW"></p></div>'+
-    (yours?'<div class="verdict yours">'+CHECK+'<span>Yours. You found it first, so the moth will skip this pass next time.</span></div>':'<div class="verdict gap">'+DOT+'<span>Both are marked on the page. You decide what changes.</span></div>')+'<div class="row" id="tA"></div>');
-  $('tH').textContent=head;$('tW').textContent=(k==='cut'?'Cut “'+o.find.split(/\s+/).slice(0,10).join(' ')+(words(o.find)>10?'…':'')+'”. ':'')+o.why.replace(/\.?$/,'.');
+  const its=o.idx,same=its===mine,near=!isP&&!same&&items[its].p===items[mine].p&&Math.abs(its-mine)===1,yours=same||near;
+  if(!yours)S.passes[k]='done';
+  overlay(items,i=>i===mine&&same?{cls:'mine its',tag:'You and the frog'}:i===mine?{cls:'mine',tag:'You'}:i===its?{cls:'its',tag:'Frog'+frog()}:null);
+  items[its].p.scrollIntoView({block:'center',behavior:'smooth'});
+  const head=same?'You both picked the same '+unit+'.':near?'You were one sentence away. Close enough.':'You picked '+unit+' '+(mine+1)+'. The frog picked '+unit+' '+(its+1)+'.';
+  passShell(k,'<div><span class="eyebrow">'+eyebrow(k)+'</span><p class="say" id="tH"></p></div><div class="them why"><span class="eyebrow">Why the frog picked '+(same?'it':'its '+unit)+'</span><p class="say" id="tW"></p></div>'+
+    (yours?won(k):'<div class="verdict gap">'+DOT+'<span>Both are marked on the page. You decide what changes.</span></div>')+'<div class="row" id="tA"></div>');
+  $('tH').textContent=head;$('tW').textContent=o.why.replace(/\.?$/,'.');
   const A=$('tA');const add=(label,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;A.appendChild(b);return b};
-  const done=()=>{for(const b of [...A.querySelectorAll('.sec')])b.remove()};
-  const rewrite=i=>()=>{const it=all[i];endPass();rv=me;const r=rangeAt(it.p,it.x.start,it.x.end);if(r){select(r);toast('Selected. Rewrite it in your own words, then press Next pass.')}};
-  if(k==='weak'){add(same?'Rewrite it':'Rewrite mine','sec',rewrite(mine));if(!same)add('Rewrite the moth’s','sec',rewrite(its))}
-  else{
-    if(fr)add('Cut the moth’s words','sec',()=>{const r=fr();endPass();rv=me;if(r){r.deleteContents();fixSpaces(all[its].p)}done();toast('Cut. The moth deleted words. It didn’t write any.');save()});
-    if(!(same&&fr&&o.find===all[mine].x.s))add('Cut my sentence','sec',()=>{const it=all[mine],r=rangeAt(it.p,it.x.start,it.x.end);endPass();rv=me;if(r){r.deleteContents();fixSpaces(it.p)}done();save()});
-  }
+  const rng=i=>{const it=items[i];if(isP){const r=document.createRange();r.selectNodeContents(it.p);return r}return rangeAt(it.p,it.x.start,it.x.end)};
+  const rewrite=i=>()=>{endPass();rv=me;const r=rng(i);if(r){select(r);toast('Selected. Rewrite it in your own words, then press Next pass.')}};
+  const cut=i=>()=>{const p=items[i].p;endPass();rv=me;const r=rng(i);if(r){select(r);document.execCommand('delete');fixSpaces(p)}for(const b of [...A.querySelectorAll('.sec')])b.remove();toast('Cut. Press '+(/Mac|iP/.test(navigator.platform)?'⌘':'Ctrl')+'Z to undo.');save()};
+  if(same){add('Rewrite it','sec',rewrite(mine));add('Cut it','sec',cut(mine))}
+  else{add('Rewrite mine','sec',rewrite(mine));add('Rewrite the frog’s','sec',rewrite(its));add('Cut the frog’s','sec',cut(its))}
   add('Next pass','pri',()=>{}).id='pN';
   status(yours?'You got this one':'Pass '+n+' of 3');save();
   await waitNext(me);
@@ -536,39 +652,47 @@ function fixSpaces(p){const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT)
 /* ---------- finish ---------- */
 function chatEstimate(){let d=0,h=0,e=0;for(const p of filled()){d+=tk(p.textContent);e+=2000+h+d+400;h+=d+400}return e}
 function finish(){
-  const w=allWords(),mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),y=PK.filter(k=>S.passes[k]==='yours').length;
+  const w=allWords(),mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),y=PK.filter(skip).length;
   const L=(a,b,c)=>'<div'+(c?' class="note"':'')+'><span>'+a+'</span><span>'+b+'</span></div>';
-  $('finB').innerHTML='<h2 id="fT"></h2><div class="big"><b>100%</b><span>of these words are yours. The moth wrote none.</span></div><div class="rl">'+
-    L('Words',w.toLocaleString())+L('Minutes',mins)+L('Questions the moth asked',S.asked)+L('Revision passes you took over',y+' of 3')+L('AI tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
-    '</div><div class="oba"><button class="pri" id="fX">Export Markdown</button><button class="sec" id="fC">Copy text</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div><div class="oba" style="margin-top:4px"><button class="lnk" id="fN">Start a new draft</button></div>';
+  const eye=PK.map(k=>L(PASS[k].lv[0].toUpperCase()+PASS[k].lv.slice(1),'<small>'+(grad(k)?'yours for good':R[k]+' of '+GRAD+' reps')+'</small>'+repsHtml(k))).join('');
+  $('finB').innerHTML='<h2 id="fT"></h2><div class="big"><b>100%</b><span>of these words are yours. The frog wrote none.</span></div><div class="rl">'+
+    L('Words',w.toLocaleString())+L('Minutes',mins)+L('References',S.refs.length)+L('Questions the frog asked',S.asked)+L('Revision passes you took over',y+' of 3')+L('AI tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
+    '</div><div class="eye"><span class="eyebrow">Your editing eye, across drafts</span><div class="rl">'+eye+'</div></div>'+
+    '<div class="oba"><button class="pri" id="fX">Export Markdown</button><button class="sec" id="fC">Copy text</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div><div class="oba" style="margin-top:4px"><button class="lnk" id="fN">Start a new draft</button><span class="sp"></span><button class="lnk" id="fR">Reset my reps</button></div>';
   $('fT').textContent=ttl.textContent.trim()||'Untitled';
-  $('fX').onclick=exportMd;$('fC').onclick=async()=>{try{await navigator.clipboard.writeText(plain());$('fC').textContent='Copied'}catch(e){$('fC').textContent='Copy blocked here'}};
+  $('fX').onclick=exportMd;$('fC').onclick=async()=>{try{await navigator.clipboard.writeText(plain(false));$('fC').textContent='Copied'}catch(e){$('fC').textContent='Copy blocked here'}};
   $('fB').onclick=()=>{$('fin').hidden=true};$('fN').onclick=()=>{$('fin').hidden=true;newDraft()};
+  $('fR').onclick=()=>{R={whole:0,para:0,sent:0};saveR();finish();toast('Reps reset. The frog runs every pass again.')};
   $('fin').hidden=false;$('fX').focus();
 }
-const plain=()=>(ttl.textContent.trim()?ttl.textContent.trim()+'\n\n':'')+filled().map(p=>p.textContent.trim()).join('\n\n');
-async function exportMd(){
-  const name=(ttl.textContent.trim().replace(/[^\w\s-]/g,'')||'Untitled')+'.md',text=(ttl.textContent.trim()?'# '+ttl.textContent.trim()+'\n\n':'')+filled().map(p=>p.textContent.trim()).join('\n\n')+'\n';
-  if(!dl){toast('Export isn’t available here. Use Copy text instead.');return}
-  try{await dl.save({filename:name,data:text});toast('Exported “'+name+'”.')}catch(e){toast('Export cancelled.')}
+function plain(md){
+  const t=ttl.textContent.trim(),body=filled().map(p=>p.textContent.trim()).join('\n\n');
+  const refs=S.refs.length?'\n\n'+(md?'## References':'References')+'\n\n'+S.refs.map((r,i)=>(md?'['+(i+1)+'] <'+r.url+'>':'['+(i+1)+'] '+r.url)+(r.note.trim()?' '+r.note.trim():'')).join(md?'  \n':'\n'):'';
+  return (t?(md?'# ':'')+t+'\n\n':'')+body+refs+'\n';
 }
-function newDraft(){endPass();Object.assign(S,{phase:'gather',tokens:0,asked:0,qs:[],unlocked:false,round:0,passes:{point:'new',weak:'new',cut:'new'},ran:0,t0:Date.now()});$('tokN').textContent='0';ttl.textContent='';doc.innerHTML='';tidy();go('gather')}
+async function exportMd(){
+  const name=(ttl.textContent.trim().replace(/[^\w\s-]/g,'')||'Untitled')+'.md';
+  if(!dl){toast('Export isn’t available here. Use Copy text instead.');return}
+  try{await dl.save({filename:name,data:plain(true)});toast('Exported “'+name+'”.')}catch(e){toast('Export cancelled.')}
+}
+function newDraft(){endPass();Object.assign(S,fresh());$('tokN').textContent='0';ttl.textContent='';doc.innerHTML='';renderRefs();tidy();go('gather')}
 $('finish').onclick=finish;
 
 /* ---------- a sample draft for demos ---------- */
 const SAMPLE={t:'Leaving Clarksdale',p:['It has been eleven years since I left Clarksdale. The town had one stop light and a gas station that sold boiled peanuts in wet paper bags. I think about it a lot, in a way that is hard to explain.','My grandmother kept a jar of buttons on the kitchen windowsill. Every Sunday after church she poured them onto the table and sorted them by colour. It was nice and interesting and I really liked it.','Now I live in Chicago, where the winters are very long and nobody sorts anything. I have a good job and a small apartment with a view of the train. Things are fine, basically.','I wonder if I will ever go back, or if going back is even possible anymore. Maybe the town I miss is just the jar of buttons.']};
-function loadSample(){endPass();Object.assign(S,{tokens:0,asked:0,qs:[],round:0,passes:{point:'new',weak:'new',cut:'new'},ran:0,t0:Date.now()});$('tokN').textContent='0';ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');tidy();S.unlocked=allWords()>=UNLOCK;go('draft')}
+function loadSample(){endPass();Object.assign(S,fresh(),{phase:'draft'});$('tokN').textContent='0';ttl.textContent=SAMPLE.t;doc.innerHTML=SAMPLE.p.map(t=>'<p>'+esc(t)+'</p>').join('');renderRefs();tidy();S.unlocked=allWords()>=UNLOCK;go('draft')}
 
 /* ---------- onboarding ---------- */
+const FT='font-family="Inter Tight,sans-serif"';
 const ILL=[
- '<svg width="300" height="150" viewBox="0 0 300 150" aria-hidden="true"><rect x="95" y="14" width="110" height="128" rx="6" fill="var(--page)" stroke="var(--line)"/><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M112 40h76M112 54h70M112 68h76M112 82h48"/></g><rect x="163" y="76" width="2" height="13" fill="var(--ac)"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect><g transform="translate(206 104)"><circle r="22" fill="var(--ac)"/><g transform="translate(-9 -11)" fill="#fff"><rect x="1.5" y="9" width="15" height="11.5" rx="2.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="#fff" stroke-width="2.6" fill="none"/></g></g></svg>',
- '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><path d="M60 62H260" stroke="var(--line)" stroke-width="2"/><g font-family="Inter Tight,sans-serif" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)"><circle cx="60" cy="62" r="24" fill="var(--ac)"/><text x="60" y="69" fill="#fff" font-size="22" font-family="EB Garamond,serif">?</text><text x="60" y="112">Gather</text><text x="60" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it asks</text><circle cx="160" cy="62" r="24" fill="var(--ink)"/><g transform="translate(151 51)" fill="var(--page)"><rect x="1.5" y="9" width="15" height="11.5" rx="2.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="var(--page)" stroke-width="2.6" fill="none"/></g><text x="160" y="112">Draft</text><text x="160" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it’s locked</text><circle cx="260" cy="62" r="24" fill="var(--ac)"/><path d="M248 62q12-13 24 0q-12 13-24 0z" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="260" cy="62" r="3.6" fill="#fff"/><text x="260" y="112">Revise</text><text x="260" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">you go first</text></g></svg>',
- '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><g font-family="EB Garamond,serif" font-size="19" fill="var(--ink)"><text x="28" y="58">The winters are long.</text><text x="28" y="104">Things are fine, basically.</text></g><rect x="24" y="86" width="196" height="25" rx="4" fill="var(--ac)" opacity=".15"/><path d="M26 111h192" stroke="var(--ink)" stroke-width="2.5"/><g font-family="Inter Tight,sans-serif" font-size="11" font-weight="600"><rect x="24" y="64" width="38" height="19" rx="9.5" fill="var(--ac)"/><text x="43" y="77" fill="#fff" text-anchor="middle">You</text><rect x="67" y="64" width="46" height="19" rx="9.5" fill="var(--ink)"/><text x="90" y="77" fill="var(--page)" text-anchor="middle">Moth</text></g><g transform="translate(262 80)"><circle r="20" fill="var(--ok)"/><path d="M-8 0l5 5 10-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="262" y="122" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" font-weight="600" fill="var(--ok)">Yours</text></svg>'
+ '<svg width="300" height="150" viewBox="0 0 300 150" aria-hidden="true"><rect x="95" y="14" width="110" height="128" fill="var(--page)" stroke="var(--line)"/><g stroke="var(--ink)" stroke-width="3" opacity=".75"><path d="M112 40h76M112 54h70M112 68h76M112 82h48"/></g><rect x="163" y="76" width="2" height="13" fill="var(--ac)"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect><g '+FT+' font-size="11" font-weight="600"><text x="112" y="122" fill="var(--ac)">[1] nytimes.com/…</text></g><g transform="translate(206 104)"><rect x="-22" y="-22" width="44" height="44" fill="var(--ac)"/><g transform="translate(-9 -11)" fill="#fff"><rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="#fff" stroke-width="2.6" fill="none"/></g></g></svg>',
+ '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><path d="M60 62H260" stroke="var(--line)" stroke-width="2"/><g '+FT+' font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)"><rect x="36" y="38" width="48" height="48" fill="var(--ac)"/><text x="60" y="70" fill="#fff" font-size="24" font-family="EB Garamond,serif">?</text><text x="60" y="112">Gather</text><text x="60" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it asks</text><rect x="136" y="38" width="48" height="48" fill="var(--ink)"/><g transform="translate(151 51)" fill="var(--page)"><rect x="1.5" y="9" width="15" height="11.5"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="var(--page)" stroke-width="2.6" fill="none"/></g><text x="160" y="112">Draft</text><text x="160" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">it’s locked</text><rect x="236" y="38" width="48" height="48" fill="var(--ac)"/><path d="M248 62q12-13 24 0q-12 13-24 0z" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="257" y="59" width="6" height="6" fill="#fff"/><text x="260" y="112">Revise</text><text x="260" y="128" font-weight="500" fill="var(--mute)" font-size="11.5">you go first</text></g></svg>',
+ '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true"><g '+FT+' font-size="11" font-weight="600"><rect x="24" y="22" width="150" height="28" fill="var(--page)" stroke="var(--line)"/><text x="34" y="40" fill="var(--ink)">1  The whole</text><rect x="44" y="58" width="130" height="28" fill="var(--page)" stroke="var(--line)"/><text x="54" y="76" fill="var(--ink)">2  A paragraph</text><rect x="64" y="94" width="110" height="28" fill="var(--page)" stroke="var(--ac)" stroke-width="2"/><text x="74" y="112" fill="var(--ac)">3  A sentence</text></g><g transform="translate(206 56)"><rect width="30" height="30" fill="var(--ok)"/><path d="M8 15l5 5 10-10" stroke="#fff" stroke-width="3" fill="none"/></g><g fill="var(--ok)"><rect x="248" y="64" width="12" height="12"/><rect x="264" y="64" width="12" height="12"/><rect x="280" y="64" width="12" height="12" fill="none" stroke="var(--ok)" stroke-width="2"/></g><text x="248" y="100" '+FT+' font-size="12" font-weight="600" fill="var(--ok)">2 of 3 reps</text></svg>'
 ];
 const OB=[
- {t:'The AI is locked while you write.',p:'No autocomplete, no rewrite button. Every sentence on the page is yours, and every AI token is counted.'},
- {t:'It opens at two moments.',p:'On a blank page, the moth asks you questions. After you draft, it asks you to look again. While you draft, it stays silent.'},
- {t:'You always go first.',p:'In revision you mark the spot, then see what the moth saw. Each pass you get right becomes yours, and the moth stops doing it.'}
+ {t:'The AI is locked while you write.',p:'No autocomplete, no rewrite button, and no pasting text. You can paste links, and each one becomes a numbered reference. Every AI token is counted.'},
+ {t:'It opens at two moments.',p:'On a blank page, the frog asks about what you’re writing, a story, an essay, anything, and leaves leads you could look up. After you draft, it helps you look again. While you draft, it stays silent.'},
+ {t:'You always go first.',p:'Revision runs from big to small: the whole piece, a paragraph, a sentence. You mark the spot, then see what the frog saw. Every match is a rep. Three reps at a level and that pass is yours for good.'}
 ];
 function showOnb(i,again){
   onbAgain=!!again;
@@ -592,7 +716,6 @@ doc.addEventListener('input',()=>{lastKey=Date.now();tidy();
 ttl.addEventListener('input',()=>saveSoon());
 ttl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=doc.querySelector('p');if(p)caret(p)}});
 doc.addEventListener('keydown',e=>{if(S.phase==='gather'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();nextQ()}});
-doc.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();
     if(S.phase==='gather')nextQ();else if(S.phase==='draft'){if(!S.unlocked)unlock();else go('revise')}}
@@ -604,9 +727,9 @@ setInterval(()=>{if(S.phase==='draft'&&!stuck&&allWords()>15&&Date.now()-lastKey
 let saveT;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
 function save(){try{const c=doc.cloneNode(true);for(const e of c.querySelectorAll('.flag,.fold,.empty'))e.classList.remove('flag','fold','empty');localStorage.setItem(KEY,JSON.stringify({t:ttl.textContent,html:c.innerHTML,s:S}))}catch(e){}}
 let restored=false;
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.s){ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';Object.assign(S,d.s,{t0:Date.now()});restored=true}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.s){ttl.textContent=d.t||'';doc.innerHTML=d.html||'<p><br></p>';Object.assign(S,fresh(),d.s,{t0:Date.now()});restored=true}}catch(e){}
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
-$('tokN').textContent=S.tokens.toLocaleString();tidy();paintSteps();
+$('tokN').textContent=S.tokens.toLocaleString();renderRefs();tidy();paintSteps();
 
 /* ---------- boot ---------- */
 setTimeout(()=>{
