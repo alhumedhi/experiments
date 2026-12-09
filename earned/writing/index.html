@@ -10,13 +10,13 @@
 <style>
 /* VOICE calm, plain, a little warm. The tool explains itself one line at a time.
    MODEL three phases from writing research, one agent per open moment: Gather (the Interviewer asks), Draft (both agents locked), Revise (the Reader reacts as a cold reader; you revise)
-   COLOUR paper greys, ink, one purple for the agents and anything they touch; green only for "yours"
+   COLOUR paper greys, ink, one forest green for the agents and for what lands
    TYPE Inter Tight for the interface, EB Garamond for the writing
    SHAPE square corners everywhere
    LAYOUT top bar with the three phases; the page with its references; one panel beside it where the agents speak (a bottom sheet on phones) */
-:root{color-scheme:light dark;--ui:"Inter Tight",system-ui,-apple-system,sans-serif;--serif:"EB Garamond",Georgia,serif;
---bg:light-dark(#f4f3f0,#151417);--page:light-dark(#ffffff,#1e1d21);--ink:light-dark(#1d1c21,#ecebf0);--mute:light-dark(#6f6c77,#9d9aa7);--line:light-dark(#e6e3e9,#2e2c33);
---ac:light-dark(#6a46dc,#a68cfa);--acs:light-dark(#f2edfd,#29223d);--ok:light-dark(#1d7a4c,#6fd3a0);--red:light-dark(#c8402c,#f08a78)}
+:root{color-scheme:light dark;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight",system-ui,sans-serif;--serif:ui-serif,"New York","EB Garamond",Georgia,serif;
+--bg:light-dark(#f5f5f7,#111312);--page:light-dark(#ffffff,#1b1d1c);--ink:light-dark(#1d1d1f,#ececef);--mute:light-dark(#6e6e73,#9a9ca0);--line:light-dark(#e3e3e8,#2c2f2d);
+--ac:light-dark(#2f6b47,#7cc79a);--acs:light-dark(#eaf3ed,#1d2e24);--ok:light-dark(#2f6b47,#7cc79a);--red:light-dark(#c8402c,#f08a78)}
 *,*::before,*::after{box-sizing:border-box;min-width:0;border-radius:0!important}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lmarks{position:absolute;inset:0;pointer-events:none;z-index:3}
 .lu{position:absolute;border:0;padding:0;margin:0;background:none;pointer-events:auto;cursor:pointer;background-image:linear-gradient(90deg,var(--ac) 0 2px,transparent 2px 4px);background-size:4px 1.5px;background-repeat:repeat-x;background-position:0 calc(100% - 3px)}
 .lu:hover,.lu.on{background-color:color-mix(in srgb,var(--ac) 10%,transparent)}
-.lpop{position:absolute;z-index:6;background:var(--page);border:1px solid var(--line);border-top:2px solid var(--ac);padding:14px 16px;box-shadow:0 18px 40px rgba(20,10,40,.14);animation:rise .25s}
+.lpop{position:absolute;z-index:6;background:var(--page);border:1px solid var(--line);border-top:2px solid var(--ac);padding:14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.14);animation:rise .25s}
 .lpop b{display:block;margin-top:4px;font:500 19px/1.25 var(--serif)}
 .lpop>p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
 .lpop .hint{margin:10px 0 0;font-size:12px}
@@ -174,7 +174,7 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 /* onboarding */
 .onb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .onb[hidden],.fin[hidden]{display:none}
-.ob{width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);border:1px solid var(--line);padding:24px 26px 22px;box-shadow:0 30px 80px rgba(20,10,40,.14);animation:rise .45s cubic-bezier(.2,.8,.3,1)}
+.ob{width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--page);border:1px solid var(--line);padding:24px 26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.14);animation:rise .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 .ill{height:178px;background:var(--acs);display:grid;place-items:center;margin-bottom:22px;overflow:hidden}
 .ill svg{max-width:100%}
@@ -209,7 +209,7 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
   .sheet{padding:34px 22px 40px 36px;min-height:0}
   #ttl{font-size:32px}
   #doc{font-size:19px}
-  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:46vh;overflow:auto;padding:16px 18px 22px;background:var(--page);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(20,10,40,.08)}
+  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;max-height:46vh;overflow:auto;padding:16px 18px 22px;background:var(--page);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.08)}
   .who{margin-bottom:12px}
   .toast{top:70px;bottom:auto;transform:translate(-50%,-16px)}
   .wc{top:12px;right:14px}
@@ -409,7 +409,7 @@ function addQ(q,ph){
 function gatherPanel(){
   setWho('interviewer','Asking, never telling');
   const n=S.qs.length,ok=words(gq?gq.textContent:'')>=3;
-  const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the Interviewer which questions to ask next.':'Answer under the purple question on the page. A sentence or two is enough. Your answers become your first draft.';
+  const hint=n===1?'Fiction, an essay, a talk, a letter: anything. Your answer tells the Interviewer which questions to ask next.':'Answer under the green question on the page. A sentence or two is enough. Your answers become your first draft.';
   pb.innerHTML='<div><span class="eyebrow">Gather</span><p class="say">Question '+n+' of 3</p><div class="meter" style="margin-top:10px"><i style="width:'+(n/3*100)+'%"></i></div></div><p class="hint">'+hint+'</p>'+
     '<div class="row"><button class="pri ac" id="gNext"'+(ok?'':' disabled')+'>'+(n>=3?'Start drafting':'Next question')+'</button><button class="lnk" id="gSkip">Skip to drafting</button></div><p class="hint">Or press Return.</p>';
   $('gNext').onclick=nextQ;$('gSkip').onclick=()=>toDraft();
