@@ -153,6 +153,30 @@ body.nofmt .fmtbar{display:none}
 .sgi .b button{min-height:22px;padding:0 10px;font-size:12px}
 .sgi.done .b{display:none}
 .sgi.done{opacity:.6}
+#doc :is(h1,h2,h3,p,li,blockquote,hr){transition:filter .5s,opacity .5s}
+#doc.keyhole :is(h1,h2,h3,p,li,blockquote,hr):not(.peek){filter:blur(6px);opacity:.28;user-select:none}
+#doc .peek{background:var(--page)!important;box-shadow:0 0 0 16px var(--page),0 0 0 17.5px var(--blue),0 14px 44px 16px rgba(0,0,0,.2)!important;border-radius:1px;z-index:2}
+#doc .peek[data-peek]::after{content:attr(data-peek);display:block;margin-top:12px;font:600 12px/1.4 var(--ui);font-style:normal;color:var(--blue);text-transform:none;letter-spacing:0;user-select:none}
+.cmt .who{display:flex;flex:none}.cmt.two .who .ch+.ch{margin-left:-6px}
+.env{margin-top:10px;display:grid;gap:8px}
+.env .seal{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--soft)}
+.env .seal b{display:block;font-size:12.5px}.env .seal small{display:block;font-size:11.5px;color:var(--mute)}
+.env textarea{width:100%;font:16px/1.4 var(--serif);padding:7px 9px;border:.5px solid rgba(0,0,0,.28);border-radius:5px;background:var(--page);color:var(--ink);resize:vertical;box-shadow:inset 0 .5px 1px rgba(0,0,0,.1)}
+.env .open{justify-self:start}
+.vs{display:grid;gap:6px}
+.vs>div{border-radius:6px;background:var(--soft);padding:7px 10px;border:1.5px solid transparent}
+.vs small{display:block;font:600 11px var(--ui);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.vs p{margin:2px 0 0;font:16px/1.35 var(--serif)}
+.vs>div.won,.duo>div.won{border-color:var(--blue)}
+.duo{display:grid;gap:6px;margin-top:8px}
+.duo>div{display:flex;gap:8px;align-items:flex-start;border-radius:6px;background:var(--soft);padding:7px 9px;border:1.5px solid transparent}
+.duo .ch{width:24px;height:30px;flex:none}
+.duo b{font-size:12px;display:block}.duo p{margin:1px 0 0;font:16px/1.35 var(--serif)}
+.cmt .acts{flex-wrap:wrap}
+.stages{display:flex;gap:3px;margin-bottom:6px}
+.stages span{flex:1;text-align:center;font:600 11px var(--ui);padding:4px 0;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mute)}
+.stages span.past{color:var(--ink)}
+.stages span.on{background:var(--ink);color:var(--page)}
 /* inspector: agent pane */
 .agstat{background:var(--page);border-radius:8px;box-shadow:0 0 0 .5px rgba(0,0,0,.12);padding:12px;margin-bottom:16px}
 .agstat .row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -266,6 +290,7 @@ html.native #toast{top:12px}
       <div class="ti hide-s"><button class="tb" id="fmtT" aria-label="Show or hide the format bar"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M2 12L6.5 2h1L12 12M4 8h7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>Format</div>
       <div class="grow"></div>
       <div class="ti"><button class="tb pill" id="pill" aria-describedby="pillS"><svg width="11" height="13" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="currentColor"/><path id="shackle" d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span id="pillT">Agent locked</span><span class="cells" id="cells"><i></i><i></i><i></i></span></button><span id="pillS">Write to charge it</span><div class="fly" id="fly"></div></div>
+      <div class="ti" title="Every AI call in this session, counted"><div class="tb field" id="tokN">0</div>AI tokens<div class="fly" id="tfly"></div></div>
       <div class="grow"></div>
       <div class="ti hide-s"><button class="tb" id="expB" aria-label="Export" aria-haspopup="menu"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M6.5 1v9M3 4.5L6.5 1 10 4.5M1.5 7v7h10V7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>Export</div>
       <div class="ti"><button class="tb" id="finish" aria-label="Finish and see your receipt"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1h7l3 3v9H1z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 8l2 2 3-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>Finish</div>
@@ -312,11 +337,15 @@ html.native #toast{top:12px}
       <div class="tabs" role="tablist"><button role="tab" data-t="agent" aria-selected="true">Agent</button><button role="tab" data-t="out" aria-selected="false">Outline</button><button role="tab" data-t="sess" aria-selected="false">Session</button></div>
       <div class="pane" id="p-agent">
         <div class="agstat"><div class="row"><span class="cells" id="cells2"><i></i><i></i><i></i></span><b id="agH">Locked</b></div><p id="agP"></p></div>
+        <h3>Stage</h3>
+        <div class="stages" id="stages"><span data-s="draft">Drafting</span><span data-s="shape">Shaping</span><span data-s="polish">Polishing</span></div>
+        <p class="sub" id="stRule"></p>
         <h3>How it works</h3>
         <ol class="how">
-          <li><b>Write as normal.</b> When you pause, Claude reads each paragraph. A blue mark in the left margin means it <b>charged</b> the agent: it says something specific, in your own words. Vague, random or pasted text doesn’t charge, and a grey note says why.</li>
-          <li><b>Three charges unlock one agent.</b> You don’t choose when it comes. It <b>knocks</b> in the margin the next time you pause, next to the paragraph it wants to help with.</li>
-          <li><b>Let it in, or send it away.</b> It never writes for you. It suggests small edits you accept one by one, or leaves one note. Then it locks again.</li>
+          <li><b>Write as normal.</b> When you pause, Claude reads each paragraph. A blue mark in the left margin means it <b>charged</b> the agent: it says something specific, in your own words. A grey note says why when it doesn’t.</li>
+          <li><b>Three charges unlock one agent.</b> It <b>knocks</b> in the margin the next time you pause. You don’t choose when. Which agents knock depends on your stage.</li>
+          <li><b>Let it in.</b> It sees one paragraph through a <b>keyhole</b>, never the whole draft. It never writes for you. It seals its answer in an <b>envelope</b> you open only after answering yourself, or suggests edits you accept one by one. Sometimes <b>two agents disagree</b>, and you decide.</li>
+          <li><b>Every AI call is counted</b> in tokens, in the toolbar.</li>
         </ol>
         <h3>Who might knock</h3>
         <div class="cast" id="cast"></div>
@@ -332,6 +361,11 @@ html.native #toast{top:12px}
         <div class="kv"><span>Words written</span><b id="wN">0</b></div>
         <div class="kv"><span>Paragraphs that charged</span><b id="spN">0</b></div>
         <div class="kv"><span>Agents let in</span><b id="liN">0</b></div>
+        <h3 style="margin-top:16px">AI tokens</h3>
+        <div class="kv"><span>Reading paragraphs</span><b id="tkC">0</b></div>
+        <div class="kv"><span>Agents</span><b id="tkA">0</b></div>
+        <div class="kv"><span>A chatbot, pasting this draft after each paragraph</span><b id="tkE">0</b></div>
+        <p class="sub" style="font-size:11.5px;margin-top:6px">Estimate for a chat assistant you paste the draft into after each paragraph: each turn re-reads its instructions, the conversation so far and the whole draft, then replies.</p>
         <div class="kv"><span>Running on</span><b>1 human brain</b></div>
         <div class="kv"><span>Firewall</span><b>Mostly vibes</b></div>
       </div>
@@ -375,7 +409,7 @@ const POOL=Object.keys(A);
 const svg=k=>'<svg class="ch" viewBox="0 0 60 74" aria-hidden="true">'+A[k].art+'</svg>';
 $('cast').innerHTML=POOL.map(k=>'<div>'+svg(k).replace('class="ch"','class="ch" width="40" height="49"')+'<b>'+A[k].name+'</b><span>'+A[k].job+'</span></div>').join('');
 
-const S={charge:0,state:'locked',charged:0,knocks:0,letIn:0,turned:0,accepted:0,rejected:0,aiWords:0,escapes:0,t0:Date.now(),knockAt:0,cur:null,target:null,lastAgent:null,log:[]};
+const S={charge:0,state:'locked',charged:0,knocks:0,letIn:0,turned:0,accepted:0,rejected:0,aiWords:0,escapes:0,t0:Date.now(),knockAt:0,cur:null,target:null,lastAgent:null,log:[],ks:[],tokens:0,tokCheck:0,tokAgent:0,revised:0,envOpened:0,envMine:0,envTheirs:0,duels:0,neither:0,stage:null};
 const doc=$('doc'),margin=$('margin');
 const SC=new WeakMap(),visited=new WeakSet(),pasted=new WeakSet();
 let toastT;function toast(m){const t=$('toast');$('toastT').textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
@@ -390,7 +424,6 @@ function junk(s){
   const bad=t.filter(w=>!/[aeiouy]/.test(w)||/(.)\1\1/.test(w)||/[^aeiouy\s]{5,}/.test(w)||oddWord(w)).length;
   return bad/t.length>.3||(t.length>=4&&new Set(t).size/t.length<.5);
 }
-function askJSON(prompt){return sample(prompt,{modelTier:'quick',cache:false}).then(r=>{const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])})}
 if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s},()=>{});
 
 /* ---------- the document ---------- */
@@ -465,13 +498,42 @@ function localCheck(t){
   const agent=localEdits('copy',t).edits.length?'copy':sl>24?'cut':['ask','mirror','reader','story'][Math.floor(Math.random()*4)];
   return{ch,why:ch?'concrete detail':'too general',tip:ch?'':'Swap one general line for a real moment: a place, a name, a day, a thing you saw.',agent,reason:A[agent].knock};
 }
+/* ---------- tokens: every AI call is counted, out loud ---------- */
+const tk=s=>Math.ceil(String(s||'').length/4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let tflyT;function tfly(m){const f=$('tfly');f.textContent=m;f.classList.add('on');clearTimeout(tflyT);tflyT=setTimeout(()=>f.classList.remove('on'),2800)}
+function spend(kind,prompt,out,what){const n=tk(prompt)+tk(out);S.tokens+=n;if(kind==='check')S.tokCheck+=n;else S.tokAgent+=n;tfly('+'+n+' tokens '+what);paint();return n}
+async function ask(prompt,kind,what){const r=await sample(prompt,{modelTier:'quick',cache:false});const t=(r&&r.text)||'';spend(kind,prompt,t,what);return t}
+async function askJ(prompt,kind,what){const t=await ask(prompt,kind,what);const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])}
+/* what a chatbot would have read if you had pasted the draft in after every paragraph */
+/* each turn re-reads a ~2,000-token system prompt, the conversation so far and the whole draft, then writes ~400 tokens */
+function chatEstimate(){let draft=0,hist=0,est=0;for(const b of blocks()){const t=b.textContent.trim();if(!t)continue;draft+=tk(t);est+=2000+hist+draft+400;hist+=draft+400}return est}
+
+/* ---------- stages: the reward follows the writing process ---------- */
+const STAGES={
+  draft:{name:'Drafting',pool:['ask','mirror'],rule:'New paragraphs that say something specific charge the agent. Thinking agents knock: the Questioner and the Mirror.'},
+  shape:{name:'Shaping',pool:['story','cut','reader'],rule:'Headings that name a part charge too. Structure agents knock: the Narrative writer, the Cutter and the First reader.'},
+  polish:{name:'Polishing',pool:['copy','cut'],rule:'Rewriting a weak paragraph until it charges counts. Line agents knock: the Copy editor and the Cutter.'}
+};
+const stage=()=>S.charged>=7||S.revised>=2?'polish':S.charged>=3?'shape':'draft';
+function addCharge(msg){
+  S.charged++;
+  if(S.state==='locked'){S.charge=Math.min(NEED,S.charge+1);fly('Charged '+S.charge+' of 3: '+msg);if(S.charge>=NEED)ready()}
+  else fly('Charged. An agent is already unlocked.');
+}
+
+/* ---------- reading each paragraph ---------- */
 let checking=false;
 async function checkOne(){
   if(checking||Date.now()-lastKey<2000)return;
+  if(stage()!=='draft'){
+    const h=[...doc.querySelectorAll('h2,h3')].find(h=>words(h.textContent)>=2&&!SC.get(h)&&!junk(h.textContent));
+    if(h){SC.set(h,{text:h.textContent,ch:true});h.dataset.ch='1';addCharge('a heading names a part');log('<b>Heading “'+esc(h.textContent.trim().slice(0,40))+'” charged.</b> Structure counts while shaping.');paint();save();return}
+  }
   const bs=blocks();
   const b=bs.find(b=>{const r=SC.get(b);return words(b.textContent)>=MIN_WORDS&&!(r&&r.ch)&&(!r||r.text!==b.textContent)&&!b.querySelector('.sug')});
   if(!b)return;
-  checking=true;b.dataset.ch='…';delete b.dataset.note;const text=b.textContent;
+  checking=true;b.dataset.ch='…';delete b.dataset.note;const text=b.textContent,old=SC.get(b);
   let r;
   if(pasted.has(b))r={ch:false,why:'pasted',tip:'Pasted text never charges. Put it in your own words.'};
   else if(junk(text))r={ch:false,why:'reads as random',tip:'Write what you actually mean.'};
@@ -479,8 +541,8 @@ async function checkOne(){
   else if(!sample)r=localCheck(text);
   else{
     try{
-      const j=await askJSON('A writer is drafting by hand in a word processor. Decide if this paragraph charges their AI helper. It charges only if it says something real and specific in their own words: a concrete detail, image, name, moment, or a clear claim. It does not charge if it is vague, generic, filler or random. Spelling mistakes do not matter. Length does not matter.\n\nDocument title: '+docTitle()+'\nParagraph:\n'+text+
-      '\n\nAlso pick the ONE helper this paragraph could use most: copy (typos, grammar), cut (padding, repetition), story (structure, what to reveal), ask (a fuzzy idea that needs a hard question), mirror (meaning is unclear), reader (how a stranger would react).\nReply with only JSON: {"charges":true,"why":"at most 6 words: what is specific, or what is missing","tip":"if it does not charge: at most 14 plain words on the one change that would make it specific, pointing at their actual words; else empty","agent":"copy","agent_reason":"at most 9 words, spoken by that helper in first person, about this exact paragraph"}. Use only words from this paragraph. No em dashes.');
+      const j=await askJ('Does this paragraph say something specific in the writer\'s own words (a concrete detail, image, name, moment or clear claim)? Vague, generic or random text fails. Ignore spelling and length.\nParagraph: '+text+
+      '\nPick the helper it needs most: copy, cut, story, ask, mirror or reader.\nJSON only: {"charges":true,"why":"max 6 words","tip":"if false, max 14 words on what to change, citing their words","agent":"ask","agent_reason":"max 9 words, first person, as that helper"}. No em dashes.','check','to read paragraph '+paraNo(b));
       r={ch:!!j.charges,why:j.why||'',tip:j.tip||'',agent:A[j.agent]?j.agent:'',reason:j.agent_reason||''};
     }catch(e){r=localCheck(text)}
   }
@@ -491,9 +553,9 @@ async function checkOne(){
   SC.set(b,{text,ch:r.ch,agent:r.agent,reason:clean(r.reason)||A[r.agent].knock});
   b.dataset.ch=r.ch?'1':'0';
   if(r.ch){
-    delete b.dataset.note;S.charged++;
-    if(S.state==='locked'){S.charge=Math.min(NEED,S.charge+1);fly('Charged '+S.charge+' of 3: '+clean(r.why));log('<b>Paragraph '+paraNo(b)+' charged.</b> '+esc(cap(clean(r.why)))+'.');if(S.charge>=NEED)ready()}
-    else{fly('Charged. An agent is already unlocked.');log('<b>Paragraph '+paraNo(b)+' charged.</b> '+esc(cap(clean(r.why)))+'.')}
+    delete b.dataset.note;
+    if(old&&!old.ch){S.revised++;addCharge('you revised it into shape');log('<b>Paragraph '+paraNo(b)+' revised until it charged.</b> '+esc(cap(clean(r.why)))+'.')}
+    else{addCharge(clean(r.why));log('<b>Paragraph '+paraNo(b)+' charged.</b> '+esc(cap(clean(r.why)))+'.')}
   }else{
     b.dataset.note='Didn’t charge: '+clean(r.why)+'.'+(r.tip?' '+clean(r.tip)+'.':'');
     fly('Didn’t charge: '+clean(r.why));log('Paragraph '+paraNo(b)+' didn’t charge: '+esc(clean(r.why))+'.');
@@ -506,71 +568,149 @@ function ready(quiet){
   S.state='ready';S.knockAt=Date.now()+(quiet?20000:6000)+Math.random()*16000;paint();
   if(!quiet){toast('Agent unlocked. It will knock the next time you pause. You don’t pick when.');log('<b>Three charges. An agent is unlocked.</b>')}
 }
+const PAIRS=[['cut','story'],['mirror','ask'],['reader','cut'],['copy','story']];
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const names=ks=>ks.map(k=>A[k].name).join(' and ');
 let knockCard=null,knockTimer=null;
-function knock(){
+function knock(forced){
   const bs=blocks().filter(b=>{const r=SC.get(b);return r&&r.ch});
   const target=bs.filter(b=>!visited.has(b)).pop()||bs.pop();
   if(!target){S.knockAt=Date.now()+15000;return}
-  const r=SC.get(target);let k=r.agent||'copy',reason=r.reason||A[k].knock;
-  if(k===S.lastAgent){const o=POOL.filter(x=>x!==k);k=o[Math.floor(Math.random()*o.length)];reason=A[k].knock}
-  S.state='knock';S.cur=k;S.target=target;S.knocks++;target.classList.add('hl');
-  const c=card(k,target);c.el.classList.add('knock');knockCard=c;
+  const r=SC.get(target),st=stage(),pool=STAGES[st].pool;
+  let k=r.agent&&pool.includes(r.agent)?r.agent:pickOne(pool);
+  if(k===S.lastAgent&&pool.length>1)k=pickOne(pool.filter(x=>x!==k));
+  const reason=k===r.agent&&r.reason?r.reason:A[k].knock;
+  let ks=[k];
+  if((st!=='draft'||forced)&&(S.knocks%3===1||(st!=='draft'&&Math.random()<.2))){const p=PAIRS.filter(p=>p.includes(k));ks=(p.length?pickOne(p):PAIRS[0]).slice()}
+  S.state='knock';S.ks=ks;S.cur=ks[0];S.target=target;S.knocks++;target.classList.add('hl');
+  const c=card(ks,target);c.el.classList.add('knock');knockCard=c;
   c.small.innerHTML='<span class="kk"><span>Knock</span> <span>knock</span></span>';
-  c.msg.textContent='“'+reason+'”';
-  c.acts.innerHTML='<button class="ok">Let it in</button><button class="ghost no">Not now</button>';
+  c.msg.textContent=ks.length>1?'“We both want this paragraph, and we disagree about it.”':'“'+reason+'”';
+  c.acts.innerHTML='<button class="ok">'+(ks.length>1?'Let them in':'Let it in')+'</button><button class="ghost no">Not now</button>';
   c.acts.querySelector('.ok').onclick=()=>letIn(c);
-  c.acts.querySelector('.no').onclick=()=>sendAway(c,'Fine. I’ll come back later.',true);
+  c.acts.querySelector('.no').onclick=()=>sendAway(c,ks.length>1?'Fine. We’ll argue somewhere else.':'Fine. I’ll come back later.',true);
   layout();paint();
-  toast(A[k].name+' is knocking on p'+paraLabel(target).slice(1)+'.');
-  log('<b>'+A[k].name+' knocked</b> on paragraph '+paraNo(target)+'.');
+  toast(names(ks)+(ks.length>1?' are':' is')+' knocking on p'+paraLabel(target).slice(1)+'.');
+  log('<b>'+names(ks)+' knocked</b> on paragraph '+paraNo(target)+'.');
   clearTimeout(knockTimer);knockTimer=setTimeout(()=>sendAway(c,'Got bored and left. It’ll be back.',false),35000);
 }
 function sendAway(c,line,byYou){
   clearTimeout(knockTimer);if(S.state!=='knock')return;
-  if(byYou){S.turned++;log('You sent the '+A[S.cur].name.toLowerCase()+' away. Charge kept.')}else log('The '+A[S.cur].name.toLowerCase()+' left. Charge kept.');
+  const who=names(S.ks).toLowerCase();
+  if(byYou){S.turned++;log('You sent the '+who+' away. Charge kept.')}else log('The '+who+' left. Charge kept.');
   c.msg.textContent=line;c.acts.innerHTML='';c.el.classList.remove('knock');
   setTimeout(()=>{c.el.classList.add('leaving');setTimeout(()=>{c.el.remove();layout()},500)},1100);
   if(S.target)S.target.classList.remove('hl');
   S.lastAgent=S.cur;S.state='ready';S.target=null;S.knockAt=Date.now()+40000+Math.random()*30000;knockCard=null;paint();save();
 }
+/* keyhole: while an agent reads, it sees one paragraph and nothing else */
+function keyhole(b,n){
+  doc.classList.add('keyhole');b.classList.add('peek');
+  b.dataset.peek='What the agent can see: this paragraph only, about '+n+' tokens. The rest of your draft stays private.';
+  b.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function unkeyhole(b){doc.classList.remove('keyhole');b.classList.remove('peek');delete b.dataset.peek}
+async function peek(b,promise){const [v]=await Promise.all([promise.catch(()=>null),sleep(2600)]);unkeyhole(b);return v}
 async function letIn(c){
-  clearTimeout(knockTimer);const k=S.cur,b=S.target;knockCard=null;
+  clearTimeout(knockTimer);const ks=S.ks,k=ks[0],b=S.target;knockCard=null;
   S.state='in';S.letIn++;S.charge=0;visited.add(b);paint();
-  c.el.classList.remove('knock');c.el.classList.add('reading');c.small.textContent=paraLabel(b);c.msg.textContent='Reading…';c.acts.innerHTML='';
-  log('<b>You let the '+A[k].name.toLowerCase()+' in.</b>');
-  const ctx='\n\nDocument title: '+docTitle()+'\n\nParagraph:\n'+b.textContent.trim();
-  if(k==='copy'||k==='cut'){
-    let j=null;
-    if(sample){try{j=await askJSON(k==='copy'
-      ?'You are a copy editor. Find up to 3 real mistakes in the paragraph: spelling, grammar, punctuation, a doubled word. For each, give find: the exact text copied character for character from the paragraph (1 to 6 words, appearing once), and replace: the corrected text. Change nothing about style, voice or meaning. Reply with only JSON: {"edits":[{"find":"...","replace":"...","why":"at most 3 words"}],"note":"at most 12 plain words"}. If there are no mistakes, return no edits and use note to name the clumsiest sentence. No em dashes.'+ctx
-      :'You are the Cutter. Pick the ONE phrase or sentence the paragraph is better without: padding, repetition, throat clearing. Give find: the exact text copied character for character from the paragraph (appearing once). Reply with only JSON: {"edits":[{"find":"...","replace":"","why":"at most 5 words"}],"note":"at most 12 plain words"}. No em dashes.'+ctx)}catch(e){j=null}}
-    if(!j||!Array.isArray(j.edits))j=localEdits(k,b.textContent);
-    const ok=[];
-    for(const e of j.edits.slice(0,3)){if(!e||typeof e.find!=='string'||!e.find.trim()||e.find===e.replace)continue;const id=applyEdit(b,e.find,typeof e.replace==='string'?e.replace:'');if(id)ok.push({...e,id})}
-    c.el.classList.remove('reading');
-    if(!ok.length){c.msg.textContent=clean(j.note)||'Nothing to fix here. Nice.';c.text=c.msg.textContent;doneActs(c)}
-    else{
-      c.msg.textContent=clean(j.note)||(ok.length===1?'One suggestion.':ok.length+' suggestions.');
-      const L=document.createElement('div');L.className='sgl';
-      for(const e of ok){
-        const it=document.createElement('div');it.className='sgi';
-        it.innerHTML='<div class="ed"><del></del> <ins></ins></div><small></small><div class="b"><button class="ok">Accept</button><button class="ghost">Reject</button></div>';
-        it.querySelector('del').textContent=e.find.trim();it.querySelector('ins').textContent=e.replace.trim()||'(delete)';it.querySelector('small').textContent=clean(e.why);
-        const sp=()=>doc.querySelector('.sug[data-s="'+e.id+'"]');
-        it.onmouseenter=()=>{const s=sp();if(s)s.classList.add('on')};it.onmouseleave=()=>{const s=sp();if(s)s.classList.remove('on')};
-        const fin=acc=>{resolve(e.id,acc);it.classList.add('done');it.querySelector('small').textContent=acc?'Accepted':'Rejected';if(!L.querySelector('.sgi:not(.done)')){c.el.classList.add('done');log(A[k].name+': '+L.querySelectorAll('.sgi').length+' suggestion(s) handled.')}layout()};
-        it.querySelector('.ok').onclick=()=>fin(true);it.querySelector('.ghost').onclick=()=>fin(false);
-        L.appendChild(it);
-      }
-      c.msg.after(L);
-    }
-  }else{
-    const fb={story:'Try moving your strongest line to the start.',ask:'What is the one thing this paragraph has to do?',mirror:'Sounds like this is about more than it says. Is it?',reader:'I lost the thread halfway through. What should I hold on to?'}[k];
-    await speak(A[k].p+PLAIN+ctx,c,32,fb);doneActs(c);
-  }
+  c.el.classList.remove('knock');c.el.classList.add('reading');c.small.textContent=paraLabel(b);c.acts.innerHTML='';
+  c.msg.textContent='Reading paragraph '+paraNo(b)+'. Only that one.';
+  log('<b>You let the '+names(ks).toLowerCase()+' in.</b>');
+  const ctx='\n\nParagraph:\n'+b.textContent.trim();
+  keyhole(b,tk(b.textContent));
+  if(ks.length>1)await duel(c,ks,b,ctx);
+  else if(k==='copy'||k==='cut')await edits(c,k,b,ctx);
+  else await envelope(c,k,b,ctx);
   S.state='locked';S.lastAgent=k;b.classList.remove('hl');S.target=null;
   paint();layout();save();
-  toast('The '+A[k].name.toLowerCase()+' is done. The agent is locked again. Write to charge it.');
+  toast((ks.length>1?'They’ve':'The '+A[k].name.toLowerCase()+' has')+' gone. The agent is locked again. Write to charge it.');
+}
+
+/* tracked edits: the copy editor and the cutter */
+async function edits(c,k,b,ctx){
+  const prompt=k==='copy'
+    ?'Copy editor. Find up to 3 real mistakes in the paragraph: spelling, grammar, punctuation, a doubled word. For each give find (exact text from the paragraph, 1 to 6 words, appearing once) and replace (the correction). Change no style or meaning. JSON only: {"edits":[{"find":"...","replace":"...","why":"max 3 words"}],"note":"max 12 words"}. No mistakes: no edits, and note names the clumsiest sentence. No em dashes.'+ctx
+    :'Cutter. Pick the ONE phrase or sentence the paragraph is better without. find is the exact text from the paragraph, appearing once. JSON only: {"edits":[{"find":"...","replace":"","why":"max 5 words"}],"note":"max 12 words"}. No em dashes.'+ctx;
+  let j=await peek(b,sample?askJ(prompt,'agent','for the '+A[k].name.toLowerCase()):Promise.reject());
+  if(!j||!Array.isArray(j.edits))j=localEdits(k,b.textContent);
+  const ok=[];
+  for(const e of j.edits.slice(0,3)){if(!e||typeof e.find!=='string'||!e.find.trim()||e.find===e.replace)continue;const id=applyEdit(b,e.find,typeof e.replace==='string'?e.replace:'');if(id)ok.push({...e,id})}
+  c.el.classList.remove('reading');
+  if(!ok.length){c.msg.textContent=clean(j.note)||'Nothing to fix here. Nice.';c.text=c.msg.textContent;doneActs(c);return}
+  c.msg.textContent=clean(j.note)||(ok.length===1?'One suggestion.':ok.length+' suggestions.');
+  const L=document.createElement('div');L.className='sgl';
+  for(const e of ok){
+    const it=document.createElement('div');it.className='sgi';
+    it.innerHTML='<div class="ed"><del></del> <ins></ins></div><small></small><div class="b"><button class="ok">Accept</button><button class="ghost">Reject</button></div>';
+    it.querySelector('del').textContent=e.find.trim();it.querySelector('ins').textContent=e.replace.trim()||'(delete)';it.querySelector('small').textContent=clean(e.why);
+    const sp=()=>doc.querySelector('.sug[data-s="'+e.id+'"]');
+    it.onmouseenter=()=>{const s=sp();if(s)s.classList.add('on')};it.onmouseleave=()=>{const s=sp();if(s)s.classList.remove('on')};
+    const fin=acc=>{resolve(e.id,acc);it.classList.add('done');it.querySelector('small').textContent=acc?'Accepted':'Rejected';if(!L.querySelector('.sgi:not(.done)')){c.el.classList.add('done');log(A[k].name+': '+L.querySelectorAll('.sgi').length+' suggestion(s) handled.')}layout()};
+    it.querySelector('.ok').onclick=()=>fin(true);it.querySelector('.ghost').onclick=()=>fin(false);
+    L.appendChild(it);
+  }
+  c.msg.after(L);layout();
+}
+
+/* sealed envelope: the agent answers first, but you have to answer before you can read it */
+const ENV={
+  story:'I wrote down one story move for this paragraph. Before you open it: what would you move, reveal or hold back?',
+  ask:'I wrote down the hard question this paragraph raises. Before you open it: what question are you avoiding?',
+  mirror:'I wrote down what I think this paragraph is really about. Before you open it: say it yourself, in one line.',
+  reader:'I wrote down where a stranger gets lost here. Before you open it: where do you think they lose you?'
+};
+const NOTE_FB={story:'Try moving your strongest line to the start.',ask:'What is the one thing this paragraph has to do?',mirror:'Sounds like this is about more than it says. Is it?',reader:'I lost the thread halfway through. What should I hold on to?'};
+const ENVSVG='<svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><rect x="1" y="1" width="32" height="22" rx="2" fill="var(--page)" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 2l15.5 12L32.5 2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="14" r="4" fill="#c62d1f"/></svg>';
+async function envelope(c,k,b,ctx){
+  let text=await peek(b,sample?ask(A[k].p+PLAIN+ctx,'agent','for the '+A[k].name.toLowerCase()):Promise.reject());
+  text=(text||NOTE_FB[k]).trim().replace(/\s*[—–]\s*/g,', ').split(/\s+/).slice(0,32).join(' ');
+  c.el.classList.remove('reading');c.msg.textContent=ENV[k];
+  const env=document.createElement('div');env.className='env';
+  env.innerHTML='<div class="seal">'+ENVSVG+'<span><b>Sealed</b><small></small></span></div><textarea rows="3" placeholder="Your answer first. One sentence is enough." aria-label="Your answer"></textarea><button class="open" disabled>Open the envelope</button>';
+  env.querySelector('small').textContent=A[k].name+'’s answer, '+tk(text)+' tokens';
+  c.msg.after(env);layout();
+  const ta=env.querySelector('textarea'),op=env.querySelector('.open');
+  ta.addEventListener('input',()=>{op.disabled=words(ta.value)<4||junk(ta.value);layout()});
+  setTimeout(()=>ta.focus({preventScroll:true}),300);
+  op.onclick=()=>{
+    const mine=ta.value.trim();
+    env.innerHTML='<div class="vs"><div><small>You</small><p></p></div><div class="them"><small></small><p></p></div></div>';
+    env.querySelector('.vs p').textContent=mine;env.querySelector('.them small').textContent=A[k].name;env.querySelector('.them p').textContent=text;
+    c.msg.textContent='Envelope open. Which is closer to what this paragraph needs?';
+    c.acts.innerHTML='<button class="ok">Mine</button><button class="ghost">Theirs</button>';
+    const pick=me=>{
+      if(me)S.envMine++;else{S.envTheirs++;S.aiWords+=words(text)}
+      env.querySelector(me?'.vs>div':'.them').classList.add('won');
+      c.small.textContent=me?'You kept your own answer':'You took theirs';c.acts.innerHTML='';c.el.classList.add('done');
+      log(me?'<b>Envelope:</b> you kept your own answer.':'<b>Envelope:</b> you took the '+A[k].name.toLowerCase()+'’s answer.');layout();save();
+    };
+    c.acts.querySelector('.ok').onclick=()=>pick(true);c.acts.querySelector('.ghost').onclick=()=>pick(false);
+    S.envOpened++;layout();
+  };
+}
+
+/* two agents disagree: you decide */
+const DUO_FB={'cut,story':['Cut the last sentence. The image already says it.','Keep the last sentence, but move it to the very start.'],'mirror,ask':['Sounds like this is about what you gave up.','What did you actually gain here? Write that instead.'],'reader,cut':['I wanted more. Slow down and stay in this moment longer.','This is already too long. Get it down to two sentences.'],'copy,story':['Fix the sentences first. The rhythm gets in the way.','Ignore the sentences. The order is the problem. Start later.']};
+async function duel(c,ks,b,ctx){
+  const [a,z]=ks;
+  const prompt='Two editors read one paragraph and disagree. '+A[a].name+' ('+A[a].job.toLowerCase()+') and '+A[z].name+' ('+A[z].job.toLowerCase()+'). Give each one piece of advice about this exact paragraph. The two must directly conflict, so the writer has to choose. Never rewrite the paragraph. JSON only: {"a":"max 18 words","b":"max 18 words"}. No em dashes.'+ctx;
+  let j=await peek(b,sample?askJ(prompt,'agent','for two agents'):Promise.reject());
+  if(!j||!j.a||!j.b){const f=DUO_FB[a+','+z]||[A[a].knock,A[z].knock];j={a:f[0],b:f[1]}}
+  c.el.classList.remove('reading');c.msg.textContent='We disagree. You decide.';
+  const D=document.createElement('div');D.className='duo';
+  [[a,j.a],[z,j.b]].forEach(([k,t])=>{const d=document.createElement('div');d.innerHTML=svg(k)+'<div><b></b><p></p></div>';d.querySelector('b').textContent=A[k].name;d.querySelector('p').textContent=clean(t)+'.';D.appendChild(d)});
+  c.msg.after(D);
+  c.acts.innerHTML='<button class="ghost sa"></button><button class="ghost sz"></button><button class="ok nn">Neither</button>';
+  c.acts.querySelector('.sa').textContent='Side with '+A[a].name;c.acts.querySelector('.sz').textContent='Side with '+A[z].name;
+  const pick=w=>{
+    S.duels++;if(w<0)S.neither++;else S.aiWords+=words([j.a,j.b][w]);
+    D.children[0].classList.toggle('won',w===0);D.children[1].classList.toggle('won',w===1);
+    c.small.textContent=w<0?'You sided with neither. You know better.':'You sided with the '+A[ks[w]].name.toLowerCase();
+    c.acts.innerHTML='';c.el.classList.add('done');log(w<0?'<b>Disagreement:</b> you sided with neither.':'<b>Disagreement:</b> you sided with the '+A[ks[w]].name.toLowerCase()+'.');layout();save();
+  };
+  c.acts.querySelector('.sa').onclick=()=>pick(0);c.acts.querySelector('.sz').onclick=()=>pick(1);c.acts.querySelector('.nn').onclick=()=>pick(-1);
+  layout();
 }
 function doneActs(c){
   c.acts.innerHTML='<button class="ok">Useful</button><button class="ghost no">Dismiss</button>';
@@ -601,25 +741,18 @@ const comments=[];
 function layout(){
   if($('desk').clientWidth<=760){margin.style.minHeight='';return}
   const mTop=margin.getBoundingClientRect().top;let y=0;
-    const list=comments.filter(c=>c.el.isConnected).map(c=>({c,a:c.anchor&&c.anchor.isConnected?c.anchor.getBoundingClientRect().top-mTop:0})).sort((p,q)=>p.a-q.a);
+  const list=comments.filter(c=>c.el.isConnected).map(c=>({c,a:c.anchor&&c.anchor.isConnected?c.anchor.getBoundingClientRect().top-mTop:0})).sort((p,q)=>p.a-q.a);
   for(const{c,a}of list){const top=Math.max(a,y);c.el.style.top=top+'px';y=top+c.el.offsetHeight+12}
   margin.style.minHeight=y+'px';
 }
 new ResizeObserver(layout).observe(doc);addEventListener('resize',layout);
-function card(k,anchor){
-  const el=document.createElement('div');el.className='cmt';
-  el.innerHTML='<div class="h">'+svg(k)+'<div><b></b><small></small></div></div><div class="msg"></div><div class="acts"></div>';
-  el.querySelector('b').textContent=A[k].name;margin.appendChild(el);
+function card(ks,anchor){
+  const el=document.createElement('div');el.className='cmt'+(ks.length>1?' two':'');
+  el.innerHTML='<div class="h"><span class="who">'+ks.map(svg).join('')+'</span><div><b></b><small></small></div></div><div class="msg"></div><div class="acts"></div>';
+  el.querySelector('b').textContent=names(ks);margin.appendChild(el);
   const c={el,anchor,text:'',small:el.querySelector('small'),msg:el.querySelector('.msg'),acts:el.querySelector('.acts')};comments.push(c);
   layout();if($('desk').clientWidth>760)el.scrollIntoView({block:'nearest',behavior:'smooth'});
   return c;
-}
-async function speak(prompt,c,lim,fallback){
-  let text='';
-  try{if(!sample)throw 0;const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text:t})=>{c.msg.textContent=t}});text=(r.text||'').trim()}
-  catch(e){if(e&&e.code==='not_granted')sample=null;text=fallback}
-  text=text.replace(/\s*[—–]\s*/g,', ');if(lim)text=text.split(/\s+/).slice(0,lim).join(' ');
-  c.text=text;c.msg.textContent=text;c.el.classList.remove('reading');layout();return text;
 }
 
 /* the clock that reads, and decides when to knock */
@@ -635,7 +768,7 @@ function knockNow(){
     if(!b){toast('Write a paragraph first. Agents need something to read.');return}
     const l=localCheck(b.textContent);SC.set(b,{text:b.textContent,ch:true,agent:l.agent,reason:l.reason});b.dataset.ch='1';delete b.dataset.note;
   }
-  S.charge=NEED;S.state='ready';knock();
+  S.charge=NEED;S.state='ready';knock(true);
 }
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='.'){e.preventDefault();knockNow()}
@@ -650,7 +783,11 @@ function paint(){
   $('shackle').setAttribute('d',st==='locked'?'M4.5 9V6a4.5 4.5 0 0 1 9 0v3':'M4.5 9V6a4.5 4.5 0 0 1 9 0');
   const nm=S.cur?A[S.cur].name:'Agent',left=NEED-S.charge;
   $('pillT').textContent=st==='locked'?'Agent locked':st==='ready'?'Agent unlocked':st==='knock'?nm+' knocking':nm+' is in';
-  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged':st==='ready'?'It will knock when you pause':st==='knock'?'See the margin':'Reading one paragraph';
+  const sg=stage();if(S.stage!==sg){if(S.stage){toast('New stage: '+STAGES[sg].name+'. '+STAGES[sg].rule);log('<b>Stage: '+STAGES[sg].name+'.</b> '+STAGES[sg].rule)}S.stage=sg}
+  const order=['draft','shape','polish'];for(const e of $('stages').children){const i=order.indexOf(e.dataset.s),c=order.indexOf(sg);e.className=i===c?'on':i<c?'past':''}
+  $('stRule').textContent=STAGES[sg].rule;
+  $('tokN').textContent=S.tokens.toLocaleString();$('tkC').textContent=S.tokCheck.toLocaleString();$('tkA').textContent=S.tokAgent.toLocaleString();$('tkE').textContent='~'+chatEstimate().toLocaleString();
+  $('pillS').textContent=st==='locked'?S.charge+' of 3 charged, '+STAGES[sg].name.toLowerCase():st==='ready'?'It will knock when you pause':st==='knock'?'See the margin':'Reading one paragraph';
   $('agH').textContent=st==='locked'?'Locked, '+S.charge+' of 3 charged':st==='ready'?'Unlocked':st==='knock'?nm+' is knocking':nm+' is in';
   $('agP').textContent=st==='locked'?(left===1?'One more paragraph that says something specific unlocks an agent.':left+' more paragraphs that say something specific unlock an agent.'):st==='ready'?'An agent will knock the next time you pause. You don’t choose when, or which one.':st==='knock'?'It’s waiting in the margin next to paragraph '+(S.target?paraNo(S.target):'')+'. Let it in or send it away.':'It’s reading paragraph '+(S.target?paraNo(S.target):'')+'. It won’t write for you.';
   stats();
@@ -669,11 +806,11 @@ const KEY='agent-is-locked-v3';
 function save(){try{
   for(const b of blocks()){const r=SC.get(b);if(r){b.dataset.ag=r.agent||'';b.dataset.rs=r.reason||''}}
   const c=doc.cloneNode(true);for(const s of c.querySelectorAll('.sug'))s.replaceWith(document.createTextNode(s.firstChild.textContent));for(const e of c.querySelectorAll('.hl'))e.classList.remove('hl');
-  localStorage.setItem(KEY,JSON.stringify({html:c.innerHTML,s:{charge:S.charge,ready:S.state!=='locked'&&S.state!=='in',charged:S.charged,knocks:S.knocks,letIn:S.letIn,turned:S.turned,accepted:S.accepted,rejected:S.rejected,aiWords:S.aiWords,escapes:S.escapes,log:S.log}}));
+  localStorage.setItem(KEY,JSON.stringify({html:c.innerHTML,s:{charge:S.charge,ready:S.state!=='locked'&&S.state!=='in',charged:S.charged,knocks:S.knocks,letIn:S.letIn,turned:S.turned,accepted:S.accepted,rejected:S.rejected,aiWords:S.aiWords,escapes:S.escapes,log:S.log,tokens:S.tokens,tokCheck:S.tokCheck,tokAgent:S.tokAgent,revised:S.revised,envOpened:S.envOpened,envMine:S.envMine,envTheirs:S.envTheirs,duels:S.duels,neither:S.neither}}));
 }catch(e){}}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.html){
-  doc.innerHTML=d.html;Object.assign(S,{charge:d.s.charge||0,charged:d.s.charged||0,knocks:d.s.knocks||0,letIn:d.s.letIn||0,turned:d.s.turned||0,accepted:d.s.accepted||0,rejected:d.s.rejected||0,aiWords:d.s.aiWords||0,escapes:d.s.escapes||0,log:d.s.log||[]});
-  for(const b of doc.querySelectorAll('[data-ch]')){if(b.dataset.ch==='…'){delete b.dataset.ch;continue}SC.set(b,{text:b.textContent,ch:b.dataset.ch==='1',agent:A[b.dataset.ag]?b.dataset.ag:'',reason:b.dataset.rs||''})}
+  doc.innerHTML=d.html;Object.assign(S,{charge:d.s.charge||0,charged:d.s.charged||0,knocks:d.s.knocks||0,letIn:d.s.letIn||0,turned:d.s.turned||0,accepted:d.s.accepted||0,rejected:d.s.rejected||0,aiWords:d.s.aiWords||0,escapes:d.s.escapes||0,log:d.s.log||[]});for(const k of ['tokens','tokCheck','tokAgent','revised','envOpened','envMine','envTheirs','duels','neither'])S[k]=d.s[k]||0;S.stage=null;
+  for(const b of doc.querySelectorAll('[data-ch]')){if(b.dataset.ch==='…'){delete b.dataset.ch;continue}b.classList.remove('peek');delete b.dataset.peek;SC.set(b,{text:b.textContent,ch:b.dataset.ch==='1',agent:A[b.dataset.ag]?b.dataset.ag:'',reason:b.dataset.rs||''})}
   if(S.log.length)$('log').innerHTML=S.log.map(x=>'<div>'+x+'</div>').join('');
   $('escN').textContent=S.escapes;if(d.s.ready||S.charge>=NEED)ready(true);
 }}catch(e){}
@@ -857,7 +994,8 @@ $('finish').onclick=()=>{
   const L=(a,b)=>'<div class="l"><span>'+a+'</span><span>'+b+'</span></div>';
   $('rcpt').innerHTML='<h2>'+esc(docTitle())+'</h2><div class="c">'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</div><hr>'+
    L('Minutes writing',mins)+L('Words you wrote',mine)+L('Paragraphs that charged',S.charged)+'<hr>'+
-   L('Agents that knocked',S.knocks)+L('Agents you let in',S.letIn)+L('Agents you sent away',S.turned)+L('Suggestions accepted',S.accepted)+L('Suggestions rejected',S.rejected)+L('AI words kept',S.aiWords)+L('Escape attempts',S.escapes)+'<hr>'+
+   L('Agents that knocked',S.knocks)+L('Agents you let in',S.letIn)+L('Agents you sent away',S.turned)+L('Suggestions accepted',S.accepted)+L('Suggestions rejected',S.rejected)+L('Envelopes: your answer kept',S.envMine+' of '+(S.envMine+S.envTheirs))+L('Disagreements: you sided with neither',S.neither+' of '+S.duels)+L('AI words kept',S.aiWords)+L('Escape attempts',S.escapes)+'<hr>'+
+   L('AI tokens used',S.tokens.toLocaleString())+L('A chatbot, pasting this draft in after each paragraph','~'+chatEstimate().toLocaleString())+'<hr>'+
    '<div class="big">'+pct+'%</div><div class="c">written by you</div><div class="acts"><button id="copyR">Copy receipt</button><button class="ghost" id="backR">Back to writing</button></div>';
   $('copyR').onclick=async()=>{const t=$('rcpt').innerText.replace(/Copy receipt|Back to writing/g,'').trim();try{await navigator.clipboard.writeText(t);$('copyR').textContent='Copied'}catch(e){$('copyR').textContent='Copy blocked here'}};
   $('backR').onclick=()=>$('rcptWrap').classList.remove('on');
