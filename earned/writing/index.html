@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <title>Your Own Words</title>
-<meta name="claude:search" content="A Mac-style word processor where AI agents never write for you. A green salamander hosts the agents: as the Interviewer it asks three questions before you write and preloads related reading under References; it sleeps while you draft; in Revise it reads your draft cold as the Reader, then marks it as a Copy editor and a Grammar editor that point at problems without rewriting. Toolbar with bold, italic, underline, text size and saved Versions you can restore. Only links can be pasted.">
+<meta name="claude:search" content="A word processor set inside a classic Mac desktop: desert wallpaper, menu bar, a document window with a labeled toolbar, format bar and inspector, and a Dock where chatbot apps are locked. AI agents never write for you. A green salamander hosts them: the Interviewer asks three questions and preloads related reading, it sleeps while you draft, and in Revise it reads cold as the Reader and marks the draft as a Copy editor and a Grammar editor without rewriting. Versions can be saved and restored.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -351,6 +351,82 @@ textarea.ans:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transpar
 }
 @media(max-width:1020px){.crawl{display:none}}
 @media(max-width:640px){.bar{grid-template-columns:auto 1fr auto;padding:0 10px;gap:8px}.tl span,.vbtn span,#tok,#help{display:none}.tl b{max-width:84px}.steps{justify-self:center}.steps button{padding:4px 8px;font-size:12px}.steps .lbl{display:inline!important}.steps button.on{padding-right:8px}.right{gap:4px}.vbtn{padding:5px}#finish{padding:7px 11px;font-size:12.5px}}
+
+/* ===== the Mac desktop: wallpaper, menu bar, one document window, a dock. Phones get the plain window. ===== */
+:root{--chrome:light-dark(#ececec,#2c2c2c);--tb1:light-dark(#ebe9eb,#3e3c3e);--tb2:light-dark(#d6d4d6,#323032);--btn1:light-dark(#ffffff,#626262);--btn2:light-dark(#f1f1f1,#555555);--soft:light-dark(#f6f6f6,#303030);
+--sky1:light-dark(#f7dcc4,#141b2b);--sky2:light-dark(#ebb48f,#2a2f47);--d1:light-dark(#dfa279,#3b3c57);--d2:light-dark(#c98058,#2c2c43);--d3:light-dark(#a9603e,#1f1f31);--d4:light-dark(#86452b,#151523)}
+.wallpaper,.menubar,.dock,.lights{display:none}
+.tline{display:flex;justify-content:center;align-items:center;height:26px;font-size:13px}
+.tline .tl b{font-weight:600}
+.ti{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;position:relative}
+.tlab{font-size:11px;color:var(--mute);white-space:nowrap}
+.tb{min-height:24px;height:24px;padding:0 9px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(var(--btn1),var(--btn2));color:var(--ink);border:0;font:500 12.5px/1 var(--ui);box-shadow:0 .5px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.18)}
+select.tb{appearance:auto;padding:0 4px}
+.tb:active{background:linear-gradient(var(--btn2),var(--btn1))}
+.tb.field{background:var(--page);box-shadow:inset 0 .5px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.12);min-width:64px;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px;color:var(--ink)}
+#help.tb{width:30px;border-radius:5px;font-weight:600}
+.bar .left,.bar .mid,.bar .right{display:flex;align-items:flex-start;gap:14px}
+.bar .mid{justify-self:center}.bar .right{justify-self:end}
+.bar .steps{background:linear-gradient(var(--btn1),var(--btn2));box-shadow:0 .5px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.18);border-radius:5px;padding:0;gap:0;height:24px}
+.bar .steps button{height:24px;border-radius:0;padding:0 13px;font-size:12.5px}
+.bar .steps button:first-child{border-radius:5px 0 0 5px}.bar .steps button:last-child{border-radius:0 5px 5px 0}
+.bar .steps button.on{background:color-mix(in srgb,var(--ink) 15%,transparent);box-shadow:none;font-weight:600}
+.fmtbar{display:flex;align-items:center;gap:10px;padding:6px 14px 7px;overflow-x:auto;flex:none;background:var(--chrome)}
+.fmtbar select.tb{font-size:12px;min-width:118px}
+.sgc{display:flex;flex:none;gap:1px;border-radius:5px;background:linear-gradient(var(--btn1),var(--btn2));box-shadow:0 .5px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.18);overflow:hidden}
+.sgc button{all:unset;width:29px;height:24px;display:grid;place-items:center;color:var(--ink);cursor:default;font:600 13.5px/1 var(--ui)}
+.sgc button i{font:italic 500 16px/1 var(--serif)}
+.sgc button.on,.sgc button:active{background:color-mix(in srgb,var(--ink) 15%,transparent)}
+.sgc button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.desk{position:relative}
+@media(min-width:1021px){
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--sky2);font-size:13px}
+  .wallpaper{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .menubar{display:flex;position:fixed;top:0;left:0;right:0;height:24px;z-index:45;justify-content:space-between;align-items:center;padding:0 10px;background:color-mix(in srgb,var(--soft) 72%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);font-size:13.5px;user-select:none}
+  .mleft,.mright{display:flex;align-items:center;height:100%}
+  .mright>*{margin-left:12px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .mi{all:unset;height:20px;padding:0 9px;border-radius:4px;display:flex;align-items:center;cursor:default;white-space:nowrap}
+  .mi.b{font-weight:700}.mi.on{background:var(--ac);color:#fff}
+  .menu{position:fixed;top:23px;min-width:230px;padding:5px 0;background:color-mix(in srgb,var(--soft) 90%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:0 0 6px 6px;box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.2);z-index:46}
+  .mitem{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:24px;width:100%;padding:3px 18px 3px 20px;font-size:13.5px;cursor:default}
+  .mitem:hover:not(:disabled){background:var(--ac);color:#fff}.mitem:hover kbd{color:#fff}
+  .mitem:disabled{color:var(--mute);opacity:.6}.mitem kbd{font:inherit;color:var(--mute)}
+  .menu .gap{height:8px}
+  .window{position:fixed;z-index:2;top:42px;left:max(16px,3.5vw);right:max(16px,3.5vw);bottom:96px;display:flex;flex-direction:column;background:var(--chrome);border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.38),0 0 0 .5px rgba(0,0,0,.45)}
+  .chrome{background:linear-gradient(var(--tb1),var(--tb2));user-select:none}
+  .lights{display:flex;gap:8px;position:absolute;left:10px;top:7px}
+  .lights i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+  .lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+  .tline{position:relative}
+  .bar{position:static;height:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:2px 14px 7px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+  .main{flex:1;min-height:0;display:flex;padding:0;gap:0;grid-template-columns:none}
+  .desk{flex:1;min-width:0;overflow:auto;background:var(--canvas);padding:28px 24px 90px}
+  .sheet{max-width:760px;min-height:980px;padding:76px 88px 100px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08)}
+  .wc{position:fixed;bottom:110px;top:auto;right:auto;left:calc(max(16px,3.5vw) + (100vw - 2 * max(16px,3.5vw) - 300px) / 2);transform:translateX(-50%);margin:0}
+  .panel{position:static;width:300px;flex:none;overflow:auto;background:var(--soft);padding:16px 18px 30px;top:auto;bottom:auto}
+  .panel.off{display:none}
+  .av,.av svg{width:150px;height:84px}
+  .vpop{position:fixed}
+  .dock{display:flex;position:fixed;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);align-items:flex-end;gap:6px;padding:6px 8px 7px;background:color-mix(in srgb,var(--soft) 45%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-radius:16px;box-shadow:0 0 0 .5px rgba(255,255,255,.4) inset,0 0 0 .5px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.18)}
+  .dock .gap{width:10px}
+  .app{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;cursor:default}
+  .tile{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(#fdfdfd,#d9d9de);color:#333;box-shadow:0 1px 2px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.15);transition:transform .18s}
+  .tile.me{background:linear-gradient(#f4faf6,#d5e8dc)}
+  .tile.me svg{width:46px;height:26px}
+  .app:hover .tile{transform:translateY(-8px) scale(1.12)}
+  .tile .lk{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#1d1d1f;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
+  .app .tip{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--soft) 92%,transparent);border-radius:5px;padding:3px 9px;font-size:12.5px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.15s}
+  .app:hover .tip{opacity:1}
+  .app .dot{width:4px;height:4px;border-radius:50%;background:var(--ink);margin-top:3px;opacity:0}.app.run .dot{opacity:.8}
+  .toast{bottom:150px}
+}
+@media(max-width:1020px){
+  .tlab,.fmtbar,#insT,.ti:has(#zoom){display:none}
+  .tline{height:auto;padding:8px 0 0;background:var(--side)}
+  .chrome{position:sticky;top:0;z-index:20}
+  .bar .left,.bar .mid,.bar .right{gap:6px;align-items:center}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -370,24 +446,48 @@ textarea.ans:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transpar
   </div>
 </div>
 
+<svg class="wallpaper" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <path d="M0 560C220 470 420 500 640 560S1080 430 1300 470 1600 520 1600 520V1000H0Z" fill="var(--d1)"/>
+  <path d="M0 640C260 560 520 700 820 620S1340 560 1600 640V1000H0Z" fill="var(--d2)"/>
+  <path d="M0 780C300 690 600 860 980 760S1450 740 1600 800V1000H0Z" fill="var(--d3)"/>
+  <path d="M0 900C380 820 760 960 1600 880V1000H0Z" fill="var(--d4)"/>
+</svg>
+<nav class="menubar" aria-label="Menu bar"><div class="mleft" id="mleft"></div><div class="mright"><span>100%<svg width="24" height="11" viewBox="0 0 24 11" aria-hidden="true"><rect x=".5" y=".5" width="20" height="10" rx="2.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="7" rx="1.2" fill="currentColor"/><path d="M22 3.5v4" stroke="currentColor" stroke-width="1.4" opacity=".5"/></svg></span><span id="clockT"></span></div></nav>
+<div class="window" id="win">
+<div class="chrome">
+  <div class="tline"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tl"><b id="dname">Untitled</b><span id="dst">Edited</span></div><div></div></div>
 <header class="bar">
   <div class="left">
-    <div class="tl"><b id="dname">Untitled</b><span id="dst">Edited</span></div>
-    <div class="fmt" role="toolbar" aria-label="Format">
-      <button data-c="bold" aria-label="Bold" title="Bold ⌘B"><b>B</b></button><button data-c="italic" aria-label="Italic" title="Italic ⌘I"><i>I</i></button><button data-c="underline" aria-label="Underline" title="Underline ⌘U"><u>U</u></button><i class="sp"></i>
-      <button class="sz" data-z="-1" aria-label="Smaller text" title="Smaller">A−</button><button class="sz" data-z="1" aria-label="Larger text" title="Larger">A+</button>
-    </div>
+    <label class="ti"><select class="tb" id="zoom" aria-label="Zoom"><option value=".8">80%</option><option value=".9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.2">120%</option><option value="1.4">140%</option></select><span class="tlab">Zoom</span></label>
+    <div class="ti"><button class="tb vbtn" id="vbtn" aria-haspopup="dialog" aria-label="Versions"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></button><span class="tlab">Versions</span></div>
   </div>
-  <nav class="steps" id="steps" aria-label="Writing phases">
-    <button data-p="gather"><span class="n">1</span><span class="lbl">Gather</span></button><i></i>
-    <button data-p="draft"><span class="n">2</span><span class="lbl">Draft</span></button><i></i>
-    <button data-p="revise"><span class="n" id="rvN"></span><span class="lbl">Revise</span></button>
-  </nav>
-  <div class="right"><button class="vbtn" id="vbtn" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span>Versions</span></button><span class="tok" id="tok" title="Every agent call is counted"><b id="tokN">0</b><span class="w"> agent tokens</span><em id="tokE"></em></span><button class="icon" id="help" aria-label="How it works">?</button><button class="pri" id="finish">Finish</button></div>
+  <div class="mid">
+    <div class="ti"><nav class="steps" id="steps" aria-label="Writing phases">
+      <button data-p="gather"><span class="n">1</span><span class="lbl">Gather</span></button><i></i>
+      <button data-p="draft"><span class="n">2</span><span class="lbl">Draft</span></button><i></i>
+      <button data-p="revise"><span class="n" id="rvN"></span><span class="lbl">Revise</span></button>
+    </nav><span class="tlab">Stage</span></div>
+    <div class="ti" title="Every agent call is counted"><span class="tok tb field" id="tok"><b id="tokN">0</b><em id="tokE"></em></span><span class="tlab">Agent tokens</span></div>
+  </div>
+  <div class="right">
+    <div class="ti"><button class="tb" id="help" aria-label="How it works">?</button><span class="tlab">Help</span></div>
+    <div class="ti"><button class="tb" id="finish" aria-label="Finish"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1h7l3 3v9H1z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 8l2 2 3-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><span class="tlab">Finish</span></div>
+    <div class="ti"><button class="tb" id="insT" aria-label="Show or hide inspector"><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><rect x=".7" y=".7" width="14.6" height="11.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 1v11" stroke="currentColor" stroke-width="1.3"/></svg></button><span class="tlab">Inspector</span></div>
+  </div>
 </header>
+</div>
+<div class="fmt fmtbar" role="toolbar" aria-label="Format">
+  <select class="tb" id="fFont" aria-label="Font"><option value="ui-serif,&quot;New York&quot;,&quot;EB Garamond&quot;,Georgia,serif">New York</option><option value="&quot;EB Garamond&quot;,Georgia,serif">Garamond</option><option value="Georgia,serif">Georgia</option><option value="-apple-system,BlinkMacSystemFont,&quot;Helvetica Neue&quot;,sans-serif">Helvetica</option><option value="&quot;Courier New&quot;,monospace">Courier</option></select>
+  <div class="sgc"><button data-c="bold" aria-label="Bold" title="Bold ⌘B"><b>B</b></button><button data-c="italic" aria-label="Italic" title="Italic ⌘I"><i>I</i></button><button data-c="underline" aria-label="Underline" title="Underline ⌘U"><u>U</u></button><button data-c="strikeThrough" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button></div>
+  <div class="sgc"><button data-c="justifyLeft" aria-label="Align left"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M1 1.5h12M1 4.5h8M1 7.5h12M1 10.5h8" stroke="currentColor" stroke-width="1.3"/></svg></button><button data-c="justifyCenter" aria-label="Centre"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M1 1.5h12M3 4.5h8M1 7.5h12M3 10.5h8" stroke="currentColor" stroke-width="1.3"/></svg></button><button data-c="justifyRight" aria-label="Align right"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M1 1.5h12M5 4.5h8M1 7.5h12M5 10.5h8" stroke="currentColor" stroke-width="1.3"/></svg></button><button data-c="justifyFull" aria-label="Justify"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M1 1.5h12M1 4.5h12M1 7.5h12M1 10.5h12" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
+  <div class="sgc"><button data-c="undo" aria-label="Undo" title="Undo ⌘Z"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M4 2L1.5 4.5 4 7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 4.5h7a3.5 3.5 0 0 1 0 7H5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><button data-c="redo" aria-label="Redo" title="Redo ⇧⌘Z"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M11 2l2.5 2.5L11 7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M13 4.5H6a3.5 3.5 0 0 0 0 7h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
+</div>
 <div class="vpop" id="vpop" hidden role="dialog" aria-label="Versions"></div>
 
 <main class="main">
+  <div class="desk" id="desk">
   <article class="sheet" id="sheet">
     <h1 id="ttl" contenteditable="true" data-ph="Untitled" spellcheck="true"></h1>
     <div id="doc" contenteditable="true" spellcheck="true" aria-label="Your writing"><p><br></p></div>
@@ -400,11 +500,14 @@ textarea.ans:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transpar
     <div class="wc" id="wc">0 words</div>
     <div class="crawl" id="crawl" aria-hidden="true"></div>
   </article>
+  </div>
   <aside class="panel" id="panel" aria-live="polite">
     <div class="who"><span class="av" id="av"></span><div><b id="whoN"></b><small id="st"></small></div></div>
     <div id="pb"></div>
   </aside>
 </main>
+</div>
+<nav class="dock" aria-label="Dock" id="dock"></nav>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="fin" id="fin" hidden role="dialog" aria-modal="true"><div class="ob" id="finB"></div></div>
@@ -1023,7 +1126,50 @@ function openVersions(){
   $('vNow').onclick=()=>{snapshot('Saved by you');openVersions();toast('Version saved.')};
   for(const b of P.querySelectorAll('[data-v]'))b.onclick=()=>{const x=vers()[+b.dataset.v];if(!x)return;snapshot('Before restoring');ttl.textContent=x.t;doc.innerHTML=x.html;syncTitle();tidy();save();repaint();P.hidden=true;toast('Restored the version from '+vtime(x.at)+'.')};
 }
-$('vbtn').onclick=e=>{e.stopPropagation();$('vpop').hidden?openVersions():$('vpop').hidden=true};
+$('vbtn').onclick=e=>{e.stopPropagation();if(!$('vpop').hidden){$('vpop').hidden=true;return}openVersions();const r=$('vbtn').getBoundingClientRect(),P=$('vpop');if(innerWidth>1020){P.style.left=Math.max(8,r.left-8)+'px';P.style.right='auto';P.style.top=(r.bottom+22)+'px'}else{P.style.left='';P.style.right='';P.style.top=''}};
+/* the Mac around the document: zoom, font, inspector, menu bar, dock */
+$('zoom').value=String(FS);if($('zoom').value!==String(FS))$('zoom').value='1';
+$('zoom').onchange=()=>setFS(+$('zoom').value);
+let FONT='';try{FONT=localStorage.getItem('yow-font')||''}catch(e){}
+const setFont=f=>{if(f)doc.style.fontFamily=f;$('fFont').value=f||$('fFont').options[0].value;try{localStorage.setItem('yow-font',f)}catch(e){}repaintSoon()};setFont(FONT);
+$('fFont').onchange=()=>setFont($('fFont').value);
+const toggleInsp=()=>{$('panel').classList.toggle('off');repaintSoon()};$('insT').onclick=toggleInsp;
+const cmd=c=>{doc.focus();document.execCommand(c);saveSoon()};
+const stage=p=>()=>{const b=$('steps').querySelector('[data-p='+p+']');if(b&&!b.disabled)go(p);else toast(p==='revise'?'Revise opens at '+UNLOCK+' words. Keep going.':'Gather is for a blank page.')};
+const editor=k=>()=>{if(!S.unlocked)return toast('The editors open at '+UNLOCK+' words.');tab=k;go('revise')};
+const MENUS=[
+  {l:'Your Own Words',b:1,items:[{l:'About Your Own Words',f:()=>toast('A word processor where the agents never write. The salamander only asks, reads and points.')},{l:'How It Works',f:()=>$('help').click()},'-',{l:'Hide Other AI',k:'⌥⌘H',f:()=>toast('Already hidden. That was the idea.')}]},
+  {l:'File',items:[{l:'New Draft',f:()=>{snapshot('Before a new draft');newDraft()}},'-',{l:'Save a Version',k:'⌘S',f:()=>{snapshot('Saved by you');save();toast('Version saved.')}},{l:'Browse Versions…',f:()=>$('vbtn').click()},'-',{l:'Export as Markdown',f:exportMd},{l:'Finish and See Receipt',f:()=>$('finish').click()}]},
+  {l:'Edit',items:[{l:'Undo',k:'⌘Z',f:()=>cmd('undo')},{l:'Redo',k:'⇧⌘Z',f:()=>cmd('redo')},'-',{l:'Select All',k:'⌘A',f:()=>{doc.focus();document.execCommand('selectAll')}},'-',{l:'Paste Text from Elsewhere',dis:1},{l:'Paste a Link',k:'⌘V',f:()=>toast('Paste with ⌘V. Only links get through.')}]},
+  {l:'Format',items:[{l:'Bold',k:'⌘B',f:()=>cmd('bold')},{l:'Italic',k:'⌘I',f:()=>cmd('italic')},{l:'Underline',k:'⌘U',f:()=>cmd('underline')},{l:'Strikethrough',f:()=>cmd('strikeThrough')},'-',{l:'Bigger',f:()=>{setFS(FS+.1);$('zoom').value=String(FS)}},{l:'Smaller',f:()=>{setFS(FS-.1);$('zoom').value=String(FS)}}]},
+  {l:'Agents',items:[{l:'Gather with the Interviewer',f:stage('gather')},{l:'Draft (Agents Asleep)',f:stage('draft')},{l:'Send to the Reader',f:()=>{tab='reader';stage('revise')()}},{l:'Copy Editor',f:editor('copy')},{l:'Grammar Editor',f:editor('grammar')},'-',{l:'Write It for Me',dis:1}]},
+  {l:'View',items:[{l:'Show or Hide Inspector',k:'⌥⌘I',f:toggleInsp},'-',{l:'Zoom In',f:()=>{setFS(FS+.1);$('zoom').value=String(FS)}},{l:'Zoom Out',f:()=>{setFS(FS-.1);$('zoom').value=String(FS)}}]},
+  {l:'Help',items:[{l:'How It Works',f:()=>$('help').click()},{l:'Ask an AI to Write It',dis:1}]}
+];
+let openM=null;
+function closeMenu(){if(openM){openM.m.remove();openM.b.classList.remove('on');openM=null}}
+function openMenu(i,b){closeMenu();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');m.style.left=b.getBoundingClientRect().left+'px';
+  for(const it of MENUS[i].items){if(it==='-'){const g=document.createElement('div');g.className='gap';m.appendChild(g);continue}
+    const x=document.createElement('button');x.className='mitem';x.setAttribute('role','menuitem');x.disabled=!!it.dis;x.innerHTML='<span></span><kbd></kbd>';x.firstChild.textContent=it.l;x.lastChild.textContent=it.k||'';
+    x.addEventListener('mousedown',e=>e.preventDefault());x.onclick=e=>{e.stopPropagation();closeMenu();it.f&&it.f()};m.appendChild(x)}
+  document.body.appendChild(m);b.classList.add('on');openM={i,b,m}}
+MENUS.forEach((M,i)=>{const b=document.createElement('button');b.className='mi'+(M.b?' b':'');b.textContent=M.l;b.setAttribute('aria-haspopup','menu');
+  b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=e=>{e.stopPropagation();openM&&openM.i===i?closeMenu():openMenu(i,b)};
+  b.onmouseenter=()=>{if(openM&&openM.i!==i)openMenu(i,b)};$('mleft').appendChild(b)});
+document.addEventListener('click',closeMenu);
+const tick=()=>{$('clockT').textContent=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})};tick();setInterval(tick,15000);
+const BUB='<svg width="28" height="26" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 3h20v13H11l-5 5v-5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 22L24 2" stroke="currentColor" stroke-width="1.8"/></svg>';
+const LENS='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6M2 22L22 2" stroke="currentColor" stroke-width="1.8"/></svg>';
+const MAGIC='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L15 9M13 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 22L22 2" stroke="currentColor" stroke-width="1.8"/></svg>';
+const BIN='<svg width="24" height="26" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 5h18M8 5V2h6v3M4 5l1.5 17h11L18 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const LK='<span class="lk"><svg width="9" height="11" viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="9" width="15" height="11.5" rx="2" fill="#fff"/><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" stroke="#fff" stroke-width="3" fill="none"/></svg></span>';
+const APPS=[{n:'Chatbot',g:BUB,m:'The chatbot can’t open during a writing session. It would have been very confident about your feelings.'},{n:'Another Chatbot',g:BUB,m:'Also locked. They’d only agree with each other.'},{n:'Rewrite Magic',g:MAGIC,m:'Locked. Your sentences are staying yours.'},{n:'Search',g:LENS,m:'Locked. The answer is probably in your second paragraph.'}];
+$('dock').innerHTML='<button class="app run" id="selfApp"><span class="tip">Your Own Words</span><span class="tile me">'+SAL+'</span><span class="dot"></span></button><span class="gap"></span>'+
+  APPS.map((a,i)=>'<button class="app" data-i="'+i+'"><span class="tip">'+a.n+'</span><span class="tile">'+a.g+LK+'</span><span class="dot"></span></button>').join('')+
+  '<span class="gap"></span><button class="app" id="trash"><span class="tip">Excuses</span><span class="tile">'+BIN+'</span><span class="dot"></span></button>';
+for(const b of $('dock').querySelectorAll('[data-i]'))b.onclick=()=>toast(APPS[b.dataset.i].m);
+$('trash').onclick=()=>toast('Full of excuses. Empty it by writing one more sentence.');
+$('selfApp').onclick=()=>doc.focus();
 $('vpop').onclick=e=>e.stopPropagation();
 document.addEventListener('click',()=>{$('vpop').hidden=true});
 function save(){if(Date.now()-lastSnap>180000){lastSnap=Date.now();snapshot('Autosave')}try{const c=doc.cloneNode(true);for(const e of c.querySelectorAll('.flag,.fold,.empty'))e.classList.remove('flag','fold','empty');localStorage.setItem(KEY,JSON.stringify({t:ttl.textContent,html:c.innerHTML,s:S}));$('dst').textContent='Saved'}catch(e){}}
