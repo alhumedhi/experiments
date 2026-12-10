@@ -641,8 +641,8 @@ function paintSteps(){
   for(const b of $('steps').querySelectorAll('button')){
     const p=b.dataset.p,i=ORDER.indexOf(p),c=ORDER.indexOf(S.phase);
     b.classList.toggle('on',p===S.phase);b.classList.toggle('done',i<c);
-    b.disabled=(p==='revise'&&!S.unlocked)||(p==='gather'&&!isBlank()&&S.phase!=='gather');
-    b.title=p==='revise'&&!S.unlocked?'Opens at '+UNLOCK+' words':p==='gather'&&b.disabled?'Gather is for a blank page':'';
+    b.disabled=(p==='revise'&&!S.unlocked);
+    b.title=p==='revise'&&!S.unlocked?'Opens at '+UNLOCK+' words':p==='gather'&&!isBlank()?'The Interviewer reads your draft and asks more':'';
   }
   $('rvN').innerHTML=S.unlocked?'3':LOCK.replace('width="18" height="20"','width="10" height="12"');
 }
@@ -659,7 +659,8 @@ const Q1='What are you writing, and why?',Q1PH='A short story about…, an essay
 const QFB=['What should a reader understand or feel by the end?','Which part are you least sure about yet?'];
 let gq=null;
 function gather(){
-  if(!isBlank()&&!doc.querySelector('[data-q]')){S.phase='draft';paintSteps();return draft()}
+  if(!isBlank()&&!doc.querySelector('[data-q]'))return regather();
+  if(S.re&&doc.querySelector('[data-q]')){gq=[...doc.querySelectorAll('[data-q]')].pop();return regatherPanel()}
   if(!doc.querySelector('[data-q]')){S.qs=[];doc.innerHTML='';addQ(Q1,Q1PH)}
   else{gq=[...doc.querySelectorAll('[data-q]')].pop();gatherPanel()}
 }
@@ -667,6 +668,30 @@ function addQ(q,ph){
   S.qs.push(q);S.asked++;
   const p=document.createElement('p');p.dataset.q=q;p.dataset.ph=ph||'Your answer';p.innerHTML='<br>';doc.appendChild(p);gq=p;tidy();caret(p);
   gatherPanel();save();
+}
+/* back to Gather with a draft on the page: the Interviewer reads it and asks one more question at a time */
+const QFB2=['What is the moment this piece is really about?','What did you leave out, and why?','Who would disagree with you, and what would they say?','What do you know now that you didn’t when you started?'];
+async function regather(){
+  S.re=true;S.rq=0;await askAgain();
+}
+async function askAgain(){
+  if(busy)return;busy=true;setWho('interviewer','Reading your draft');think(true);
+  pb.innerHTML='<div><span class="eyebrow">Gather, again</span><p class="say" style="color:var(--mute)">The Interviewer is reading your draft…</p></div>';
+  let q='';const asked=[...S.qs,...(S.rqs||[])].slice(-6).join(' | ');
+  try{q=await ask('You are a patient editor. A writer has a draft in progress; it may be fiction or non-fiction. Read it and ask ONE short question, at most 16 words, that would help them find what is missing or what they really mean: a moment, a detail, a reason, a turn, a person. Never suggest content, wording or an answer. No praise. Do not repeat a question already asked. Reply with the question only.\nAlready asked: '+asked+'\n\nTheir draft:\n'+paras().filter(p=>!p.dataset.q).map(p=>p.textContent.trim()).filter(Boolean).join('\n').slice(-6000))}catch(e){await sleep(700)}
+  busy=false;think(false);if(S.phase!=='gather')return;
+  q=clean(q);if(!q||words(q)>24||!/[a-z]/i.test(q))q=QFB2[(S.rqs||[]).length%QFB2.length];if(!/\?$/.test(q))q=q.replace(/[.!]$/,'')+'?';
+  S.rqs=(S.rqs||[]).concat(q);S.rq=(S.rq||0)+1;S.asked++;
+  const p=document.createElement('p');p.dataset.q=q;p.dataset.ph='Answer in your own words';p.innerHTML='<br>';doc.appendChild(p);gq=p;tidy();caret(p);p.scrollIntoView({block:'center',behavior:'smooth'});
+  regatherPanel();save();
+}
+function regatherPanel(){
+  setWho('interviewer','Back for more');
+  const ok=words(gq?gq.textContent:'')>=3;
+  pb.innerHTML='<div><span class="eyebrow">Gather, again</span><p class="say">The Interviewer read your draft and left a question at the end of it.</p></div><p class="hint">Answer it on the page. Your answer joins your draft. Ask as many as you like, one at a time.</p>'+
+    '<div class="row"><button class="pri ac" id="gMore"'+(ok?'':' disabled')+'>Ask me another</button><button class="lnk" id="gBack">Back to drafting</button></div><p class="hint">Or press Return for another question.</p>';
+  $('gMore').onclick=()=>{if(words(gq.textContent)<3)return toast('Answer in a few words first.');askAgain()};
+  $('gBack').onclick=()=>toDraft();
 }
 function gatherPanel(){
   setWho('interviewer','Asking, never telling');
@@ -688,6 +713,7 @@ async function fetchLeads(){
 }
 async function nextQ(){
   if(busy||!gq)return;
+  if(S.re){if(words(gq.textContent)<3)return toast('Answer in a few words first. The Interviewer is listening.');return askAgain()}
   if(words(gq.textContent)<3){toast('Answer in a few words first. The Interviewer is listening.');return}
   if(S.qs.length>=3)return toDraft();
   busy=true;think(true);status('Reading your answer');
@@ -702,9 +728,10 @@ async function nextQ(){
 function toDraft(){
   for(const p of [...doc.querySelectorAll('p[data-q]')]){if(!p.textContent.trim()&&doc.querySelectorAll('p').length>1)p.remove();else p.classList.add('fold')}
   setTimeout(()=>{for(const p of doc.querySelectorAll('p[data-q]')){delete p.dataset.q;delete p.dataset.ph;p.classList.remove('fold','empty')}tidy();save()},650);
-  if(filled().length)toast('Your answers are now your draft. Both agents are locked while you write.');
+  if(filled().length)toast(S.re?'Your answers are part of your draft now. Back to writing.':'Your answers are now your draft. Both agents are locked while you write.');
+  const re=S.re;S.re=false;
   go('draft');const last=paras().pop();if(last)caret(last);
-  setTimeout(fetchLeads,700);
+  if(!re||!(S.leads||[]).length)setTimeout(fetchLeads,700);
 }
 
 /* ---------- 2. Draft: both agents are locked ---------- */
@@ -1084,7 +1111,7 @@ $('help').onclick=()=>showOnb(0,true);
 
 /* ---------- typing ---------- */
 doc.addEventListener('input',()=>{lastKey=Date.now();tidy();repaintSoon();
-  if(S.phase==='gather'){const b=$('gNext');if(b)b.disabled=words(gq?gq.textContent:'')<3;if(!doc.querySelector('[data-q]')&&!isBlank()){S.phase='draft';paintSteps();draft()}}
+  if(S.phase==='gather'){const b=$('gNext')||$('gMore');if(b)b.disabled=words(gq?gq.textContent:'')<3;if(!doc.querySelector('[data-q]')&&!isBlank()){S.phase='draft';paintSteps();draft()}}
   if(S.phase==='draft'){draftMeter();if(allWords()>=UNLOCK)unlock()}
   paintSteps();saveSoon();
 });
