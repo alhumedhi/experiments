@@ -166,6 +166,13 @@ textarea.ans:focus{border-bottom-color:var(--ac)}
 .hl{position:absolute;background:color-mix(in srgb,var(--ac) 11%,transparent)}
 .mk{position:absolute;width:20px;height:20px;border:0;padding:0;display:grid;place-items:center;font:600 11px/1 var(--ui);color:#fff;background:var(--ac);pointer-events:auto;cursor:pointer}
 .mk.with{background:var(--ok)}
+.rtabs{display:flex;gap:0;border:1px solid var(--line);margin:0 0 4px}
+.rtabs button{flex:1;border:0;background:none;padding:9px 6px;font:500 12.5px/1.2 var(--ui);color:var(--mute);cursor:pointer}
+.rtabs button+button{border-left:1px solid var(--line)}
+.rtabs button[aria-selected=true]{background:var(--ink);color:var(--page)}
+.ul.wordy,.ul.repeat,.ul.cliche,.ul.unclear,.ul.consistency{background:repeating-linear-gradient(90deg,var(--ac) 0 3px,transparent 3px 5px)}
+.ul.spelling,.ul.grammar,.ul.punct{height:3px;background:radial-gradient(circle at 2px 1.5px,var(--red) 1.3px,transparent 1.6px) 0 0/4px 3px repeat-x}
+.mk.spelling,.mk.grammar,.mk.punct{background:var(--red)}
 .mk.on{outline:2px solid var(--ink);outline-offset:1px}
 .notes{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
 .notes li{display:grid;grid-template-columns:20px 1fr;gap:3px 12px;padding:11px 6px 11px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
@@ -314,7 +321,9 @@ const GI={interviewer:'<text x="50" y="69" text-anchor="middle" font-family="EB 
   locked:'<g transform="translate(32 25) scale(2)" fill="#fff" stroke="#fff">'+LOCKP+'</g>'};
 const glyphInner=k=>'<rect width="100" height="100" fill="'+(k==='locked'?'var(--ink)':'var(--ac)')+'"/>'+GI[k];
 const glyph=k=>'<svg class="gl" viewBox="0 0 100 100" aria-hidden="true">'+glyphInner(k)+'</svg>';
-const NAMES={interviewer:'Interviewer',reader:'Reader',locked:'Agents'};
+GI.copy='<path d="M24 34h52M24 50h52M24 66h30" stroke="#fff" stroke-width="7"/><path d="M58 70l16-16" stroke="#fff" stroke-width="7"/>';
+GI.grammar='<text x="50" y="66" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-size="44" font-weight="600" fill="#fff">Aa</text>';
+const NAMES={interviewer:'Interviewer',reader:'Reader',copy:'Copy editor',grammar:'Grammar editor',locked:'Agents'};
 $('loadG').innerHTML=glyph('locked');
 const LOCK='<svg width="18" height="20" viewBox="0 0 18 22" aria-hidden="true"><g fill="currentColor" stroke="currentColor">'+LOCKP+'</g></svg>';
 const CHECK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none"/></svg>';
@@ -421,7 +430,7 @@ function go(p){
 }
 
 /* ---------- 1. Gather: the Interviewer asks about what you're writing, any kind of writing ---------- */
-const Q1='What are you writing, and what’s it about?',Q1PH='A short story about…, an essay arguing…, a talk on…';
+const Q1='What are you writing, and why?',Q1PH='A short story about…, an essay arguing…, and why it matters to you';
 const QFB=['What should a reader understand or feel by the end?','Which part are you least sure about yet?'];
 let gq=null;
 function gather(){
@@ -449,6 +458,7 @@ async function fetchLeads(){
     const L=(Array.isArray(j.leads)?j.leads:[]).map(l=>({anchor:'',q:clean(l&&l.q).slice(0,90),search:clean(l&&l.search).slice(0,90),why:clean(l&&l.link).slice(0,160)})).filter(l=>l.q).slice(0,3);
     if(!L.length)return;S.leads=L;S.about=clean(j.about).slice(0,120);renderRefs();save();
     toast('The Interviewer left '+L.length+' related reads under References, picked for what your piece is about.');
+    preloadLeads();
   }catch(e){}
 }
 async function nextQ(){
@@ -512,14 +522,59 @@ function offerStuck(){
 
 
 /* ---------- 3. Revise: the Reader reads your draft cold and reacts. You revise. ---------- */
-const KIND={with:'With you',lost:'Lost',slowed:'Slowed down'};
+const KIND={with:'With you',lost:'Lost',slowed:'Slowed down',wordy:'Wordy',repeat:'Repeats',unclear:'Unclear',cliche:'Cliché',consistency:'Inconsistent',spelling:'Spelling',grammar:'Grammar',punct:'Punctuation'};
+let tab='reader';const act=()=>tab==='reader'?lastRead():S.ed&&S.ed[tab];
 let rd=null,marks=null,focusN=-1,paintQ=0;
 const lastRead=()=>S.reads[S.reads.length-1];
 const snip=s=>{const w=s.replace(/\s*\[\d+\]/g,'').split(/\s+/);return w.slice(0,9).join(' ')+(w.length>9?'…':'')};
 const rough=r=>r.notes.filter(n=>n.kind!=='with').length;
 const said=l=>l==='yes'?'landed':l==='partly'?'partly landed':'didn’t land';
 function endPass(){rd=null;focusN=-1;clearMarks();think(false)}
-function revise(){if(lastRead())readView();else intentView()}
+function revise(){if(tab!=='reader')return editView(tab);if(lastRead())readView();else intentView()}
+/* three agents in Revise, one at a time: each marks sentences, none rewrites them */
+const TABS=[['reader','Reader','Did your point land?'],['copy','Copy editor','Clarity, repetition, wordiness'],['grammar','Grammar','Spelling, grammar, punctuation']];
+function addTabs(){const t=document.createElement('div');t.className='rtabs';t.setAttribute('role','tablist');
+  t.innerHTML=TABS.map(([k,n])=>'<button role="tab" data-t="'+k+'" aria-selected="'+(tab===k)+'">'+n+'</button>').join('');
+  for(const b of t.querySelectorAll('button'))b.onclick=()=>{if(tab===b.dataset.t)return;endPass();tab=b.dataset.t;revise()};pb.prepend(t)}
+const ED={
+  copy:{who:'copy',p:'You are a sharp copy editor. The draft may be fiction or non-fiction; respect the writer\'s voice. The sentences are numbered. Flag up to 5 sentences where the writing gets in its own way: "wordy" (padding, says it twice), "repeat" (same word or idea too close together), "unclear" (a reader can\'t tell who or what), "cliche" (a stock phrase), "consistency" (tense, names or facts that don\'t match). For each, quote the exact words at fault ("w", copied letter for letter from that sentence, max 6 words) and say what is wrong in at most 12 words. NEVER rewrite, never offer replacement wording or a corrected version.',kinds:['wordy','repeat','unclear','cliche','consistency']},
+  grammar:{who:'grammar',p:'You are a grammar and spelling checker. The sentences are numbered. Flag up to 6 real errors only: "spelling", "grammar" (agreement, tense, fragments that are clearly accidental, wrong word like its/it\'s), "punct" (punctuation). Ignore style and deliberate voice. For each, quote the exact words at fault ("w", copied letter for letter from that sentence, max 5 words) and name the rule in at most 10 words. NEVER give the corrected word or sentence. If there are no errors, return an empty list.',kinds:['spelling','grammar','punct']}
+};
+function localEdit(k,all){
+  const notes=[];const seen=new Set();
+  all.forEach((it,i)=>{const t=it.x.s;
+    if(k==='copy'){const g=t.match(GEN);if(g&&notes.length<5)notes.push({i,kind:'wordy',w:g[0],note:'“'+g[0]+'” is padding. What do you actually mean?'});
+      const ws=(t.toLowerCase().match(/[a-z]{5,}/g)||[]);const d=ws.find((w,j)=>ws.indexOf(w)!==j&&!STOP.has(w));if(d&&notes.length<5&&!notes.some(n=>n.i===i))notes.push({i,kind:'repeat',w:d,note:'“'+d+'” twice in one sentence.'})}
+    else{const dbl=t.match(/\b(\w+) \1\b/i);if(dbl)notes.push({i,kind:'grammar',w:dbl[0],note:'The same word twice in a row.'});
+      if(/\s,/.test(t))notes.push({i,kind:'punct',w:t.match(/\s,/)[0],note:'A space before a comma.'});
+      if(/\bi\b/.test(t))notes.push({i,kind:'spelling',w:'i',note:'“I” is always a capital.'})}
+  });
+  return{notes:notes.filter(n=>!seen.has(n.i)&&seen.add(n.i)).slice(0,6).map(n=>({...n,s:all[n.i].x.s}))};
+}
+async function runEdit(k,all){
+  const e=ED[k];
+  if(sample){try{const j=await askJ(e.p+'\nJSON only: {"notes":[{"s":N,"kind":"'+e.kinds.join('" or "')+'","w":"exact words","note":"..."}]}. No em dashes.\n\n'+numbered(all));
+    const seen=new Set();
+    const notes=(Array.isArray(j.notes)?j.notes:[]).map(x=>({i:(parseInt(x&&x.s,10)||0)-1,kind:e.kinds.includes(x&&x.kind)?x.kind:e.kinds[0],w:String(x&&x.w||'').trim(),note:clean(x&&x.note)})).filter(x=>x.i>=0&&x.i<all.length&&x.note&&!seen.has(x.i)&&seen.add(x.i)).slice(0,6).sort((a,b)=>a.i-b.i).map(x=>({...x,w:all[x.i].x.s.includes(x.w)?x.w:'',s:all[x.i].x.s}));
+    return{notes};
+  }catch(e){}}else await sleep(900);
+  return localEdit(k,all);
+}
+function editView(k,again){
+  endPass();const e=ED[k],cur=S.ed&&S.ed[k],nm=NAMES[e.who];setWho(e.who,cur&&!again?'Marked your draft':'Reading');
+  const all=allS();
+  if(all.length<3){pb.innerHTML='<p class="say">Write a few more sentences first.</p>';addTabs();return}
+  if(!cur||again){
+    pb.innerHTML='<div><p class="say" style="color:var(--mute)">The '+nm+' is going through it…</p></div>';addTabs();think(true);const me={};rd=me;
+    runEdit(k,all).then(r=>{if(rd!==me)return;think(false);S.ed=S.ed||{};S.ed[k]={notes:r.notes,runs:((cur&&cur.runs)||0)+1};S.edits=(S.edits||0)+1;save();editView(k)});return;
+  }
+  const n=cur.notes.length;
+  pb.innerHTML='<div><span class="eyebrow">'+nm+'</span><p class="say">'+(n?n+' '+(n===1?'thing':'things')+' to look at.':(k==='grammar'?'Clean. Not a typo in sight.':'Nothing in the way. Tidy work.'))+'</p></div>'+
+    (n?'<div><ol class="notes" id="nL"></ol><p class="hint" style="margin-top:8px">It points, you fix. Change the marked words and the note is checked off.</p></div>':'')+
+    '<div class="row"><button class="pri ac" id="eAgain">Check again</button><button class="lnk" id="rBack">Keep drafting</button></div>';
+  addTabs();$('eAgain').onclick=()=>editView(k,true);$('rBack').onclick=()=>go('draft');
+  rd={};paintNotes();drawMarks();if(n)goNote(0,false);
+}
 
 const STOP=new Set('the a an and or but of to in on at for with is was are were be been it its this that these those i me my we our you your he she they them his her their as by from about into than then so if not no just very really what when where who why how there here have has had do did does can could would should will one all some more most'.split(' '));
 const cw=s=>new Set((s.toLowerCase().match(/[a-z’']{4,}/g)||[]).filter(w=>!STOP.has(w)));
@@ -559,7 +614,7 @@ function intentView(){
   pb.innerHTML='<div><span class="eyebrow">Read '+n+'</span><p class="q">What should a reader take away?</p><textarea class="ans" id="iA" rows="2" placeholder="One sentence, in your own words."></textarea></div>'+
     '<div class="sealed" id="seal">'+glyph('reader')+'<span>The Reader is reading now, cold, like someone who has never seen it. It won’t see your sentence until it’s done.</span></div>'+
     '<div class="row"><button class="pri ac" id="iGo" disabled>See what it took away</button><button class="lnk" id="iBack">Back to drafting</button></div>';
-  const ta=$('iA');ta.value=S.intent||'';ta.focus();const ok=()=>{$('iGo').disabled=words(ta.value)<4};ok();ta.oninput=ok;
+  addTabs();const ta=$('iA');ta.value=S.intent||'';ta.focus();const ok=()=>{$('iGo').disabled=words(ta.value)<4};ok();ta.oninput=ok;
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!$('iGo').disabled)$('iGo').click()}};
   $('iBack').onclick=()=>go('draft');
   $('iGo').onclick=async()=>{
@@ -585,43 +640,43 @@ function readView(justNow){
   $('cM').textContent=r.intent;$('cT').textContent=r.took.replace(/\.?$/,'.');
   $('cW').innerHTML=yes?'<b>It landed.</b> The Reader took away what you meant.':'<b>'+(r.landed==='partly'?'Partly.':'Not yet.')+'</b> ';
   if(!yes)$('cW').append((r.why||'There is a gap between the two').replace(/\.?$/,'.'));
-  $('rAgain').onclick=()=>intentView();$('rBack').onclick=()=>go('draft');
+  $('rAgain').onclick=()=>intentView();$('rBack').onclick=()=>go('draft');addTabs();
   rd={};paintNotes();drawMarks();
   if(justNow){if(yes){pulse();toast(n>1?'It landed on read '+n+'. That’s revision working.':'It landed on the first read.')}const f=r.notes[0];if(f)goNote(0,false)}
 }
 function paintNotes(){
-  const L=$('nL'),r=lastRead();if(!L||!r)return;
+  const L=$('nL'),r=act();if(!L||!r)return;
   const cur=new Set(allS().map(x=>x.x.s));L.innerHTML='';
   r.notes.forEach((nt,j)=>{
-    const rev=!cur.has(nt.s),li=document.createElement('li');li.className=nt.kind+(rev?' rev':'')+(focusN===j?' on':'');
-    li.innerHTML='<span class="k">'+(rev?'✓':j+1)+'</span><b>'+KIND[nt.kind]+(rev?'<em>'+(nt.kind==='with'?'changed':'revised')+'</em>':'')+'</b><p></p><q></q>';
-    li.querySelector('p').textContent=nt.note;li.querySelector('q').textContent=snip(nt.s);
+    const rev=!cur.has(nt.s)||(nt.w&&!(allS().find(x=>x.x.s===nt.s)));const li=document.createElement('li');li.className=nt.kind+(rev?' rev':'')+(focusN===j?' on':'');
+    li.innerHTML='<span class="k">'+(rev?'✓':j+1)+'</span><b>'+KIND[nt.kind]+(rev?'<em>'+(nt.kind==='with'?'changed':tab==='reader'?'revised':'fixed')+'</em>':'')+'</b><p></p><q></q>';
+    li.querySelector('p').textContent=nt.note;li.querySelector('q').textContent=nt.w||snip(nt.s);
     li.onclick=()=>goNote(j,true);li.onmouseenter=()=>{focusN=j;drawMarks()};li.onmouseleave=()=>{focusN=-1;drawMarks()};
     L.appendChild(li);
   });
   const open=r.notes.filter(x=>x.kind!=='with'&&cur.has(x.s)).length;
-  if(rough(r)&&!open&&!r.allDone){r.allDone=true;pulse();toast('You’ve revised every spot the Reader flagged. Send it again to see if it lands now.');save()}
+  if(rough(r)&&!open&&!r.allDone){r.allDone=true;pulse();toast(tab==='reader'?'You’ve revised every spot the Reader flagged. Send it again to see if it lands now.':'All fixed. By you.');save()}
 }
 function goNote(j,caretTo){
-  const r=lastRead(),nt=r&&r.notes[j];if(!nt)return;
+  const r=act(),nt=r&&r.notes[j];if(!nt)return;
   const it=allS().find(x=>x.x.s===nt.s);focusN=j;drawMarks();
   for(const li of document.querySelectorAll('#nL li'))li.classList.toggle('on',li===$('nL').children[j]);
   if(it){it.p.scrollIntoView({block:'center',behavior:'smooth'});if(caretTo){const rg=rangeAt(it.p,it.x.start,it.x.end);if(rg){rg.collapse(false);select(rg)}}}
   else if(caretTo)toast('You already changed that sentence.');
 }
 function drawMarks(){
-  clearMarks();const r=lastRead();if(S.phase!=='revise'||!r||!$('nL'))return;
+  clearMarks();const r=act();if(S.phase!=='revise'||!r||!$('nL'))return;
   const layer=document.createElement('div');layer.className='marks';sheet.appendChild(layer);marks=layer;
   const sr=sheet.getBoundingClientRect(),gx=Math.max(2,doc.getBoundingClientRect().left-sr.left-34),all=allS();let lastTop=-99,shift=0;
   r.notes.forEach((nt,j)=>{
-    const it=all.find(x=>x.x.s===nt.s);if(!it)return;const rg=rangeAt(it.p,it.x.start,it.x.end);if(!rg)return;
+    const it=all.find(x=>x.x.s===nt.s);if(!it)return;const o=nt.w?it.x.s.indexOf(nt.w):-1;const rg=o>=0?rangeAt(it.p,it.x.start+o,it.x.start+o+nt.w.length):rangeAt(it.p,it.x.start,it.x.end);if(!rg)return;
     const rects=[...rg.getClientRects()].filter(q=>q.width>2);
     rects.forEach(q=>{
       if(focusN===j){const h=document.createElement('div');h.className='hl';h.style.cssText='left:'+(q.left-sr.left-2)+'px;top:'+(q.top-sr.top)+'px;width:'+(q.width+4)+'px;height:'+q.height+'px';layer.appendChild(h)}
       const u=document.createElement('div');u.className='ul '+nt.kind;u.style.cssText='left:'+(q.left-sr.left)+'px;top:'+(q.bottom-sr.top-2)+'px;width:'+q.width+'px';layer.appendChild(u);
     });
     if(rects[0]){const top=rects[0].top-sr.top+(rects[0].height-20)/2;shift=Math.abs(top-lastTop)<22?shift+1:0;lastTop=top;
-      const m=document.createElement('button');m.type='button';m.className='mk '+nt.kind+(focusN===j?' on':'');m.textContent=j+1;m.setAttribute('aria-label','Reader note '+(j+1)+': '+nt.note);
+      const m=document.createElement('button');m.type='button';m.className='mk '+nt.kind+(focusN===j?' on':'');m.textContent=j+1;m.setAttribute('aria-label',NAMES[tab==='reader'?'reader':tab]+' note '+(j+1)+': '+nt.note);
       m.style.cssText='left:'+Math.max(0,gx-shift*22)+'px;top:'+top+'px';m.onclick=()=>{goNote(j,false);const li=$('nL')&&$('nL').children[j];if(li)li.scrollIntoView({block:'nearest',behavior:'smooth'})};layer.appendChild(m)}
   });
 }
@@ -709,6 +764,16 @@ async function pullRef(r){
     r.title=tm?ent(tm[1]).trim().slice(0,120):'';r.ex=ks.map(k=>sents[k]);if(S.refs.includes(r)){renderRefs();save()}
   }catch(e){}
 }
+/* References arrive already open: each one is fetched (or summarised) in the background, one at a time. */
+async function preloadLeads(){
+  for(const l of S.leads.slice()){
+    if(l.src)continue;l.open=true;const i=S.leads.indexOf(l);if(i<0)continue;
+    const li=$('leads').querySelectorAll('li')[i];let el=li;
+    if(!el){el=document.createElement('div');el.innerHTML='<div class="src"></div><button data-o></button>'}
+    await openSource(i,el);
+    if(!el.isConnected&&l.src)renderRefs();
+  }
+}
 function gist(){return filled().map(p=>p.textContent.trim()).join('\n').slice(0,1500)}
 function overlap(a,b){const w=t=>new Set(t.toLowerCase().match(/[a-z]{4,}/g)||[]),A=w(a);let n=0;for(const x of w(b))if(A.has(x))n++;return n}
 async function openSource(i,el){
@@ -740,7 +805,7 @@ function finish(){
   const w=allWords(),mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),li=S.reads.findIndex(r=>r.landed==='yes');
   const L=(a,b,c)=>'<div'+(c?' class="note"':'')+'><span>'+a+'</span><span>'+b+'</span></div>';
   $('finB').innerHTML='<h2 id="fT"></h2><div class="big"><b>100%</b><span>of these words are yours. The agents wrote none.</span></div><div class="rl">'+
-    L('Words',w.toLocaleString())+L('Minutes',mins)+L('References',S.refs.length)+L('Questions the Interviewer asked',S.asked)+L('Times the Reader read it',S.reads.length)+L('Your point landed',li>=0?'on read '+(li+1):S.reads.length?'not yet':'not sent')+L('Agent tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
+    L('Words',w.toLocaleString())+L('Minutes',mins)+L('References',S.refs.length)+L('Questions the Interviewer asked',S.asked)+L('Times the Reader read it',S.reads.length)+L('Editor passes',S.edits||0)+L('Your point landed',li>=0?'on read '+(li+1):S.reads.length?'not yet':'not sent')+L('Agent tokens used',S.tokens.toLocaleString())+L('A chatbot drafting with you, roughly','~'+chatEstimate().toLocaleString(),1)+
     '</div><div class="oba"><button class="pri" id="fX">Export Markdown</button><button class="sec" id="fC">Copy text</button><span class="sp"></span><button class="lnk" id="fB">Back</button></div><div class="oba" style="margin-top:4px"><button class="lnk" id="fN">Start a new draft</button></div>';
   $('fT').textContent=ttl.textContent.trim()||'Untitled';
   $('fX').onclick=exportMd;$('fC').onclick=async()=>{try{await navigator.clipboard.writeText(plain(false));$('fC').textContent='Copied'}catch(e){$('fC').textContent='Copy blocked here'}};
